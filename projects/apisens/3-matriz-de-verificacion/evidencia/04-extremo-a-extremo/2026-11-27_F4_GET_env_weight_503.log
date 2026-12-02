@@ -1,0 +1,12 @@
+===== 2026-11-27 12:45:39 GET /env/weight (sin celda ni calibracion: se espera 5.03) y /env/temp desde la Pi
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 20.547/28.211/43.359/10.711 ms
+12:45:41 -> GET coap://[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513]:5683/env/weight
+12:45:41 <- ACK 5.03 Max-Age=10s texto='no fresh reading'
+rc=3
+12:45:41 -> GET coap://[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513]:5683/env/weight (observe 5s)
+12:45:41 <- ACK 5.03 Max-Age=10s texto='no fresh reading'
+rc=3
+12:45:42 -> GET coap://[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798]:5683/env/temp
+12:45:42 <- ACK 2.05 Max-Age=59s CBOR={'t': 23.875} (a16174f94df8)
+rc=0

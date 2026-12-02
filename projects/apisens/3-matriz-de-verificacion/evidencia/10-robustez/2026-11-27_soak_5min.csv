@@ -1,0 +1,7 @@
+time,apisensd,nrestarts,pid,rss_kb,cpu_pct,otbr,mem_avail_kb,soc_c,phones,temp_state,temp_c,temp_age_s,weight_state,temp_rows
+2026-11-27 17:49:17,active,3,4694,9140,,active,219576,39.2,1,ok,20.5,2,no_data,113
+2026-11-27 17:50:17,active,3,4694,9316,0.13,active,217860,38.6,1,ok,20.5,2,no_data,125
+2026-11-27 17:51:18,active,3,4694,9316,0.15,active,218628,38.1,1,ok,20.5,3,no_data,137
+2026-11-27 17:52:18,active,3,4694,9324,0.13,active,217492,37.6,1,ok,20.438,3,no_data,149
+2026-11-27 17:53:19,active,3,4694,9328,0.15,active,217540,38.1,1,ok,20.438,4,no_data,161
+# fin 2026-11-27 17:54:19

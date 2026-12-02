@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ApiSens · Instalación</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#b7791f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ApiSens">
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Instalación de ApiSens</h1>
+    <p class="muted" id="subtitle">Siga los pasos. No necesita Internet.</p>
+  </div>
+  <p class="conn" id="stepnum">Paso 1 de 4</p>
+</header>
+
+<main>
+  <!-- 1. Bienvenida y hora -->
+  <section class="panel step" id="s1">
+    <h2>1. Bienvenida</h2>
+    <p>Este asistente deja su equipo ApiSens listo para vigilar la colmena: le pone nombre, fija cuándo avisarle y comprueba que todo funcione.</p>
+    <p id="clock" class="muted">Tomando la hora de su celular…</p>
+    <div class="actions"><button class="primary" data-next="s2">Empezar</button></div>
+  </section>
+
+  <!-- 2. Datos -->
+  <section class="panel step" id="s2" hidden>
+    <h2>2. Su apiario</h2>
+    <label>Nombre del apiario<input id="apiary" maxlength="47" autocomplete="off" placeholder="Ej.: Apiario La Vega"></label>
+    <label>Nombre de esta colmena<input id="hive" maxlength="47" autocomplete="off" placeholder="Ej.: Colmena 1"></label>
+    <p class="error" id="e2"></p>
+    <div class="actions"><button data-prev="s1">Atrás</button><button class="primary" data-next="s3">Siguiente</button></div>
+  </section>
+
+  <!-- 3. Alertas -->
+  <section class="panel step" id="s3" hidden>
+    <h2>3. ¿Cuándo quiere que le avisemos?</h2>
+    <p class="muted">Puede dejar los valores sugeridos y cambiarlos después en «Ajustes».</p>
+    <label>Avisar si la temperatura sube de (°C)<input id="temp_max_c" type="number" step="0.5" inputmode="decimal"></label>
+    <label>Avisar si la temperatura baja de (°C)<input id="temp_min_c" type="number" step="0.5" inputmode="decimal"></label>
+    <label>Avisar si el peso cambia más de (kg)<input id="weight_rate_kg" type="number" step="0.1" min="0.1" inputmode="decimal"></label>
+    <label>…en (minutos)<input id="weight_window_min" type="number" step="1" min="1" inputmode="numeric"></label>
+    <p class="error" id="e3"></p>
+    <div class="actions"><button data-prev="s2">Atrás</button><button class="primary" id="save">Guardar y probar</button></div>
+  </section>
+
+  <!-- 4. Autoprueba -->
+  <section class="panel step" id="s4" hidden>
+    <h2>4. Comprobación del equipo</h2>
+    <ul class="checks" id="checks"><li>Comprobando…</li></ul>
+    <p id="verdict"></p>
+    <div class="actions">
+      <button data-prev="s3">Atrás</button>
+      <button id="retest">Repetir prueba</button>
+      <button class="primary" id="finish" disabled>Terminar</button>
+    </div>
+  </section>
+
+  <!-- Listo -->
+  <section class="panel step" id="done" hidden>
+    <h2>¡Listo!</h2>
+    <p>Su equipo quedó configurado y vigilando la colmena. Si algo cambia, verá el aviso en esta página y la luz del sensor parpadeará en rojo.</p>
+    <p class="muted">Para volver a la página después: con el celular en la red <strong class="ssid">ApiSens</strong>, toque esa red en los ajustes de Wi-Fi o escriba <strong>10.42.0.1</strong> en el navegador.</p>
+    <p class="muted">Recomendado: cambie la clave de la red Wi-Fi del equipo por una suya.</p>
+    <div class="actions"><button data-next="wifi">Cambiar la clave Wi-Fi</button><a class="button primary" href="./">Ver mi colmena</a></div>
+  </section>
+
+  <!-- Clave de la red propia (decisión del equipo tras S-01: clave única de fábrica, el usuario puede cambiarla) -->
+  <section class="panel step" id="wifi" hidden>
+    <h2>Clave de la red Wi-Fi <span id="ssid"></span></h2>
+    <p>La clave que trae la etiqueta funciona, pero puede poner una suya. Mínimo 8 caracteres, sin tildes ni ñ. Anótela: si la olvida, el técnico puede volver el equipo a la clave de la etiqueta.</p>
+    <label>Clave nueva<input id="key" type="password" autocomplete="new-password" maxlength="63"></label>
+    <label>Repítala<input id="key2" type="password" autocomplete="new-password" maxlength="63"></label>
+    <p class="error" id="ew"></p>
+    <div class="actions"><a class="button" href="./">Ahora no</a><button class="primary" id="savekey">Cambiar la clave</button></div>
+  </section>
+
+  <!-- Borrar todo (F9, RF-10): solo con la palabra escrita -->
+  <section class="panel step danger" id="reset" hidden>
+    <h2>Borrar todos los datos</h2>
+    <p>Deja el equipo como vino de fábrica:</p>
+    <ul>
+      <li>Se borran el historial de temperatura y peso, los avisos, los nombres y los ajustes.</li>
+      <li>La red Wi-Fi vuelve a la clave de la etiqueta.</li>
+      <li>Los sensores siguen emparejados: no hay que hacerles nada.</li>
+    </ul>
+    <p><strong>No se puede deshacer.</strong> Para confirmar, escriba <strong>BORRAR</strong>:</p>
+    <label>Confirmación<input id="confirm" autocomplete="off" autocapitalize="characters" maxlength="10"></label>
+    <p class="error" id="er"></p>
+    <div class="actions"><a class="button" href="./">Cancelar</a><button class="primary bad" id="doreset" disabled>Borrar todo</button></div>
+  </section>
+
+  <section class="panel step" id="resetdone" hidden>
+    <h2>Equipo borrado</h2>
+    <p>El equipo se está reiniciando como nuevo. En menos de un minuto:</p>
+    <ol>
+      <li>Conéctese otra vez a la red <strong class="ssid"></strong> con la <strong>clave de la etiqueta</strong> (si su celular la tenía guardada, elija «Olvidar red»).</li>
+      <li>Se abrirá el asistente de instalación, como el primer día.</li>
+    </ol>
+  </section>
+
+  <section class="panel step" id="wifidone" hidden>
+    <h2>Clave cambiada</h2>
+    <p>En unos segundos la red <strong id="ssid2"></strong> se reinicia con la clave nueva y su celular se desconecta.</p>
+    <p><strong>Vuelva a conectarse a esa red con la clave nueva</strong> (si su celular la tenía guardada, elija «Olvidar red» y conéctese otra vez).</p>
+  </section>
+</main>
+
+<footer>
+  <p class="muted" id="settings-links" hidden><a href="#" id="go-wifi">Cambiar la clave de la red Wi-Fi</a></p>
+  <p class="muted" id="reset-link" hidden><a href="#" id="go-reset" class="quiet">Borrar todos los datos (volver a como vino de fábrica)</a></p>
+  <p class="muted"><a href="./" id="back" hidden>← Volver a la colmena</a></p>
+</footer>
+<script src="setup.js"></script>
+</body>
+</html>

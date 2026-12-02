@@ -1,0 +1,21 @@
+# ApiSens captive portal (F8, after S-01). Only on the device's own Wi-Fi
+# (uap0):
+#  - HTTP to port 80 goes to apisensd on 8080, so the phone's Internet check
+#    gets a 302 to the page and the phone opens it by itself;
+#  - nothing from uap0 is routed out (NetworkManager's "shared" mode would
+#    otherwise give the phones Internet through wlan0 when wlan0 has it, and a
+#    phone with Internet never shows the portal). In the apiary there is no
+#    wlan0 network, so this changes nothing there.
+# Port 80 from wlan0 (nginx of another project) and the Pi's own traffic are
+# not touched. Loaded by apisens-ap start; removed by stop.
+# Revert by hand: sudo nft delete table ip apisens_captive
+table ip apisens_captive {
+	chain redirect_web {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "uap0" tcp dport 80 redirect to :8080
+	}
+	chain block_out {
+		type filter hook forward priority filter; policy accept;
+		iifname "uap0" drop
+	}
+}

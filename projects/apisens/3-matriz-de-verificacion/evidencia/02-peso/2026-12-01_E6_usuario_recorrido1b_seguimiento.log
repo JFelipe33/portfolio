@@ -1,0 +1,12 @@
+05:03:25  0  | 0 None None |  | rows 0
+05:04:03 usuario 1 Calibrar la báscula | 0 None None |  | rows 0
+05:04:05 usuario 2 Calibrar la báscula | 0 None None |  | rows 0
+05:04:14 usuario 2 Calibrar la báscula | 1 None None |  | rows 0
+05:04:25 usuario 2 Calibrar la báscula | 2 None None |  | rows 0
+05:04:34 usuario 3 Calibrar la báscula | 3 1.3 3.0 |  | rows 0
+05:04:55 usuario 4 Calibrar la báscula | 0 None None |  | rows 0
+05:05:04 usuario 4 Calibrar la báscula | 1 None None |  | rows 0
+05:05:15 usuario 4 Calibrar la báscula | 2 None None |  | rows 0
+05:05:24 usuario 5 Masa tomada | 3 0.9 0.6 |  | rows 1
+05:05:42 usuario 12 Calibración lista para guardar | 3 0.9 0.6 |  | rows 1
+05:05:44 usuario 24 Calibración guardada | 3 0.9 0.6 |  | rows 1

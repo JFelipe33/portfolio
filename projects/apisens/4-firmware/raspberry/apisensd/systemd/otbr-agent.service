@@ -1,0 +1,24 @@
+# ApiSens: OpenThread Border Router agent on the Raspberry Pi (F4, MASTER §15.14).
+# Replaces the init.d script and /etc/default file that "ninja install" would
+# add (those pass -B wlan0 and /dev/ttyACM0, which ApiSens does not use).
+#
+# Same options as the I-03 test (F3): no -B, so wlan0 is never touched;
+# RCP on the PL011 UART at 460800. Auto-attach on, so after a restart the agent
+# rejoins the network saved in /var/lib/thread.
+#
+# Install (on the Pi, by a person, with sudo): see MASTER §15.14.
+# Revert:  sudo systemctl disable --now otbr-agent
+#          sudo rm /etc/systemd/system/otbr-agent.service /usr/local/sbin/otbr-agent /usr/local/sbin/ot-ctl
+#          sudo systemctl daemon-reload
+[Unit]
+Description=OpenThread Border Router agent (ApiSens)
+After=network.target dev-ttyAMA0.device
+Wants=dev-ttyAMA0.device
+
+[Service]
+ExecStart=/usr/local/sbin/otbr-agent --vendor-name ApiSens --model-name Gateway -I wpan0 -d 6 --auto-attach=1 "spinel+hdlc+uart:///dev/ttyAMA0?uart-baudrate=460800"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

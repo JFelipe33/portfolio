@@ -1,0 +1,277 @@
+
+===== CONTROL 1: HX711 conectado, plataforma como esta (2026-12-01 08:51:27)
+--- nodo (consola)
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.003, 'age_s': 3, 'fresh': True, 'problem': ''}
+
+===== CONTROL 1 (repetido tras reiniciar el nodo para recuperar su consola): HX711 conectado, plataforma vacia (2026-12-01 08:52:47)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.000 kg, 0 s ago
+last raw:    -32.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       12 in 11 s: 0 failed (0.0 %), 0 rejected
+uart:~$ apisens raw
+raw: -32.0 uV (mean of 20 samples)
+uart:~$ [00:00:21.190,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 2 so far
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.0, 'age_s': 2, 'fresh': True, 'problem': ''}
+
+===== CONTROL 2: HX711 conectado, 806 g puestos (2026-12-01 08:58:15)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.809 kg, 0 s ago
+last raw:    239.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       339 in 338 s: 0 failed (0.0 %), 0 rejected
+uart:~$ uart:~$ apisens raw
+raw: 239.0 uV (mean of 20 samples)
+uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.809, 'age_s': 5, 'fresh': True, 'problem': ''}
+
+===== CONTROL 3: HX711 conectado, masa retirada (2026-12-01 09:01:09)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.003 kg, 0 s ago
+last raw:    -31.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       514 in 513 s: 0 failed (0.0 %), 0 rejected
+uart:~$ uart:~$ apisens raw
+raw: -31.0 uV (mean of 20 samples)
+uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.003, 'age_s': 4, 'fresh': True, 'problem': ''}
+
+===== FALLA 1: DT (cable rojo) desconectado en el HX711, nodo arrancado asi (2026-12-01 09:04:58)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.096 kg, 0 s ago
+last raw:    0.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       743 in 742 s: 0 failed (0.0 %), 0 rejected
+uart:~$ apisens raw
+raw: 0.0 uV (mean of 20 samples)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.096, 'age_s': 4, 'fresh': True, 'problem': ''}
+
+===== FALLA 2: arranque con DT desconectado (USB desconectado y reconectado) (2026-12-01 09:07:03)
+--- nodo (consola)
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.096, 'age_s': 3, 'fresh': True, 'problem': ''}
+Dec 01 09:06:02 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 7 s)
+
+===== FALLA 2 (consola tras reconectar): arranque con DT desconectado (2026-12-01 09:07:17)
+--- nodo (consola)
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.096, 'age_s': 2, 'fresh': True, 'problem': ''}
+Dec 01 09:06:02 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 7 s)
+
+===== FALLA 2 (consola tras reinicio por USB con esptool): arranque con DT desconectado (2026-12-01 09:07:42)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.096 kg, 0 s ago
+last raw:    0.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       7 in 6 s: 0 failed (0.0 %), 0 rejected
+uart:~$ [00:00:12.605,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 1 so far
+uart:~$ uart:~$ apisens raw
+raw: 0.0 uV (mean of 20 samples)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.096, 'age_s': 1, 'fresh': True, 'problem': ''}
+Dec 01 09:06:02 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 7 s)
+
+===== FALLA 3: HX711 sin VCC (cable cafe suelto), DT reconectado; sin multimetro para descartar alimentacion por SCK (2026-12-01 09:09:28)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.097 kg, 0 s ago
+last raw:    0.6 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       8 in 7 s: 0 failed (0.0 %), 0 rejected
+uart:~$ uart:~$ apisens raw
+raw: 0.1 uV (mean of 20 samples)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.097, 'age_s': 3, 'fresh': True, 'problem': ''}
+Dec 01 09:08:07 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 37 s)
+
+===== CORREGIDO 1: firmware con deteccion RF-12, HX711 conectado, plataforma vacia (2026-12-01 09:18:05)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.003 kg, 0 s ago
+last raw:    -31.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       25 in 24 s: 0 failed (0.0 %), 0 rejected
+sample gap:  85733 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ apisens raw
+raw: -31.1 uV (mean of 20 samples)
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   0.003 kg, 0 s ago
+last raw:    -31.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       29 in 29 s: 0 failed (0.0 %), 0 rejected
+sample gap:  92748 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.003, 'age_s': 2, 'fresh': True, 'problem': ''}
+Dec 01 09:18:12 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 37 s)
+
+===== CORREGIDO 2: HX711 conectado, 806 g puestos (2026-12-01 09:19:31)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.811 kg, 0 s ago
+last raw:    239.8 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       111 in 110 s: 0 failed (0.0 %), 0 rejected
+sample gap:  83979 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ apisens raw
+raw: 239.0 uV (mean of 20 samples)
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   0.809 kg, 0 s ago
+last raw:    239.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       115 in 115 s: 0 failed (0.0 %), 0 rejected
+sample gap:  92747 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.809, 'age_s': 4, 'fresh': True, 'problem': ''}
+Dec 01 09:18:12 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 37 s)
+
+===== CORREGIDO 3: arranque sin DT (cable rojo suelto) (2026-12-01 09:22:25)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   none yet
+last raw:    nan uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       18 in 17 s: 18 failed (100.0 %), 0 rejected
+now:         18 failed reads in a row
+sample gap:  112 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ apisens raw
+Read failed (-5)
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   none yet
+last raw:    nan uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       23 in 22 s: 23 failed (100.0 %), 0 rejected
+now:         23 failed reads in a row
+sample gap:  112 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'no_data', 'value': 0.021, 'age_s': 68, 'fresh': False, 'problem': '5.03 no fresh reading'}
+Dec 01 09:21:32 apisens-pi apisensd[3019]: EVENTO weight node_state: no_data (5.03 no fresh reading)
+Dec 01 09:22:22 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 19 s)
+
+===== CORREGIDO 4: arranque sin VCC (cable cafe suelto), DT conectado (2026-12-01 09:24:53)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   none yet
+last raw:    nan uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       18 in 17 s: 18 failed (100.0 %), 0 rejected
+now:         18 failed reads in a row
+sample gap:  1820 us (a missing HX711 gives < 3000)
+uart:~$ apisens raw
+Read failed (-5)
+uart:~$ uart:~$ apisens stats
+sensor:      hx711@0
+last good:   none yet
+last raw:    nan uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       23 in 22 s: 23 failed (100.0 %), 0 rejected
+now:         23 failed reads in a row
+sample gap:  1820 us (a missing HX711 gives < 3000)
+uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'no_data', 'value': 0.038, 'age_s': 36, 'fresh': False, 'problem': '5.03 no fresh reading'}
+Dec 01 09:23:47 apisens-pi apisensd[3019]: EVENTO weight node_state: ok (dato valido)
+Dec 01 09:24:38 apisens-pi apisensd[3019]: EVENTO weight node_state: no_data (5.03 no fresh reading)
+
+===== CORREGIDO 5: cableado restaurado, plataforma vacia (2026-12-01 09:26:27)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.006 kg, 0 s ago
+last raw:    -30.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       17 in 16 s: 0 failed (0.0 %), 0 rejected
+sample gap:  92744 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ apisens raw
+raw: -29.8 uV (mean of 20 samples)
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   0.007 kg, 0 s ago
+last raw:    -29.8 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       21 in 21 s: 0 failed (0.0 %), 0 rejected
+sample gap:  92247 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.006, 'age_s': 4, 'fresh': True, 'problem': ''}
+Dec 01 09:25:27 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 56 s)
+Dec 01 09:25:32 apisens-pi apisensd[3019]: EVENTO weight node_state: ok (dato valido)
+Dec 01 09:26:27 apisens-pi apisensd[3019]: EVENTO weight node_reboot: el nodo se reinicio (uptime 23 s)
+
+===== CORREGIDO 6: DT desconectado con todo encendido (perdida en funcionamiento) (2026-12-01 09:36:11)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.006 kg, 8 s ago
+last raw:    -30.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       602 in 600 s: 9 failed (1.5 %), 0 rejected
+now:         9 failed reads in a row
+sample gap:  114 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ apisens raw
+Read failed (-5)
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   0.006 kg, 13 s ago
+last raw:    -30.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       607 in 606 s: 14 failed (2.3 %), 0 rejected
+now:         14 failed reads in a row
+sample gap:  112 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'ok', 'value': 0.006, 'age_s': 4, 'fresh': True, 'problem': ''}
+
+===== CORREGIDO 6b: DT desconectado en marcha, tras la ventana de 60 s (2026-12-01 09:37:07)
+--- nodo (consola)
+apisens stats
+sensor:      hx711@0
+last good:   0.006 kg, 64 s ago
+last raw:    -30.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       657 in 656 s: 64 failed (9.7 %), 0 rejected
+now:         64 failed reads in a row
+sample gap:  112 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ apisens raw
+Read failed (-5)
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   0.006 kg, 69 s ago
+last raw:    -30.0 uV
+calibration: r0 -32.0 uV, k 335.054 uV/kg
+reads:       662 in 661 s: 69 failed (10.4 %), 0 rejected
+now:         69 failed reads in a row
+sample gap:  113 us (a missing HX711 gives < 3000)
+uart:~$ uart:~$ 
+--- dashboard (apisensd /api/status, peso)
+{'state': 'no_data', 'value': 0.006, 'age_s': 14, 'fresh': False, 'problem': '5.03 no fresh reading'}
+Dec 01 09:37:07 apisens-pi apisensd[3019]: EVENTO weight node_state: no_data (5.03 no fresh reading)

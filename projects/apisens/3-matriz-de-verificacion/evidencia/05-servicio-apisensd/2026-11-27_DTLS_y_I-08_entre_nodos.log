@@ -1,0 +1,63 @@
+===== 2026-11-27 13:21:42 DTLS-PSK entre nodos: placa de peso (firmware node_temp temporal, cliente coaps) -> nodo de temperatura fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798
+router
+-- 1) clave correcta
+
+uart:~$ coaps get fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798 env/temp 3
+DTLS handshake: 125 ms
+2.05, payload a16174f94e04, RTT 25 ms
+2.05, payload a16174f94e04, RTT 24 ms
+2.05, payload a16174f94e04, RTT 23 ms
+uart:~$ [00:00:40.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:00:42.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:00:44.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:00:46.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:00:48.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:00:50.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:00:52.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ coaps get fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798 sys/health
+DTLS handshake: 102 ms
+2.05, payload a56462617474190ce36472737369383462757018766668736661696c00637665, RTT 28 ms
+uart:~$ [00:00:54.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:00:56.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:00:58.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:00.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:02.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ -- 2) I-08: clave incorrecta
+
+uart:~$ coaps key clave-equivocada-123
+Client PSK set (identity "apisens-kit")
+uart:~$ [00:01:06.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ coaps get fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798 env/temp
+DTLS handshake failed after 10002 ms (-116)
+uart:~$ [00:01:08.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ [00:01:10.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ [00:01:12.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ [00:01:14.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ [00:01:16.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:18.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:20.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:22.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:24.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:26.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:28.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:30.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:32.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:34.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ -- 3) clave correcta otra vez (el servidor sigue vivo)
+
+uart:~$ coaps key default
+Client PSK set (identity "apisens-kit")
+uart:~$ [00:01:38.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ coaps get fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798 env/temp
+DTLS handshake: 102 ms
+2.05, payload a16174f94e04, RTT 23 ms
+uart:~$ [00:01:40.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:42.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:44.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:46.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:48.330,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ [00:01:50.331,000] <err> DS18B20: No 1-Wire slaves connected
+uart:~$ uart:~$ -- nodo de temperatura
+up:     177 s
+hsfail: 4 failed DTLS handshakes
+Uptime: 180203 ms

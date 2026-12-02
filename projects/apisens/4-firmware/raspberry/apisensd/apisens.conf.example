@@ -1,0 +1,13 @@
+# Configuración del kit (/etc/apisens/apisens.conf). Los valores del usuario
+# (nombres y límites elegidos en el asistente) se guardan aparte en user.conf.
+apiary = Apiario
+hive = Colmena
+poll_s = 5
+# Direcciones ML-EID de los nodos en la red Thread del kit (ot ipaddr mleid)
+node_temp = fd00::1
+node_weight = fd00::2
+temp_max_c = 38
+temp_min_c = 10
+temp_hyst_c = 0.5
+weight_rate_kg = 0.5
+weight_window_s = 60

@@ -1,0 +1,28 @@
+===== 2026-11-27 13:48:35 apisens-get (acq + cbor, libcoap 4.3.4 OpenSSL) desde la Pi
+-- /env/temp x3 (una sesion DTLS reutilizada)
+response 187 ms 2.05 Max-Age=60s CBOR={"t": 24.3125}
+response 24 ms 2.05 Max-Age=60s CBOR={"t": 24.3125}
+response 24 ms 2.05 Max-Age=60s CBOR={"t": 24.3125}
+rc=0
+-- /sys/health temp
+response 172 ms 2.05 Max-Age=60s CBOR={"batt": 3272, "rssi": -52, "up": 1711, "hsfail": 4, "ver": "1.0.0"}
+rc=0
+-- /env/weight (sin celda: 5.03)
+response 175 ms 5.03 Max-Age=10s texto="no fresh reading"
+rc=1
+-- /sys/health peso
+response 172 ms 2.05 Max-Age=60s CBOR={"batt": 3287, "rssi": -51, "up": 836, "hsfail": 0, "ver": "1.0.0"}
+rc=0
+-- I-08: clave incorrecta
+timeout 8001 ms
+rc=2
+-- clave correcta despues
+response 170 ms 2.05 Max-Age=59s CBOR={"t": 24.3125}
+rc=0
+-- nodo inexistente (timeout acotado)
+timeout 3000 ms
+rc=2
+-- Valgrind sobre apisens-get (2 GET)
+response 1670 ms 2.05 Max-Age=60s CBOR={"t": 24.3125}
+response 29 ms 2.05 Max-Age=59s CBOR={"t": 24.3125}
+valgrind rc=0

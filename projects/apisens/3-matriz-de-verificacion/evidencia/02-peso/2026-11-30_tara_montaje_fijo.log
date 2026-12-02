@@ -1,0 +1,12 @@
+﻿>>> apisens tare
+apisens tare
+Tare saved: r0 = 28.1 uV. Now put a known mass and run: apisens cal <kg>
+uart:~$ 
+>>> apisens stats
+apisens stats
+sensor:      hx711@0
+last good:   -0.000 kg, 0 s ago
+last raw:    28.0 uV
+calibration: r0 28.1 uV, k 417.370 uV/kg
+reads:       3190 in 3589 s: 0 failed (0.0 %), 3019 rejected
+uart:~$ 

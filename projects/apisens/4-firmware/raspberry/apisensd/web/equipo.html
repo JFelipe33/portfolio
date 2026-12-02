@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ApiSens · Soporte técnico</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#b7791f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ApiSens">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Soporte técnico</h1>
+    <p class="muted"><a href="./">← Volver a la colmena</a></p>
+  </div>
+  <p id="conn" class="conn" aria-live="polite">—</p>
+</header>
+
+<main>
+  <!-- Technician PIN (F8, after S-01): the beekeeper's page does not show this -->
+  <section class="panel" id="login" hidden>
+    <h2>Acceso para el técnico de mantenimiento</h2>
+    <p class="muted">Esta parte es para el técnico. Si usted es el apicultor, todo lo que necesita está en la <a href="./">página de su colmena</a>.</p>
+    <form id="login-form">
+      <label>PIN del técnico<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="16"></label>
+      <p class="error" id="login-error"></p>
+      <div class="actions"><button class="primary" type="submit">Entrar</button></div>
+    </form>
+  </section>
+
+  <div id="techarea" hidden>
+  <section class="cards">
+    <article class="card">
+      <h2>Procesador</h2>
+      <p class="value"><span id="cpu">—</span> <span class="unit">%</span></p>
+      <p class="meta" id="cpu-meta"></p>
+    </article>
+    <article class="card">
+      <h2>Memoria</h2>
+      <p class="value"><span id="mem">—</span> <span class="unit">% usada</span></p>
+      <div class="bar"><span id="mem-bar"></span></div>
+      <p class="meta" id="mem-meta"></p>
+    </article>
+    <article class="card">
+      <h2>Almacenamiento</h2>
+      <p class="value"><span id="disk">—</span> <span class="unit">% usado</span></p>
+      <div class="bar"><span id="disk-bar"></span></div>
+      <p class="meta" id="disk-meta"></p>
+    </article>
+    <article class="card">
+      <h2>Servicio ApiSens</h2>
+      <p class="value"><span id="rss">—</span> <span class="unit">MiB</span></p>
+      <p class="meta" id="proc-meta"></p>
+    </article>
+  </section>
+
+  <section class="panel">
+    <h2>Red</h2>
+    <table class="tbl">
+      <thead><tr><th>Interfaz</th><th>Estado</th><th>Recibido</th><th>Enviado</th><th>Ahora ↓ / ↑</th></tr></thead>
+      <tbody id="ifs"></tbody>
+    </table>
+    <p class="muted" id="radio"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Nodos</h2>
+    <table class="tbl">
+      <thead><tr><th>Nodo</th><th>Estado</th><th>Señal</th><th>Encendido</th><th>Reinicios</th><th>Handshakes fallidos</th><th>Versión</th></tr></thead>
+      <tbody id="nodes"></tbody>
+    </table>
+    <p class="muted">Señal: RSSI del enlace del nodo hacia la red (más cerca de 0 es mejor). La batería es simulada: los nodos se alimentan por USB.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Puertos abiertos</h2>
+    <ul class="ports" id="ports"></ul>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Autoprueba (con causa técnica)</h2><button id="retest">Repetir</button></div>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <section class="panel">
+    <h2>Registro de eventos</h2>
+    <ol id="events" class="events"></ol>
+  </section>
+
+  <div class="actions"><button id="logout">Salir del modo técnico</button></div>
+  </div>
+</main>
+
+<footer>
+  <p class="muted" id="footer">Datos leídos de /proc y /sys por el propio servicio, cada pocos segundos.</p>
+</footer>
+<script src="equipo.js"></script>
+</body>
+</html>

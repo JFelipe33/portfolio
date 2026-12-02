@@ -1,0 +1,52 @@
+===== 2026-11-27 13:29:31 apisensd: pruebas unitarias en WSL (gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0)
+mkdir -p build
+cc -O2 -g -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Wshadow -Iinclude -Itests tests/test_cbor.c src/cbor.c -o build/test_cbor -lm
+cc -O2 -g -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Wshadow -Iinclude -Itests tests/test_validate.c src/validate.c -o build/test_validate -lm
+cc -O2 -g -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Wshadow -Iinclude -Itests tests/test_rules.c src/rules.c -o build/test_rules -lm
+cc -O2 -g -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Wshadow -Iinclude -Itests tests/test_config.c src/config.c -o build/test_config -lm
+U-01 cbor
+  ok    temp_float16_vectors
+  ok    weight_float32_vectors
+  ok    health_real_payload
+  ok    float64_and_uint_sizes
+  ok    half_special_values
+  ok    malformed_payloads_are_rejected
+  ok    capacity_and_arguments
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02 validate
+  ok    value_ranges
+  ok    freshness_follows_max_age
+  ok    node_reaches_unreachable_after_limit
+  ok    no_data_is_not_unreachable
+  ok    limit_and_null_edge_cases
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03 rules
+  ok    above_with_hysteresis
+  ok    below_with_hysteresis
+  ok    zero_hysteresis_flaps_as_configured
+  ok    rate_within_window
+  ok    slow_drift_does_not_raise_rate
+  ok    rate_detects_drop_and_history_wraps
+  ok    invalid_rules_and_values
+  ok    demo_weight_on_mockup
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05 config (/tmp/apisens_u05_TaxXew)
+  ok    defaults_are_valid
+  ok    save_and_load_round_trip
+  ok    partial_file_keeps_defaults_and_comments
+  ok    bad_files_are_rejected_with_line
+  ok    save_refuses_unstorable_values
+  ok    configured_flag
+  ok    factory_reset_wipes_everything
+U-05: 7 pruebas, 49 comprobaciones, 0 fallidas -> OK
+
+===== con AddressSanitizer + UBSan (Valgrind aun no instalado)
+U-01 cbor
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02 validate
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03 rules
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05 config (/tmp/apisens_u05_GSnSRD)
+U-05: 7 pruebas, 49 comprobaciones, 0 fallidas -> OK
+asan rc=0

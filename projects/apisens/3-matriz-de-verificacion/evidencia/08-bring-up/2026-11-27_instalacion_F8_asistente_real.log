@@ -1,0 +1,37 @@
+== 2026-11-27 15:44:27 -05 instalacion F8 y asistente en el servicio real (solo lectura) ==
+active
+active
+NRestarts=0
+ActiveEnterTimestamp=Fri 2026-11-27 15:39:17 -05
+AmbientCapabilities=CAP_SYS_TIME
+CapabilityBoundingSet=CAP_SYS_TIME
+-rwxr-xr-x 1 root root 255248 Nov 27 15:39 /usr/local/sbin/apisensd
+
+/usr/share/apisens/web/:
+total 44
+-rw-r--r-- 1 root root 6729 Nov 27 15:39 app.js
+-rw-r--r-- 1 root root 2420 Nov 27 15:39 equipo.html
+-rw-r--r-- 1 root root 5731 Nov 27 15:39 equipo.js
+-rw-r--r-- 1 root root 2163 Nov 27 15:39 index.html
+-rw-r--r-- 1 root root 3231 Nov 27 15:39 setup.html
+-rw-r--r-- 1 root root 5014 Nov 27 15:39 setup.js
+-rw-r--r-- 1 root root 5863 Nov 27 15:39 style.css
+== journal (arranque de la version F8) ==
+Nov 27 15:25:29 apisens-pi apisensd[6996]: EVENTO temp node_state: no_data (4.29 cf=-1)
+Nov 27 15:25:34 apisens-pi apisensd[6996]: EVENTO temp node_state: ok (dato valido)
+Nov 27 15:39:17 apisens-pi apisensd[6996]: EVENTO apisensd service: detenido por senal
+Nov 27 15:39:17 apisens-pi apisensd[7675]: apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798] peso=[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513], web :8080 (/usr/share/apisens/web), MODO INSTALACION (sin configurar), boot 2eeebcda-77e1-4722-a103-f5d2330d1793
+Nov 27 15:39:18 apisens-pi apisensd[7675]: EVENTO apisensd service: iniciado
+Nov 27 15:39:18 apisens-pi apisensd[7675]: EVENTO temp node_state: ok (dato valido)
+Nov 27 15:39:18 apisens-pi apisensd[7675]: EVENTO temp led: LED del nodo sin alerta
+Nov 27 15:39:18 apisens-pi apisensd[7675]: EVENTO weight node_state: no_data (5.03 no fresh reading)
+Nov 27 15:39:18 apisens-pi apisensd[7675]: EVENTO weight led: LED del nodo sin alerta
+Nov 27 15:40:13 apisens-pi apisensd[7675]: EVENTO apisensd config: ajustes desde la web: Apiario de prueba / Maqueta, temp 10.0-38.0 C, peso 0.50 kg en 60 s
+== /api/events ==
+{"events":[{"t":1795812024363,"node":"apisensd","kind":"selftest","detail":"autoprueba del asistente"},{"t":1795812013021,"node":"apisensd","kind":"config","detail":"ajustes desde la web: Apiario de prueba / Maqueta, temp 10.0-38.0 C, peso 0.50 kg en 60 s"},{"t":1795812008363,"node":"apisensd","kind":"selftest","detail":"autoprueba del asistente"},{"t":1795811958549,"node":"weight","kind":"led","detail":"LED del nodo sin alerta"},{"t":1795811958496,"node":"weight","kind":"node_state","detail":"no_data (5.03 no fresh reading)"},{"t":1795811958271,"node":"temp","kind":"led","detail":"LED del nodo sin alerta"},{"t":1795811958197,"node":"temp","kind":"node_state","detail":"ok (dato valido)"},{"t":1795811957945,"node":"apisensd","kind":"service","detail":"iniciado"},{"t":1795811957558,"node":"apisensd","kind":"service","detail":"detenido por senal"},{"t":1795811134274,"node":"temp","kind":"node_state","detail":"ok (dato valido)"}]}
+== /api/status ==
+{"apiary":"Apiario de prueba","hive":"Maqueta","configured":true,"now_ms":1795812267451,"uptime_s":310,"poll_s":5,"boot_id":"2eeebcda-77e1-4722-a103-f5d2330d1793","nodes":[{"kind":"temp","unit":"C","installed":true,"state":"ok","value":23.938,"value_ms":1795812263057,"age_s":4,"fresh":true,"led_alert":false,"problem":"","alerts":[{"name":"temperatura alta","active":false},{"name":"temperatura baja","active":false}]},{"kind":"weight","unit":"kg","installed":true,"state":"no_data","value":null,"value_ms":null,"age_s":null,"fresh":false,"led_alert":false,"problem":"5.03 no fresh reading","alerts":[{"name":"cambio de peso","active":false}]}],"active_alerts":0}
+== /api/selftest ==
+{"ok":true,"blocking":false,"configured":false,"checks":[{"name":"Radio Thread (RCP y Border Router)","level":0,"detail":"en marcha","hint":""},{"name":"Nodo de temperatura","level":0,"detail":"23.94 C","hint":""},{"name":"Nodo de peso","level":1,"detail":"responde, pero sin dato (5.03 no fresh reading)","hint":"La báscula no está calibrada o la celda no está conectada."},{"name":"Base de datos","level":0,"detail":"escritura correcta","hint":""},{"name":"Hora del equipo","level":0,"detail":"2026-11-27 15:44 (sincronizada por red)","hint":""},{"name":"Espacio de almacenamiento","level":0,"detail":"7804 MiB libres","hint":""}]}
+== /api/setup ==
+{"configured":true,"apiary":"Apiario de prueba","hive":"Maqueta","temp_max_c":38,"temp_min_c":10,"temp_hyst_c":0.5,"weight_rate_kg":0.5,"weight_window_s":60,"clock_synced":true,"now_ms":1795812267555}

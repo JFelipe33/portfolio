@@ -1,0 +1,7 @@
+===== 2026-11-27 ~10:50 otbr-agent --radio-version (primer uso de los binarios; ejecutado por el equipo en Ubuntu WSL, salida pegada en el chat)
+$ ssh -t apisens-pi "sudo ~/otbr-build/src/agent/otbr-agent --radio-version 'spinel+hdlc+uart:///dev/ttyAMA0?uart-baudrate=460800'"
+Vendor name must be set.
+(src/agent/realmain.cpp:362-375: sin -DOTBR_VENDOR_NAME / -DOTBR_PRODUCT_NAME al compilar, hay que pasar --vendor-name y --model-name)
+
+$ ssh -t apisens-pi "sudo ~/otbr-build/src/agent/otbr-agent --vendor-name ApiSens --model-name Gateway --radio-version 'spinel+hdlc+uart:///dev/ttyAMA0?uart-baudrate=460800'"
+OPENTHREAD/e4d97681c; Zephyr; Nov 27 2026 10:22:59

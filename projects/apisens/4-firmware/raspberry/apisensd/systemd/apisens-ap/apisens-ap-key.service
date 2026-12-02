@@ -1,0 +1,9 @@
+# ApiSens: apply the Wi-Fi key the user chose in the web (started by
+# apisens-ap-key.path). The key file is deleted as soon as it is read.
+[Unit]
+Description=ApiSens: apply a new Wi-Fi key from the web
+After=apisens-ap.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/apisens-ap setkey

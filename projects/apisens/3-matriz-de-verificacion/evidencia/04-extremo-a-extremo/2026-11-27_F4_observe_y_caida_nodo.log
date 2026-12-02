@@ -1,0 +1,27 @@
+===== 2026-11-27 12:42:03 F4: Observe /env/temp 90 s desde la Pi
+12:42:06 -> GET coap://[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798]:5683/env/temp (observe 90s)
+12:42:06 <- ACK 2.05 Max-Age=59s Observe=2 CBOR={'t': 23.75} (a16174f94df0)
+12:42:51 <- CON 2.05 Max-Age=59s Observe=3 CBOR={'t': 23.75} (a16174f94df0)
+12:43:36 <- CON 2.05 Max-Age=60s Observe=4 CBOR={'t': 23.8125} (a16174f94df4)
+
+===== 12:43:36 caida simulada del nodo: ot thread stop en la consola del nodo
+Done
+uart:~$ [00:17:55.398,000] <inf> lab4_sensors: Thread role: disabled
+-- GET desde la Pi con el nodo fuera de la red (se espera timeout, rc=2)
+12:43:42 -> GET coap://[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798]:5683/env/temp
+12:43:44 -> reintento 1
+12:43:46 -> reintento 2
+12:43:48 -> reintento 3
+12:43:52 sin respuesta en 10 s
+rc=2
+
+===== 12:43:52 el nodo vuelve: ot ifconfig up + ot thread start
+Done
+Done
+uart:~$ [00:18:13.735,000] <inf> lab4_sensors: Thread role: detached
+uart:~$ [00:18:14.742,000] <inf> lab4_sensors: Thread role: router
+12:44:00 -> GET coap://[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798]:5683/env/temp
+12:44:00 <- ACK 2.05 Max-Age=60s CBOR={'t': 23.8125} (a16174f94df4)
+rc=0
+== recuperado 2 s despues de thread start
+router

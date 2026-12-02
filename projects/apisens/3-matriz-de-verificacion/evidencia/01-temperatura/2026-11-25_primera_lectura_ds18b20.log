@@ -1,0 +1,8 @@
+
+
+uart:~$ soilsense stats
+sensor:    ds18b20
+last good: 24.44 C, 0 s ago
+reads:     24 in 47 s: 0 failed (0.0 %), 0 rejected
+read time: min 760716 us, avg 761535 us, max 779667 us
+uart:~$ 

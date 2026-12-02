@@ -1,0 +1,8 @@
+  ok    live_sample
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+valgrind U-08 rc=0
+sed: couldn't edit /dev/null: not a regular file
+===== 2026-11-27 15:04:07 TBD-06: CPU de apisensd con y sin muestreo de metricas (57 s cada uno, ciclo 5 s, 2 nodos, DTLS)
+con metricas (vez 1): 6 ticks en 57.017357852 s -> .105 % de un nucleo
+sin metricas (vez 1): 2 ticks en 57.017243818 s -> .035 % de un nucleo

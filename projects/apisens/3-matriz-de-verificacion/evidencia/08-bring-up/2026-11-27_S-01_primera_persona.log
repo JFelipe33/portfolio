@@ -1,0 +1,61 @@
+Fri 27 Nov 16:31:23 -05 2026
+"apiary":"Apiario de prueba1","hive":"Maqueta","configured":true
+{"events":[{"t":1795814497682,"node":"apisensd","kind":"selftest","detail":"autoprueba del asistente (Terminar)"
+,{"t":1795814466303,"node":"apisensd","kind":"config","detail":"ajustes desde la web: Apiario de prueba1 / Maqueta, temp 10.0-38.0 C, peso 0.70 kg en 60 s"
+,{"t":1795813911285,"node":"apisensd","kind":"service","detail":"iniciado"
+,{"t":1795813910650,"node":"apisensd","kind":"service","detail":"detenido por senal"
+== clientes del AP (MAC abreviadas) ==
+Nov 27 16:07:06 apisens-pi kernel: brcmfmac: F1 signature read @0x18000000=0x1541a9a6
+Nov 27 16:07:06 apisens-pi kernel: brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43430-sdio for chip BCM43430/1
+Nov 27 16:07:06 apisens-pi kernel: usbcore: registered new interface driver brcmfmac
+Nov 27 16:07:06 apisens-pi kernel: brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+Nov 27 16:07:06 apisens-pi kernel: brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM43430/1 wl0: Jun 14 2023 07:27:45 version 7.45.96.s1 (gf031a129) FWID 01-70bd2af7 es7
+Nov 27 16:07:14 apisens-pi NetworkManager[672]: <info>  [1795813634.1453] rfkill0: found Wi-Fi radio killswitch (at /sys/devices/platform/soc/3f300000.mmcnr/mmc_host/mmc1/mmc1:0001/mmc1:0001:1/ieee80211/phy0/rfkill0) (driver brcmfmac)
+Nov 27 16:07:19 apisens-pi kernel: brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+Nov 27 16:07:23 apisens-pi kernel: brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+Nov 27 16:07:24 apisens-pi wpa_supplicant[673]: uap0: CTRL-EVENT-CONNECTED - Connection to xx:xx:xx:05:bb:bc completed [id=0 id_str=]
+Nov 27 16:07:25 apisens-pi dnsmasq[1097]: chown of PID file /run/nm-dnsmasq-uap0.pid failed: please add capability CAP_CHOWN
+Nov 27 16:07:37 apisens-pi wpa_supplicant[673]: uap0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+Nov 27 16:07:37 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 16:07:37 apisens-pi wpa_supplicant[673]: uap0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:7a:9d:e0
+Nov 27 16:07:37 apisens-pi dnsmasq-dhcp[1097]: DHCPDISCOVER(uap0) xx:xx:xx:7a:9d:e0
+Nov 27 16:07:37 apisens-pi dnsmasq-dhcp[1097]: DHCPACK(uap0) 10.42.0.177 xx:xx:xx:7a:9d:e0 <hotspot>
+Nov 27 16:14:41 apisens-pi wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 16:15:00 apisens-pi wpa_supplicant[673]: uap0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+Nov 27 16:15:00 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:77:d1:0c
+Nov 27 16:15:00 apisens-pi wpa_supplicant[673]: uap0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:77:d1:0c
+Nov 27 16:15:03 apisens-pi dnsmasq-dhcp[1097]: DHCPDISCOVER(uap0) xx:xx:xx:77:d1:0c
+Nov 27 16:15:03 apisens-pi dnsmasq-dhcp[1097]: DHCPDISCOVER(uap0) xx:xx:xx:77:d1:0c
+Nov 27 16:15:04 apisens-pi dnsmasq-dhcp[1097]: DHCPACK(uap0) 10.42.0.168 xx:xx:xx:77:d1:0c iPhone
+Nov 27 16:15:40 apisens-pi wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:77:d1:0c
+Nov 27 16:16:30 apisens-pi wpa_supplicant[673]: uap0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+Nov 27 16:16:30 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 16:16:30 apisens-pi wpa_supplicant[673]: uap0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:7a:9d:e0
+Nov 27 16:16:31 apisens-pi dnsmasq-dhcp[1097]: DHCPACK(uap0) 10.42.0.177 xx:xx:xx:7a:9d:e0 <hotspot>
+Nov 27 16:17:40 apisens-pi wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 16:18:58 apisens-pi wpa_supplicant[673]: uap0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+Nov 27 16:18:58 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 16:18:58 apisens-pi wpa_supplicant[673]: uap0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:7a:9d:e0
+Nov 27 16:18:58 apisens-pi dnsmasq-dhcp[1097]: DHCPACK(uap0) 10.42.0.177 xx:xx:xx:7a:9d:e0 <hotspot>
+Nov 27 16:20:06 apisens-pi wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 16:20:06 apisens-pi wpa_supplicant[673]: uap0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+Nov 27 16:20:12 apisens-pi wpa_supplicant[673]: uap0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+Nov 27 16:20:12 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 16:20:12 apisens-pi wpa_supplicant[673]: uap0: EAPOL-4WAY-HS-COMPLETED xx:xx:xx:7a:9d:e0
+Nov 27 16:20:12 apisens-pi dnsmasq-dhcp[1097]: DHCPACK(uap0) 10.42.0.177 xx:xx:xx:7a:9d:e0 <hotspot>
+Nov 27 16:26:40 apisens-pi wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:7a:9d:e0
+0
+[   14.289102] brcmfmac: F1 signature read @0x18000000=0x1541a9a6
+[   14.300950] brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43430-sdio for chip BCM43430/1
+[   14.302124] usbcore: registered new interface driver brcmfmac
+[   14.558576] brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+[   14.559254] brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM43430/1 wl0: Jun 14 2023 07:27:45 version 7.45.96.s1 (gf031a129) FWID 01-70bd2af7 es7
+[   27.302395] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+[   31.277361] brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+Nov 27 16:07:06 apisens-pi kernel: brcmfmac: F1 signature read @0x18000000=0x1541a9a6
+Nov 27 16:07:06 apisens-pi kernel: brcmfmac: brcmf_fw_alloc_request: using brcm/brcmfmac43430-sdio for chip BCM43430/1
+Nov 27 16:07:06 apisens-pi kernel: usbcore: registered new interface driver brcmfmac
+Nov 27 16:07:06 apisens-pi kernel: brcmfmac: brcmf_c_process_txcap_blob: no txcap_blob available (err=-2)
+Nov 27 16:07:06 apisens-pi kernel: brcmfmac: brcmf_c_preinit_dcmds: Firmware: BCM43430/1 wl0: Jun 14 2023 07:27:45 version 7.45.96.s1 (gf031a129) FWID 01-70bd2af7 es7
+Nov 27 16:07:19 apisens-pi kernel: brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled
+Nov 27 16:07:23 apisens-pi kernel: brcmfmac: brcmf_cfg80211_set_power_mgmt: power save enabled

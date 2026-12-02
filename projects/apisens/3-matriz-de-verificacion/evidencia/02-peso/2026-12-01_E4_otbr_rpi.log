@@ -1,0 +1,32 @@
+### 2026-12-01T02:49:34-05:00 Raspberry apisens-pi, 6.18.50+rpt-rpi-v8
+### systemctl status otbr-agent
+● otbr-agent.service - OpenThread Border Router agent (ApiSens)
+     Loaded: loaded (/etc/systemd/system/otbr-agent.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-11-27 18:05:40 -05; 3 days ago
+ Invocation: eeb1725ab1ac448e9857f438e3ea2ba3
+   Main PID: 816 (otbr-agent)
+      Tasks: 1 (limit: 218)
+        CPU: 59.967s
+     CGroup: /system.slice/otbr-agent.service
+             └─816 /usr/local/sbin/otbr-agent --vendor-name ApiSens --model-name Gateway -I wpan0 -d 6 --auto-attach=1 "spinel+hdlc+uart:///dev/ttyAMA0?uart-baudrate=460800"
+### systemctl is-active apisensd apisens-ap
+active
+active
+### ip -6 addr show wpan0
+    inet6 fd6a:f7a3:45ff:3c65:0:ff:fe00:1800/64 metric 1 scope global nodad deprecated 
+    inet6 fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1/64 metric 1 scope global nodad 
+    inet6 fe80::14b0:41fa:3c38:f5a7/64 scope link nodad deprecated 
+### ip -6 route (wpan0)
+fd6a:f7a3:45ff:3c65::/64 dev wpan0 proto kernel metric 1 pref medium
+fe80::/64 dev wpan0 proto kernel metric 256 pref medium
+### ping -6 nodo de peso (ML-EID)
+--- fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4006ms
+rtt min/avg/max/mdev = 20.613/21.060/21.354/0.262 ms
+### otbr-agent: trafico al nodo (ultimas lineas)
+Dec 01 02:49:03 apisens-pi otbr-agent[816]: 03:41:44.578 [I] MeshForwarder-:     dst:[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513]:5684
+Dec 01 02:49:04 apisens-pi otbr-agent[816]: 03:41:45.568 [I] MeshForwarder-:     dst:[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513]:5684
+Dec 01 02:49:04 apisens-pi otbr-agent[816]: 03:41:45.576 [I] MeshForwarder-:     dst:[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513]:5684
+### apisensd (ultimas lineas)
+Dec 01 02:37:22 apisens-pi apisensd[817]: RESUMEN temp 18.69 C; weight unreachable; 2504 ciclos, el mas lento 8087 ms, ultimo 4066 ms
+Dec 01 02:47:22 apisens-pi apisensd[817]: RESUMEN temp 18.69 C; weight unreachable; 2624 ciclos, el mas lento 8087 ms, ultimo 4067 ms

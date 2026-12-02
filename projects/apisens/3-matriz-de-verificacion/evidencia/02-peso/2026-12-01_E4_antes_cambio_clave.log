@@ -1,0 +1,17 @@
+raw: -28.0 uV (mean of 20 samples)
+uart:~$ 
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   -0.210 kg, 1 s ago
+last raw:    -28.0 uV
+calibration: r0 42.0 uV, k 333.747 uV/kg
+reads:       17783 in 18049 s: 0 failed (0.0 %), 17 rejected
+uart:~$ --- 237 messages dropped ---
+uart:~$ health
+batt:   3000 mV (simulated)
+rssi:   -56 dBm
+up:     18055 s
+hsfail: 9106 failed DTLS handshakes
+period: 60 s
+ver:    1.0.0
+uart:~$ uart:~$ uart:~$ 

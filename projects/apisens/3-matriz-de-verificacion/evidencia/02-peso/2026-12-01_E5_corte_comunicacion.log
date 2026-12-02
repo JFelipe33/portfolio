@@ -1,0 +1,143 @@
+=== 03:54:31 estado inicial
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+=== 03:54:31 POST /api/tare/start
+{"ok":true}
+=== 03:54:43
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+=== 03:54:43 nodo: ot thread stop (corta la comunicacion)
+Done
+=== 03:54:55
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+=== 03:55:03
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+=== 03:55:11
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+=== 03:55:20
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+=== 03:55:28
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+=== 03:55:28 nodo (consola) durante el corte:
+zero #2: saved, 3/9 windows (need 3), sd 0.44 uV (max 2.0), trend 0.40 uV (max 1.5)
+tare: r0 -26.13 uV in use (before the job -26.74, measured -26.13), k 333.747 uV/kg
+=== 03:55:32 nodo: ot thread start (reconecta)
+Done
+=== 03:55:46
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:55:56
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:56:06
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:56:16
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:56:26
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:56:36
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:56:47
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:56:57
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:57:07
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:57:17
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:57:27
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+=== 03:57:37
+  File "<string>", line 1
+    import sys,json; t=json.load(sys.stdin); print(f"state={t[\"state\"]} id={t[\"id\"]} n={t[\"windows\"]} following={t[\"following\"]} unconfirmed={t[\"unconfirmed\"]} r0={t[\"r0_uv\"]} new={t[\"new_uv\"]} note={t[\"note\"]}")
+                                                               ^
+SyntaxError: unexpected character after line continuation character
+
+leader
+=== apisensd log
+weight tare: GET /cal/zero sin respuesta (timeout)
+weight tare: GET /cal/zero sin respuesta (timeout)
+weight tare: GET /cal/zero sin respuesta (timeout)
+weight tare: GET /cal/zero sin respuesta (timeout)
+weight tare: GET /cal/zero sin respuesta (timeout)
+EVENTO weight tare: cero #2 guardado: r0 -26.74 -> -26.13 uV (k 333.747 sin cambio)
+
+=== NOTA: las lineas 'SyntaxError' de arriba son de un error en el script de resumen del agente (formato f-string), no del sistema; el estado se toma abajo del JSON crudo y del log de apisensd.
+=== 03:57:52 GET /api/tare tras reconectar:
+{"pending":"","following":false,"unconfirmed":false,"have":true,"state":"saved","id":2,"windows":3,"need":3,"max":9,"sd_uv":0.44,"trend_uv":0.40,"sd_max_uv":2.00,"trend_max_uv":1.50,"r0_uv":-26.13,"prev_uv":-26.74,"new_uv":-26.13,"k_uv_per_kg":333.747,"note":"reconectado: respuesta de la báscula","node_ms":1796115363975,"weight_installed":true}
+=== log de apisensd de prueba (tare y nodo):
+78:EVENTO weight tare: cero #1 cancelada: se conserva r0 -26.74 uV (ruido nan uV, tendencia nan uV)
+85:EVENTO weight tare: ajuste de cero pedido desde la web
+87:weight tare: GET /cal/zero sin respuesta (timeout)
+88:weight tare: GET /cal/zero sin respuesta (timeout)
+89:EVENTO weight node_state: unreachable (timeout)
+90:weight tare: GET /cal/zero sin respuesta (timeout)
+91:weight tare: GET /cal/zero sin respuesta (timeout)
+92:weight tare: GET /cal/zero sin respuesta (timeout)
+93:weight tare: GET /cal/zero sin respuesta (timeout)
+94:weight tare: GET /cal/zero sin respuesta (timeout)
+95:weight tare: GET /cal/zero sin respuesta (timeout)
+96:weight tare: GET /cal/zero sin respuesta (timeout)
+98:EVENTO weight tare: cero #2 guardado: r0 -26.74 -> -26.13 uV (k 333.747 sin cambio)
+99:EVENTO weight node_state: ok (dato valido)

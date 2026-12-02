@@ -1,0 +1,96 @@
+#!/bin/sh
+# ApiSens F8: the device's own access point "ApiSens-XXXX" (MASTER §15.21).
+# Called as root by apisens-ap.service and apisens-ap-key.service.
+#   apisens-ap start    create uap0, activate the profile ApiSens-AP and, if the
+#                       captive portal is installed, redirect port 80 on uap0
+#   apisens-ap stop     the reverse
+#   apisens-ap restorekey  after a factory reset (F9): the label key back on the AP
+#   apisens-ap setkey   apply a new AP key left by the web (apisensd cannot touch
+#                       the network): read it, delete the file, re-up the AP
+# The profile (WPA2-PSK, PMF off, 10.42.0.1/24, autoconnect=no) is created once
+# by tools/ap_test.sh; its factory key by tools/kit_secrets.sh. The BCM43430 can
+# run AP + client only on one channel, so the AP follows wlan0's channel.
+CON=ApiSens-AP
+IF=uap0
+IW=/usr/sbin/iw
+CAPTIVE_DNS=/etc/NetworkManager/dnsmasq-shared.d/apisens-captive.conf
+CAPTIVE_NFT=/etc/apisens/captive.nft
+KEYREQ=/var/lib/private/apisens/ap_key.request
+RESETREQ=/var/lib/private/apisens/ap_reset.request
+LABELKEY=/etc/apisens/ap_label_key
+
+captive_on() {
+	nft delete table ip apisens_captive 2>/dev/null
+	if [ -f "$CAPTIVE_DNS" ] && [ -f "$CAPTIVE_NFT" ]; then
+		nft -f "$CAPTIVE_NFT" && echo "apisens-ap: portal cautivo activo (puerto 80 de $IF -> 8080)"
+	fi
+}
+
+case "$1" in
+start)
+	if ! nmcli -t -f NAME connection show | grep -qx "$CON"; then
+		echo "apisens-ap: no existe el perfil $CON (crearlo con ap_test.sh up)"; exit 1
+	fi
+	# give wlan0 up to 30 s to join its usual network (if any) to learn its channel
+	i=0
+	while [ $i -lt 30 ] && ! nmcli -t -f DEVICE,STATE device | grep -qx "wlan0:connected"; do
+		sleep 1; i=$((i + 1))
+	done
+	CH=$($IW dev wlan0 info 2>/dev/null | awk '/channel/ {print $2; exit}')
+	if [ -n "$CH" ]; then
+		nmcli connection modify "$CON" 802-11-wireless.channel "$CH"
+		echo "apisens-ap: wlan0 en el canal $CH; el AP usa el mismo"
+	else
+		echo "apisens-ap: wlan0 sin red; el AP usa el canal guardado"
+	fi
+	$IW dev | grep -q "Interface $IF" || $IW dev wlan0 interface add "$IF" type __ap || exit 1
+	sleep 2
+	nmcli --wait 30 connection up "$CON" || exit 1
+	# The radio is shared by the client and the AP; with power save on (the
+	# brcmfmac default) phones see slow, uneven answers (S-01, 27 Nov). Not
+	# persistent: it goes back to the default at every boot unless this runs.
+	$IW dev wlan0 set power_save off 2>/dev/null && echo "apisens-ap: ahorro de energía del Wi-Fi apagado"
+	captive_on
+	;;
+stop)
+	nft delete table ip apisens_captive 2>/dev/null
+	nmcli connection down "$CON" 2>/dev/null
+	$IW dev "$IF" del 2>/dev/null
+	exit 0
+	;;
+setkey)
+	[ -f "$KEYREQ" ] || exit 0
+	sleep 3 # let the web answer the phone before the AP restarts
+	K=$(head -n 1 "$KEYREQ")
+	rm -f "$KEYREQ"
+	n=${#K}
+	if [ "$n" -lt 8 ] || [ "$n" -gt 63 ]; then
+		echo "apisens-ap: clave pedida con largo inválido ($n); no se cambia"; exit 1
+	fi
+	# printf is a shell builtin: the key never shows up in the process list
+	printf 'set wifi-sec.psk %s\nsave\nquit\n' "$K" | nmcli connection edit "$CON" > /dev/null
+	K=""
+	echo "apisens-ap: clave del AP cambiada desde la web; reiniciando el AP"
+	if nmcli -t -f NAME connection show --active | grep -qx "$CON"; then
+		nmcli --wait 30 connection up "$CON"
+	fi
+	;;
+restorekey)
+	# F9 factory reset: the web wiped the user's data; the Wi-Fi goes back to
+	# the key on the label (/etc/apisens/ap_label_key, tools/kit_secrets.sh)
+	[ -f "$RESETREQ" ] || exit 0
+	rm -f "$RESETREQ" "$KEYREQ"
+	if [ ! -s "$LABELKEY" ]; then
+		echo "apisens-ap: no hay clave de etiqueta guardada; la red conserva su clave"; exit 0
+	fi
+	sleep 3
+	printf 'set wifi-sec.psk %s\nsave\nquit\n' "$(head -n 1 "$LABELKEY")" | nmcli connection edit "$CON" > /dev/null
+	echo "apisens-ap: restablecido de fábrica: la red vuelve a la clave de la etiqueta"
+	if nmcli -t -f NAME connection show --active | grep -qx "$CON"; then
+		nmcli --wait 30 connection up "$CON"
+	fi
+	;;
+*)
+	echo "Uso: $0 start|stop|setkey|restorekey"; exit 2
+	;;
+esac

@@ -3,5 +3,5 @@
 ```
 projects/
 ├── README.md
-└── smart-water-metering/           # medición y cobro de agua por usuario (prepago)
+└── apisens/                        # monitoreo local de colmenas (Linux Embebido)
 ```

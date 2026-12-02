@@ -1,0 +1,225 @@
+===== 2026-11-27 12:30:20 prueba Zephyr <-> Zephyr (placa de peso = leader de red de prueba)
+dataset del kit leido del nodo de temperatura: si (212 caracteres)
+--- [peso] ot version
+ot version
+OPENTHREAD/e4d97681c; Zephyr; Nov 27 2026 12:28:40
+
+Done
+
+uart:~$
+--- [peso] ot thread stop
+ot thread stop
+Done
+
+uart:~$
+--- [peso] ot ifconfig down
+ot ifconfig down
+Done
+
+uart:~$
+--- [peso] ot dataset init new
+ot dataset init new
+Done
+
+uart:~$
+--- [peso] ot dataset commit active
+ot dataset commit active
+Done
+
+uart:~$
+--- [peso] ot ifconfig up
+ot ifconfig up
+Done
+
+uart:~$
+--- [peso] ot thread start
+ot thread start
+Done
+
+uart:~$ [00:01:19.315,000] <inf> node_weight: Thread role: detached
+uart:~$ uart:~$
+--- [peso] ot state
+ot state
+leader
+
+Done
+
+uart:~$
+--- [temp] ot thread stop
+ot thread stop
+Done
+
+uart:~$
+--- [temp] ot ifconfig down
+ot ifconfig down
+Done
+
+uart:~$
+--- [temp] ot dataset set active <dataset>
+ot dataset set active <dataset>
+<dataset>
+<dataset>
+Done
+
+uart:~$
+--- [temp] ot ifconfig up
+ot ifconfig up
+Done
+
+uart:~$
+--- [temp] ot thread start
+ot thread start
+Done
+
+uart:~$ [00:00:00.090,000] <inf> fs_nvs: alloc wra: 5, dd0
+uart:~$ [00:00:00.090,000] <inf> fs_nvs: data wra: 5, 754
+uart:~$ [00:00:01.281,000] <inf> ieee802154_esp32: Iface initialized
+uart:~$ ***** delaying boot 1500ms (per build configuration) *****
+uart:~$ *** Booting Zephyr OS build v4.4.0-13197-gbf226c622b16 (delayed boot 1500ms) ***
+uart:~$ WARNING: Using a potentially insecure PSA ITS encryption key provider.
+uart:~$ [00:00:02.782,000] <wrn> secure_storage: Using a potentially insecure PSA ITS encryption key provider.
+uart:~$ [00:00:02.783,000] <inf> lab4_sensors: SoilSense node ready: CoAP /env/temp (ds18b20) and /act/valve on UDP 5683. OpenThread commands start with "ot".
+uart:~$ [00:00:02.783,000] <inf> reading: Reading ds18b20 every 2 s
+uart:~$ [00:05:30.731,000] <inf> lab4_sensors: Thread role: detached
+uart:~$ uart:~$
+--- [temp] ot state
+ot state
+child
+
+Done
+
+uart:~$
+--- [temp] ot ipaddr
+ot ipaddr
+fdde:916a:2af7:6af4:0:ff:fe00:c001
+
+fdde:916a:2af7:6af4:d25d:af48:a054:a798
+
+fe80:0:0:0:d7:5e85:fdcd:d642
+
+Done
+
+uart:~$
+--- [peso] ot ipaddr
+ot ipaddr
+fdde:916a:2af7:6af4:0:ff:fe00:fc00
+
+fdde:916a:2af7:6af4:0:ff:fe00:c000
+
+fdde:916a:2af7:6af4:ac08:dcf0:c656:2513
+
+fe80:0:0:0:88a0:cfcc:e7fb:f4a2
+
+Done
+
+uart:~$
+ML-EID temp=fdde:916a:2af7:6af4:d25d:af48:a054:a798 peso=fdde:916a:2af7:6af4:ac08:dcf0:c656:2513
+--- [temp] ot ping fdde:916a:2af7:6af4:ac08:dcf0:c656:2513
+ot ping fdde:916a:2af7:6af4:ac08:dcf0:c656:2513
+uart:~$ 16 bytes from uart:~$ fdde:916a:2af7:6af4:ac08:dcf0:c656:2513uart:~$ : icmp_seq=1 hlim=64 time=29msuart:~$ 
+
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 29/29.000/29 ms.uart:~$ 
+
+uart:~$ Doneuart:~$ 
+
+uart:~$
+--- [temp] ot ping fdde:916a:2af7:6af4:ac08:dcf0:c656:2513
+ot ping fdde:916a:2af7:6af4:ac08:dcf0:c656:2513
+uart:~$ 16 bytes from uart:~$ fdde:916a:2af7:6af4:ac08:dcf0:c656:2513uart:~$ : icmp_seq=2 hlim=64 time=13msuart:~$ 
+
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 13/13.000/13 ms.uart:~$ 
+
+uart:~$ Doneuart:~$ 
+
+uart:~$
+--- [temp] ot ping fdde:916a:2af7:6af4:ac08:dcf0:c656:2513
+ot ping fdde:916a:2af7:6af4:ac08:dcf0:c656:2513
+uart:~$ 16 bytes from uart:~$ fdde:916a:2af7:6af4:ac08:dcf0:c656:2513uart:~$ : icmp_seq=3 hlim=64 time=13msuart:~$ 
+
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 13/13.000/13 ms.uart:~$ 
+
+uart:~$ Doneuart:~$ 
+
+uart:~$
+--- [peso] ot ping fdde:916a:2af7:6af4:d25d:af48:a054:a798
+ot ping fdde:916a:2af7:6af4:d25d:af48:a054:a798
+uart:~$ 16 bytes from uart:~$ fdde:916a:2af7:6af4:d25d:af48:a054:a798uart:~$ : icmp_seq=1 hlim=64 time=13msuart:~$ 
+
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 13/13.000/13 ms.uart:~$ 
+
+uart:~$ Doneuart:~$ 
+
+uart:~$
+--- [peso] ot ping fdde:916a:2af7:6af4:d25d:af48:a054:a798
+ot ping fdde:916a:2af7:6af4:d25d:af48:a054:a798
+uart:~$ 16 bytes from uart:~$ fdde:916a:2af7:6af4:d25d:af48:a054:a798uart:~$ : icmp_seq=2 hlim=64 time=13msuart:~$ 
+
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 13/13.000/13 ms.uart:~$ 
+
+uart:~$ Doneuart:~$ 
+
+uart:~$
+--- [peso] ot ping fdde:916a:2af7:6af4:d25d:af48:a054:a798
+ot ping fdde:916a:2af7:6af4:d25d:af48:a054:a798
+uart:~$ 16 bytes from uart:~$ fdde:916a:2af7:6af4:d25d:af48:a054:a798uart:~$ : icmp_seq=3 hlim=64 time=12msuart:~$ 
+
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 12/12.000/12 ms.uart:~$ 
+
+uart:~$ Doneuart:~$ 
+
+uart:~$
+RxErrSec temp 0 -> 0 (RxUnicast 3 -> 10); peso 0 -> 0 (RxUnicast 2 -> 10)
+--- [temp] ot thread stop
+ot thread stop
+Done
+
+uart:~$ [00:06:42.382,000] <inf> lab4_sensors: Thread role: disabled
+uart:~$ uart:~$
+--- [temp] ot ifconfig down
+ot ifconfig down
+Done
+
+uart:~$
+--- [temp] ot dataset set active <dataset>
+ot dataset set active <dataset>
+<dataset>
+<dataset>
+Done
+
+uart:~$
+--- [temp] ot ifconfig up
+ot ifconfig up
+Done
+
+uart:~$
+--- [temp] ot thread start
+ot thread start
+Done
+
+uart:~$ [00:06:52.779,000] <inf> lab4_sensors: Thread role: detached
+uart:~$ uart:~$
+--- [peso] ot thread stop
+ot thread stop
+Done
+
+uart:~$ [00:03:17.697,000] <inf> node_weight: Thread role: disabled
+uart:~$ uart:~$
+--- [peso] ot ifconfig down
+ot ifconfig down
+Done
+
+uart:~$
+--- [temp] ot channel
+ot channel
+
+Done
+
+uart:~$
+--- [temp] ot state
+ot state
+child
+
+Done
+
+uart:~$
+nodo de temperatura de vuelta en la red del kit: si

@@ -1,0 +1,11 @@
+
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   none yet
+last raw:    nan uV
+calibration: none (apisens tare, then apisens cal <kg>)
+reads:       151 in 150 s: 151 failed (100.0 %), 0 rejected
+now:         151 failed reads in a row
+uart:~$ apisens raw
+Read failed (-19)
+uart:~$ 

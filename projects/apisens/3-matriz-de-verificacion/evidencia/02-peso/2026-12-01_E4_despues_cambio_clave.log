@@ -1,0 +1,19 @@
+apisens stats
+sensor:      hx711@0
+last good:   -0.207 kg, 0 s ago
+last raw:    -27.0 uV
+calibration: r0 42.0 uV, k 333.747 uV/kg
+reads:       26 in 25 s: 0 failed (0.0 %), 0 rejected
+uart:~$ [00:00:32.594,000] <inf> env_weight: GET /env/weight from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, -0.207 kg, 0s old, Max-Age 60 (CBOR a16177fabe53b491)
+uart:~$ uart:~$ health
+batt:   3300 mV (simulated)
+rssi:   -55 dBm
+up:     33 s
+hsfail: 0 failed DTLS handshakes
+period: 60 s
+ver:    1.0.0
+uart:~$ ot state
+leader
+Done
+uart:~$ [00:00:37.595,000] <inf> env_weight: GET /env/weight from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, -0.207 kg, 0s old, Max-Age 60 (CBOR a16177fabe53b491)
+uart:~$ uart:~$ 

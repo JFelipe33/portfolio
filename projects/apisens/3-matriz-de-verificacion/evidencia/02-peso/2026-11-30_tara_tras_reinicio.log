@@ -1,0 +1,52 @@
+=== antes del reinicio (22:21:13)
+apisens stats
+sensor:      hx711@0
+last good:   -0.003 kg, 0 s ago
+last raw:    41.0 uV
+calibration: r0 42.0 uV, k 333.747 uV/kg
+reads:       3404 in 3996 s: 0 failed (0.0 %), 3019 rejected
+uart:~$ === reinicio: esptool chip-id (hard reset por RTS) (22:21:17)
+esptool v5.4.0
+Serial port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_F0:F5:BD:0E:E3:08-if00:
+Connecting...
+Detecting chip type... ESP32-C6
+Connected to ESP32-C6 on /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_F0:F5:BD:0E:E3:08-if00:
+Chip type:          ESP32-C6 (QFN40) (revision v0.1)
+Features:           Wi-Fi 6, BT 5 (LE), IEEE802.15.4, Single Core + LP Core, 160MHz, Unknown Embedded Flash
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                f0:f5:bd:ff:fe:0e:e3:08
+BASE MAC:           f0:f5:bd:0e:e3:08
+MAC_EXT:            ff:fe
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+
+WARNING: ESP32-C6 has no chip ID. Reading MAC address instead.
+MAC:                f0:f5:bd:ff:fe:0e:e3:08
+BASE MAC:           f0:f5:bd:0e:e3:08
+MAC_EXT:            ff:fe
+
+Hard resetting via RTS pin...
+=== arranque (22:21:27)
+uart:~$ *** Booting Zephyr OS build v4.4.0-14909-g3da09b481f0e (delayed boot 1500ms) ***
+uart:~$ [00:00:04.738,000] <inf> node_weight: ApiSens weight node v1.0.0 (structure from lab8_golden)
+uart:~$ [00:00:05.207,000] <inf> node_weight: ApiSens weight node ready: CoAPS /env/weight (hx711@0) and /sys/health on UDP 5684, PSK identity "apisens-kit". OpenThread commands start with "ot"; weight tools with "apisens".
+uart:~$ [00:00:05.327,000] <inf> reading: Calibration loaded: r0 42.0 uV, k 333.747 uV/kg
+uart:~$ [00:00:05.327,000] <inf> reading: Reading hx711@0 every 1 s (5 samples each)
+=== despues del reinicio, sin tare ni cal (22:21:33)
+apisens stats
+sensor:      hx711@0
+last good:   -0.003 kg, 0 s ago
+last raw:    41.0 uV
+calibration: r0 42.0 uV, k 333.747 uV/kg
+reads:       11 in 10 s: 0 failed (0.0 %), 0 rejected
+uart:~$ health
+batt:   3300 mV (simulated)
+rssi:   -127 dBm
+up:     18 s
+hsfail: 0 failed DTLS handshakes
+period: 60 s
+ver:    1.0.0
+uart:~$ 

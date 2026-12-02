@@ -1,0 +1,19 @@
+[NOTE]-AGENT---: Running 0.3.0-54be05d
+[NOTE]-AGENT---: Thread version: 1.4.0
+[NOTE]-AGENT---: Thread interface: wpan0
+[NOTE]-AGENT---: Backbone interface is not specified
+[NOTE]-AGENT---: Radio URL: spinel+hdlc+uart:///dev/ttyAMA0?uart-baudrate=460800
+[NOTE]-ILS-----: Infra link selected: 
+[INFO]-RCP_HOS-: OpenThread log level changed to 4
+[INFO]-HELPER--: Set state callback: OK
+[INFO]-APP-----: Radio Co-processor version: OPENTHREAD/e4d97681c; Zephyr; Nov 27 2026 10:22:59
+00:00:00.011 [I] Notifier------: StateChanged (0x00030210) [MLAddr NetData NetName ExtPanId]
+00:00:00.011 [I] RouterTable---: Route table
+00:00:00.011 [I] P-Netif-------: Succeeded to process request#1
+00:00:13.160 [I] P-Daemon------: Session socket is ready
+00:00:13.212 [I] P-Daemon------: Session socket is ready
+00:00:13.264 [I] P-Daemon------: Session socket is ready
+00:03:03.824 [I] P-Daemon------: Session socket is ready
+00:03:03.887 [I] P-Daemon------: Session socket is ready
+00:03:03.942 [I] P-Daemon------: Session socket is ready
+00:03:03.942 [W] P-Daemon------: Daemon read: Connection reset by peer

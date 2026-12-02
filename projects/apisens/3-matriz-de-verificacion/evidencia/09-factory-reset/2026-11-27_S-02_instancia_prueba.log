@@ -1,0 +1,49 @@
+== 2026-11-27 17:23:54 F9: compilar y pruebas (Pi) ==
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05: 9 pruebas, 71 comprobaciones, 0 fallidas -> OK
+U-07: 7 pruebas, 108 comprobaciones, 0 fallidas -> OK
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-09: 5 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-06: 6 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-10: 7 pruebas, 67 comprobaciones, 0 fallidas -> OK
+valgrind U-01..U-09 rc=0
+valgrind test_store rc=0
+valgrind test_web rc=0
+apisens-ap sh-ok
+verify rc=0
+== S-02 en instancia de prueba (puerto 8083), 3 veces, bajo Valgrind ==
+vuelta 1: antes "configured":false -> asistente "finished":true; 3 lecturas, 7 eventos; user.conf si, bandera si
+{"ok":true} http=200
+   salida rc=0; RESTABLECIDO DE FABRICA: historial, ajustes y bandera borrados (0 sin borrar); el servicio
+   despues: base 0 archivos, user.conf no, bandera no, pedido de clave no, pedido de etiqueta reset
+   valgrind: 0 bytes de errores
+vuelta 2: antes "configured":false -> asistente "finished":true; 3 lecturas, 7 eventos; user.conf si, bandera si
+{"ok":true} http=200
+   salida rc=0; RESTABLECIDO DE FABRICA: historial, ajustes y bandera borrados (0 sin borrar); el servicio
+   despues: base 0 archivos, user.conf no, bandera no, pedido de clave no, pedido de etiqueta reset
+   valgrind: 0 bytes de errores
+vuelta 3: antes "configured":false -> asistente "finished":true; 3 lecturas, 7 eventos; user.conf si, bandera si
+{"ok":true} http=200
+   salida rc=0; RESTABLECIDO DE FABRICA: historial, ajustes y bandera borrados (0 sin borrar); el servicio
+   despues: base 0 archivos, user.conf no, bandera no, pedido de clave no, pedido de etiqueta reset
+   valgrind: 0 bytes de errores
+== arranque tras el ultimo reset: modo instalacion y base vacia ==
+"apiary":"Apiario de prueba","hive":"Maqueta","configured":false
+apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, no
+service|iniciado
+node_state|ok (dato valido)
+led|LED del nodo sin alerta
+node_state|no_data (5.03 no fresh reading)
+led|LED del nodo sin alerta
+service|fin de ciclos
+active
+
+== reset desde el navegador (instancia 8084) ==
+weight sin dato: 5.03 no fresh reading
+Restablecimiento de fabrica pedido desde la web
+RESTABLECIDO DE FABRICA: historial, ajustes y bandera borrados (0 sin borrar); el servicio se reinicia en modo instalaci
+out.log
+r.req
+instancia terminada (systemd la reiniciaria)

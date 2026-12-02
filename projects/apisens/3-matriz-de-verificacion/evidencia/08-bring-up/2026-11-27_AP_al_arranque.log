@@ -1,0 +1,30 @@
+== 2026-11-27 16:08:55 tras el reinicio de prueba (solo lectura) ==
+2026-11-27 16:07:06
+enabled
+active
+active
+active
+Nov 27 16:07:19 apisens-pi systemd[1]: Starting apisens-ap.service - ApiSens own Wi-Fi access point (uap0)...
+Nov 27 16:07:22 apisens-pi apisens-ap[811]: apisens-ap: wlan0 en el canal 6; el AP usa el mismo
+Nov 27 16:07:25 apisens-pi apisens-ap[1043]: Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/4)
+Nov 27 16:07:26 apisens-pi systemd[1]: Finished apisens-ap.service - ApiSens own Wi-Fi access point (uap0).
+== 2026-11-27 16:08:55 estado ==
+	Interface uap0
+		ssid ApiSens-BBBC
+		type AP
+		channel 6 (2437 MHz), width: 20 MHz, center1: 2437 MHz
+		type P2P-device
+	Interface wlan0
+		ssid <hotspot>
+		type managed
+		channel 6 (2437 MHz), width: 20 MHz, center1: 2437 MHz
+ApiSens-AP:uap0:activated
+<hotspot>:wlan0:activated
+wpan0:wpan0:activated
+lo:lo:activated
+wlan0            UP             <ip-pi>/24 
+uap0             UP             10.42.0.1/24 
+sin reversion programada
+Nov 27 16:07:37 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED
+Nov 27 16:07:37 apisens-pi dnsmasq-dhcp[1097]: DHCPACK(uap0) 10.42.0.177 xx:xx:xx:7a:9d:e0
+"ok":true,"blocking":false,"configured":true

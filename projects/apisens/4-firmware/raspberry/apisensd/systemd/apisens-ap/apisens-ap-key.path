@@ -1,0 +1,13 @@
+# ApiSens: when the web leaves a new Wi-Fi key (apisensd writes it in its
+# private state directory, mode 600), apply it as root (F8, after S-01).
+# Revert: sudo systemctl disable --now apisens-ap-key.path
+#         sudo rm /etc/systemd/system/apisens-ap-key.path /etc/systemd/system/apisens-ap-key.service
+[Unit]
+Description=ApiSens: watch for a new Wi-Fi key from the web
+
+[Path]
+PathExists=/var/lib/private/apisens/ap_key.request
+Unit=apisens-ap-key.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,53 @@
+===== 2026-11-27 14:58:38 pruebas unitarias en la Pi
+U-01 cbor
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02 validate
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03 rules
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05 config (/tmp/apisens_u05_yNFUKh)
+U-05: 8 pruebas, 57 comprobaciones, 0 fallidas -> OK
+U-07 http
+U-07: 6 pruebas, 67 comprobaciones, 0 fallidas -> OK
+U-08 metrics
+    (muestra real: CPU 40.0 %, RAM disp 215676 kB, RSS 1444 kB, 15 sockets, 7.50 ms)
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-06 store (/tmp/apisens_u06_bbvbpx/apisens.db)
+U-06: 5 pruebas, 42 comprobaciones, 0 fallidas -> OK
+===== Valgrind U-01/02/03/05/06/07/08
+U-01 cbor
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02 validate
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03 rules
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05 config (/tmp/apisens_u05_kmSTfp)
+U-05: 8 pruebas, 57 comprobaciones, 0 fallidas -> OK
+U-06 store (/tmp/apisens_u06_9Rc0JI/apisens.db)
+U-06: 5 pruebas, 42 comprobaciones, 0 fallidas -> OK
+U-07 http
+U-07: 6 pruebas, 67 comprobaciones, 0 fallidas -> OK
+U-08 metrics
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+valgrind rc=0
+===== 2026-11-27 14:59:28 Valgrind apisensd con web y LED (8 ciclos, puerto 8084, web consultada en marcha)
+apisensd detenido
+valgrind apisensd rc=0
+      5 curl / 200
+      5 curl /api/events 200
+      2 curl /api/readings 200 122B
+      2 curl /api/readings 200 74B
+      1 curl /api/readings 200 98B
+      2 curl /api/status 200 661B
+      3 curl /api/status 200 662B
+      5 curl /../../etc/passwd 400
+===== 2026-11-27 15:01:00 Valgrind apisensd: /api/metrics y equipo.html consultados en marcha
+apisensd detenido
+valgrind apisensd rc=0
+      1 curl /api/metrics 200 2099B
+      1 curl /api/metrics 200 2102B
+      1 curl /api/metrics 200 2103B
+      2 curl /api/metrics 200 2104B
+      1 curl /api/metrics 200 2105B
+      6 curl /equipo.html 200
+      6 curl /equipo.js 200

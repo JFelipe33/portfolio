@@ -1,0 +1,24 @@
+# F8, corrección de la autoprueba (27 nov 2026). Salida de la Pi copiada tal cual.
+# Cambios: GET /api/selftest ya no escribe en la base (ap_store_check_writable: BEGIN IMMEDIATE + ROLLBACK);
+# solo "Terminar" (POST /api/setup/finish) deja el evento; "configured" = estado del equipo, "finished" = esta llamada creó la bandera.
+# Instancia de prueba en 8082 sin nodos (no toca el servicio instalado ni consulta a los nodos), bajo Valgrind.
+== 2026-11-27 15:47:06 compilar y pruebas unitarias (Pi) ==
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05: 9 pruebas, 71 comprobaciones, 0 fallidas -> OK
+U-07: 6 pruebas, 79 comprobaciones, 0 fallidas -> OK
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-06: 6 pruebas, 48 comprobaciones, 0 fallidas -> OK
+valgrind U-01..U-08 rc=0
+valgrind U-06 rc=0   (el mensaje "unable to open database file" es la prueba de ruta inválida)
+== instancia de prueba en 8082 ==
+eventos selftest antes: 0
+"ok":true,"blocking":false,"configured":false,"finished":false   (x3)
+eventos selftest tras 3 GET: 0
+POST finish: "ok":true,"blocking":false,"configured":true,"finished":true  http=200
+eventos selftest tras Terminar: 1
+-rw------- 1 pi pi 0 Nov 27 15:48 /tmp/f8fix_flag
+GET otra vez (ya configurado): "configured":true,"finished":false
+apisensd bajo valgrind rc=0
+servicio instalado: active (sin cambios)

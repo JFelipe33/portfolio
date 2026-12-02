@@ -1,0 +1,55 @@
+ot state
+leader
+Done
+uart:~$ [04:28:23.174,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7938 so far
+uart:~$ uart:~$ ot networkname
+OpenThread-adf4
+Done
+uart:~$ [04:28:25.177,000] <wrn> dtls_stats: DTLS handshake failed (-0x7180), 7939 so far
+uart:~$ [04:28:26.180,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7940 so far
+uart:~$ uart:~$ ot channel
+14
+Done
+uart:~$ [04:28:28.179,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7941 so far
+uart:~$ uart:~$ ot panid
+0xadf4
+Done
+uart:~$ [04:28:30.177,000] <wrn> dtls_stats: DTLS handshake failed (-0x7180), 7942 so far
+uart:~$ [04:28:31.180,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7943 so far
+uart:~$ uart:~$ ot rloc16
+c000
+Done
+uart:~$ [04:28:33.179,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7944 so far
+uart:~$ uart:~$ ot ipaddr
+fd6a:f7a3:45ff:3c65:0:ff:fe00:fc00
+fd6a:f7a3:45ff:3c65:0:ff:fe00:c000
+fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513
+fe80:0:0:0:88a0:cfcc:e7fb:f4a2
+Done
+uart:~$ [04:28:35.176,000] <wrn> dtls_stats: DTLS handshake failed (-0x7180), 7945 so far
+uart:~$ [04:28:36.178,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7946 so far
+uart:~$ uart:~$ ot neighbor table
+| Role | RLOC16 | Age | Avg RSSI | Last RSSI | LQ In |R|D|N| Extended MAC     | Version |
++------+--------+-----+----------+-----------+-------+-+-+-+------------------+---------+
+|   R  | 0x1800 |   8 |      -60 |       -60 |     3 |1|1|1| 16b041fa3c38f5a7 |       5 |
+|   R  | 0xe400 |   8 |      -60 |       -61 |     3 |1|1|1| 02d75e85fdcdd642 |       5 |
+
+Done
+uart:~$ [04:28:38.177,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7947 so far
+uart:~$ uart:~$ health
+batt:   3032 mV (simulated)
+rssi:   -60 dBm
+up:     16120 s
+hsfail: 7948 failed DTLS handshakes
+period: 60 s
+ver:    1.0.0
+uart:~$ [04:28:40.177,000] <wrn> dtls_stats: DTLS handshake failed (-0x7180), 7948 so far
+uart:~$ [04:28:41.180,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7949 so far
+uart:~$ uart:~$ apisens stats
+sensor:      hx711@0
+last good:   0.039 kg, 0 s ago
+last raw:    55.0 uV
+calibration: r0 42.0 uV, k 333.747 uV/kg
+reads:       16118 in 16117 s: 0 failed (0.0 %), 0 rejected
+uart:~$ [04:28:43.180,000] <wrn> dtls_stats: DTLS handshake failed (-0x7700), 7950 so far
+uart:~$ uart:~$ 

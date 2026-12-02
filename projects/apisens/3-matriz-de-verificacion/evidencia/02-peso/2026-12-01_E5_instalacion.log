@@ -1,0 +1,18 @@
+### 2026-12-01T04:01:03-05:00 instalacion E5
+active
+-rwxr-xr-x 1 root root 369672 Dec  1 03:59 /usr/local/sbin/apisensd
+-rwxr-xr-x 1 root root 356712 Nov 27 17:57 /usr/local/sbin/apisensd.antes_E5
+binario = build E5
+web = E5
+Dec 01 03:55:02 apisens-pi apisensd[817]: EVENTO weight node_state: unreachable (timeout)
+Dec 01 03:55:34 apisens-pi apisensd[817]: EVENTO weight node_state: ok (dato valido)
+Dec 01 03:56:08 apisens-pi apisensd[817]: EVENTO weight node_state: no_data (4.29 cf=-1)
+Dec 01 03:56:13 apisens-pi apisensd[817]: EVENTO weight node_state: ok (dato valido)
+Dec 01 03:59:38 apisens-pi apisensd[3193]: apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798] peso=[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513], 
+Dec 01 03:59:38 apisens-pi apisensd[3193]: EVENTO apisensd service: iniciado
+Dec 01 03:59:38 apisens-pi apisensd[3193]: EVENTO temp node_state: ok (dato valido)
+Dec 01 03:59:38 apisens-pi apisensd[3193]: EVENTO weight node_state: ok (dato valido)
+### /api/tare
+{"pending":"","following":false,"unconfirmed":false,"have":true,"state":"saved","id":2,"windows":3,"need":3,"max":9,"sd_uv":0.44,"trend_uv":0.40,"sd_max_uv":2.00,"trend_max_uv":1.50,"r0_uv":-26.13,"prev_uv":-26.74,"new_uv":-26.13,"k_uv_per_kg":333.747,"note":"respuesta de la báscula","node_ms":1796115578966,"weight_installed":true}
+### /api/status
+DASH w=0.0 w_age=1 w_state=ok t=18.562 t_age=1 t_state=ok

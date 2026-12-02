@@ -7,7 +7,7 @@ portfolio/
 │   ├── iot-systems-design/         # IoT Systems Design (4201327)
 │   └── real-time-systems/          # Real-Time Systems (4101137)
 ├── projects/                       # proyectos
-│   └── smart-water-metering/       # medición y cobro de agua por usuario
+│   └── apisens/                    # monitoreo local de colmenas (Linux Embebido)
 └── templates/
     └── project-readme.md           # plantilla de README de proyecto
 ```

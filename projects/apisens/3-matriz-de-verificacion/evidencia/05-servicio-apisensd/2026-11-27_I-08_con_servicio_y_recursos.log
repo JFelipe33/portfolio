@@ -1,0 +1,27 @@
+===== 2026-11-27 14:12:37 I-08 con apisensd como servicio: 3 intentos con clave incorrecta contra el nodo de temperatura
+timeout 6000 ms
+timeout 6000 ms
+timeout 6000 ms
+===== journal de apisensd durante la prueba
+temp 24.500 C (Max-Age 60 s)
+weight sin dato: 5.03 no fresh reading
+temp 24.562 C (Max-Age 59 s)
+weight sin dato: 5.03 no fresh reading
+temp 24.562 C (Max-Age 60 s)
+weight sin dato: 5.03 no fresh reading
+===== estado del servicio
+MainPID=3963
+NRestarts=1
+MemoryCurrent=[not set]
+CPUUsageNSec=251996000
+ActiveState=active
+===== recursos (linea base TBD-03)
+    PID   RSS    VSZ %CPU     ELAPSED CMD
+   3963  9712  14348  0.3       01:04 /usr/local/sbin/apisensd -c /etc/apisens/apisens.conf -d /var/lib/apisens/apisens.db -k /run/credentials/apisensd.service/psk
+VmHWM:	    9712 kB
+VmRSS:	    9712 kB
+Threads:	1
+               total        used        free      shared  buff/cache   available
+Mem:             415         197         112           4         166         218
+===== habilitado al arranque?
+disabled

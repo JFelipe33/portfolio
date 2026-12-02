@@ -1,0 +1,9 @@
+=== antes del reinicio 05:06:03
+last good:   0.000 kg, 0 s ago
+calibration: r0 -25.5 uV, k 335.749 uV/kg
+=== reinicio (esptool chip-id) 05:06:07
+uart:~$ *** Booting Zephyr OS build v4.4.0-14909-g3da09b481f0e (delayed boot 1500ms) ***
+uart:~$ [00:00:06.431,000] <inf> reading: Calibration loaded: r0 -25.5 uV, k 335.749 uV/kg
+=== despues, sin tocar la calibracion 05:06:21
+last good:   0.002 kg, 0 s ago
+calibration: r0 -25.5 uV, k 335.749 uV/kg

@@ -1,0 +1,3 @@
+hora_pc,masa_ref_kg,repeticion,estado,n_muestras,kg_media,kg_desv,raw_media_uV,error_g,error_abs_g,lecturas_kg
+22:09:49,0.806,0,vacia,5,0.1556,0.0015,47.6,+155.6,155.6,0.154 0.154 0.156 0.157 0.157
+22:21:01,0.806,0,vacia,5,-0.0014,0.0015,41.5,-1.4,1.4,0.000 0.000 -0.001 -0.003 -0.003

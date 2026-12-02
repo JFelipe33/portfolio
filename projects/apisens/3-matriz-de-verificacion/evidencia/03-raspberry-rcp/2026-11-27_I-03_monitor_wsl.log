@@ -1,0 +1,17 @@
+===== I-03 monitor desde Ubuntu WSL: SSH vivo, RAM, otbr-agent y wpan0 cada 30 s
+10:49:47 PC | apisens-pi 10:49:48 usada=178MiB disp=236MiB swap=125MiB agente=no 
+10:50:19 PC | apisens-pi 10:50:20 usada=179MiB disp=235MiB swap=125MiB agente=no 
+10:50:51 PC | apisens-pi 10:50:51 usada=182MiB disp=232MiB swap=123MiB agente=si wpan0=DOWN
+10:51:22 PC | apisens-pi 10:51:23 usada=186MiB disp=228MiB swap=122MiB agente=si wpan0=DOWN
+10:51:54 PC | apisens-pi 10:51:54 usada=187MiB disp=227MiB swap=122MiB agente=si wpan0=DOWN
+10:52:25 PC | apisens-pi 10:52:25 usada=186MiB disp=228MiB swap=122MiB agente=si wpan0=DOWN
+10:52:56 PC | apisens-pi 10:52:57 usada=185MiB disp=229MiB swap=122MiB agente=si wpan0=DOWN
+10:53:27 PC | apisens-pi 10:53:28 usada=187MiB disp=227MiB swap=122MiB agente=si wpan0=DOWN
+10:53:59 PC | apisens-pi 10:53:59 usada=187MiB disp=227MiB swap=122MiB agente=si wpan0=DOWN
+10:54:30 PC | apisens-pi 10:54:31 usada=188MiB disp=227MiB swap=122MiB agente=si wpan0=DOWN
+10:55:01 PC | apisens-pi 10:55:02 usada=188MiB disp=227MiB swap=122MiB agente=si wpan0=DOWN
+10:55:33 PC | apisens-pi 10:55:33 usada=188MiB disp=227MiB swap=122MiB agente=si wpan0=DOWN
+10:56:04 PC | apisens-pi 10:56:05 usada=186MiB disp=228MiB swap=122MiB agente=no 
+10:56:35 PC | apisens-pi 10:56:36 usada=184MiB disp=230MiB swap=122MiB agente=no 
+10:57:06 PC | apisens-pi 10:57:07 usada=184MiB disp=230MiB swap=122MiB agente=no 
+10:57:38 PC | apisens-pi 10:57:39 usada=182MiB disp=232MiB swap=122MiB agente=no 

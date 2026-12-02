@@ -1,0 +1,55 @@
+/* HX711 module (XFW-HX711) on the ApiSens weight node, through SPI2.
+ *
+ * Wiring (MASTER §15.3): VCC → 3V3, GND → GND, DT → GPIO19, SCK → GPIO20.
+ * Zephyr's avia,hx711-spi driver clocks the HX711 with the SPI MOSI line, so:
+ *   MISO = GPIO19 = HX711 DT (DOUT)
+ *   MOSI = GPIO20 = HX711 SCK (PD_SCK)
+ * SPI2 also needs a clock and a chip-select pin: GPIO21 and GPIO22 carry them
+ * and must stay unconnected.
+ *
+ * avdd only scales the raw sample to microvolts; the mass comes from the tare and
+ * the factor measured with known masses, so its exact value does not change the
+ * weight. 3300 mV until E+−E− is measured (MASTER §5).
+ */
+#include <zephyr/dt-bindings/pinctrl/esp32c6-pinctrl.h>
+
+/ {
+	aliases {
+		weight-sensor = &hx711;
+	};
+};
+
+&pinctrl {
+	spim2_hx711: spim2_hx711 {
+		group1 {
+			pinmux = <SPIM2_MISO_GPIO19>,
+				 <SPIM2_SCLK_GPIO21>,
+				 <SPIM2_CSEL_GPIO22>;
+			input-enable;
+		};
+
+		group2 {
+			pinmux = <SPIM2_MOSI_GPIO20>;
+			output-low;
+		};
+	};
+};
+
+&spi2 {
+	status = "okay";
+	pinctrl-0 = <&spim2_hx711>;
+	pinctrl-names = "default";
+	/* Etapa 2 (2026-11-29): sin esto el controlador SPI de la ESP32 deja MOSI
+	 * (= PD_SCK) en alto entre transferencias (d_pol = 1 por defecto), el HX711
+	 * se apaga tras 60 us y DOUT nunca baja: init falla con -ENODEV.
+	 */
+	line-idle-low;
+
+	hx711: hx711@0 {
+		compatible = "avia,hx711-spi";
+		reg = <0>;
+		spi-max-frequency = <1000000>;
+		gain = <128>;
+		avdd = <3300>;
+	};
+};

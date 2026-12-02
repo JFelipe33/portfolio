@@ -1,0 +1,39 @@
+05:09:52  0  | 0 None None |  | rows 0
+05:10:15 usuario 1 Calibrar la báscula | 0 None None |  | rows 0
+05:10:21 usuario 2 Calibrar la báscula | 0 None None |  | rows 0
+05:10:30 usuario 2 Calibrar la báscula | 1 None None |  | rows 0
+05:10:39 usuario 2 Calibrar la báscula | 2 None None |  | rows 0
+05:10:51 usuario 3 Calibrar la báscula | 3 0.0 3.0 |  | rows 0
+05:11:29 usuario 4 Calibrar la báscula | 0 None None |  | rows 0
+05:11:40 usuario 4 Calibrar la báscula | 1 None None |  | rows 0
+05:11:49 usuario 4 Calibrar la báscula | 2 None None |  | rows 0
+05:12:01 usuario 5 Masa tomada | 3 1.2 2.3 |  | rows 1
+05:12:32 usuario 6 Comprobación con 506 g · ciclo 1 de 2 | 3 1.2 2.3 |  | rows 1
+05:12:41 usuario 7 Comprobación con 506 g · ciclo 1 de 2 | 0 None None |  | rows 1
+05:12:50 usuario 7 Comprobación con 506 g · ciclo 1 de 2 | 1 None None |  | rows 1
+05:12:59 usuario 7 Comprobación con 506 g · ciclo 1 de 2 | 2 None None |  | rows 1
+05:13:10 usuario 8 Comprobación con 506 g · ciclo 1 de 2 | 3 1.2 1.1 |  | rows 1
+05:13:35 usuario 9 Comprobación con 506 g · ciclo 1 de 2 | 0 None None |  | rows 1
+05:13:44 usuario 9 Comprobación con 506 g · ciclo 1 de 2 | 1 None None |  | rows 1
+05:13:53 usuario 9 Comprobación con 506 g · ciclo 1 de 2 | 2 None None |  | rows 1
+05:14:05 usuario 10 Comprobación con 506 g · ciclo 1 de 2 | 3 0.7 2.6 |  | rows 1
+05:14:38 usuario 11 Comprobación con 506 g · ciclo 1 de 2 | 0 None None |  | rows 1
+05:14:50 usuario 11 Comprobación con 506 g · ciclo 1 de 2 | 1 None None |  | rows 1
+05:14:59 usuario 11 Comprobación con 506 g · ciclo 1 de 2 | 2 None None |  | rows 1
+05:15:10 usuario 11 Comprobación con 506 g · ciclo 1 de 2 | 3 217.1 109.2 |  | rows 1
+05:15:19 usuario 5 Masa tomada | 4 1.2 3.0 |  | rows 2
+05:16:40 usuario 6 Comprobación con 687 g · ciclo 1 de 2 | 4 1.2 3.0 |  | rows 2
+05:16:47 usuario 7 Comprobación con 687 g · ciclo 1 de 2 | 0 None None |  | rows 2
+05:17:01 usuario 7 Comprobación con 687 g · ciclo 1 de 2 | 1 None None |  | rows 2
+05:17:10 usuario 7 Comprobación con 687 g · ciclo 1 de 2 | 2 None None |  | rows 2
+05:17:19 usuario 8 Comprobación con 687 g · ciclo 1 de 2 | 3 0.0 0.0 |  | rows 2
+05:17:32 usuario 9 Comprobación con 687 g · ciclo 1 de 2 | 0 None None |  | rows 2
+05:17:43 usuario 9 Comprobación con 687 g · ciclo 1 de 2 | 1 None None |  | rows 2
+05:17:55 usuario 9 Comprobación con 687 g · ciclo 1 de 2 | 2 None None |  | rows 2
+05:18:04 usuario 10 Comprobación con 687 g · ciclo 1 de 2 | 3 0.0 0.0 |  | rows 2
+05:18:19 usuario 11 Comprobación con 687 g · ciclo 1 de 2 | 0 None None |  | rows 2
+05:18:29 usuario 11 Comprobación con 687 g · ciclo 1 de 2 | 1 None None |  | rows 2
+05:18:40 usuario 11 Comprobación con 687 g · ciclo 1 de 2 | 2 None None |  | rows 2
+05:18:49 usuario 5 Masa tomada | 3 0.8 2.0 |  | rows 3
+05:18:58 usuario 12 Calibración lista para guardar | 3 0.8 2.0 |  | rows 3
+05:19:09 usuario 24 Calibración guardada | 3 0.8 2.0 |  | rows 3

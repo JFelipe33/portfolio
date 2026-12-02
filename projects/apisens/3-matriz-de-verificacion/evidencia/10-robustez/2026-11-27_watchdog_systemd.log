@@ -1,0 +1,32 @@
+== 2026-11-27 17:45:36 F10: compilar y pruebas (Pi) ==
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05: 9 pruebas, 71 comprobaciones, 0 fallidas -> OK
+U-07: 7 pruebas, 108 comprobaciones, 0 fallidas -> OK
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-09: 5 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-11: 4 pruebas, 17 comprobaciones, 0 fallidas -> OK
+U-06: 6 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-10: 7 pruebas, 67 comprobaciones, 0 fallidas -> OK
+valgrind U-01..U-11 rc=0
+valgrind test_store rc=0
+valgrind test_web rc=0
+verify rc=0
+== watchdog real con systemd (servicio de usuario, sin nodos, puerto 8085) ==
+MainPID=5074
+StatusText=Leyendo los sensores
+NRestarts=0
+ActiveState=active
+SubState=running
+-- tras 25 s (debe seguir activo: manda WATCHDOG=1 cada ciclo)
+NRestarts=0
+ActiveState=active
+-- congelo el proceso 5074 con SIGSTOP a las 17:47:45
+MainPID=5086
+Result=success
+NRestarts=1
+ActiveState=active
+web tras el reinicio: 200
+== registro: con -v cada lectura; sin -v solo eventos ==
+active

@@ -1,0 +1,71 @@
+===== 2026-11-26 13:13:54 OpenThread del RCP (Zephyr en WSL)
+e4d97681c53ec1cc34af1404ad2960adda4ba691 Thu Mar 5 16:27:58 2026 -0600 [mbedtls] add guards for crypto support dropped in Mbed TLS 4.x (#12459)
+    - name: openthread
+      revision: e4d97681c53ec1cc34af1404ad2960adda4ba691
+    - name: percepio
+      revision: 022c06f76d3e141aad98252fa9211665bf8ca027
+lab5_rcp build:
+-rwxr-xr-x 1 user user 324736 Nov  2 10:45 ~/zephyrproject/zephyr/samples/iot/firmware/lab5_rcp/build/zephyr/zephyr.bin
+
+===== OpenThread dentro de ~/ot-br-posix (Pi)
+ cf97c6f066d81fdbba4ef722cfd327bbbba2365c third_party/cJSON/repo (v1.7.13-13-gcf97c6f)
+ 03cf43ebaa55f27a2778bed870ea3549f7e84e2c third_party/cpp-httplib/repo (v0.19.0)
+ eb2f0bd2ecceaea276353f05d4cb7cc36efa5247 third_party/openthread/repo (thread-reference-20250612-1802-geb2f0bd2e)
+AGENTS.md
+AUTHORS
+BUILD.gn
+eb2f0bd2ecceaea276353f05d4cb7cc36efa5247 Sun Nov 22 20:29:02 2026 -0800 [cp-caps] analyze sniffed CSL frames in `test_csl` (#14009)
+/usr/bin/python3
+Python 3.13.5
+
+===== Spinel GET al RCP por /dev/ttyAMA0 a 460800 (solo lectura)
+PROTOCOL_VERSION  SIN RESPUESTA   (10 bytes recibidos)
+NCP_VERSION       OPENTHREAD/e4d97681c; Zephyr; Nov 20 2026 11:04:17   (58 bytes recibidos)
+RCP_API_VERSION   11   (9 bytes recibidos)
+rc=1
+
+===== 13:14:30 Compatibilidad de API Spinel
+-- Host (~/ot-br-posix en la Pi, OpenThread eb2f0bd):
+422:#define SPINEL_RCP_API_VERSION 12
+433:#define SPINEL_MIN_HOST_SUPPORTED_RCP_API_VERSION 4
+src/lib/spinel/radio_spinel.cpp:145:    bool    supportsRcpApiVersion;
+src/lib/spinel/radio_spinel.cpp:165:    InitializeCaps(supportsRcpApiVersion, supportsRcpMinHostApiVersion);
+src/lib/spinel/radio_spinel.cpp:175:        SuccessOrDie(CheckRcpApiVersion(supportsRcpApiVersion, supportsRcpMinHostApiVersion));
+src/lib/spinel/radio_spinel.cpp:222:void RadioSpinel::InitializeCaps(bool &aSupportsRcpApiVersion, bool &aSupportsRcpMinHostApiVersion)
+src/lib/spinel/radio_spinel.cpp:237:    aSupportsRcpApiVersion        = GetSpinelDriver().CoprocessorHasCap(SPINEL_CAP_RCP_API_VERSION);
+src/lib/spinel/radio_spinel.cpp:275:otError RadioSpinel::CheckRcpApiVersion(bool aSupportsRcpApiVersion, bool aSupportsRcpMinHostApiVersion)
+-- RCP (Zephyr, OpenThread e4d9768):
+422:#define SPINEL_RCP_API_VERSION 11
+433:#define SPINEL_MIN_HOST_SUPPORTED_RCP_API_VERSION 4
+-- Herramientas de compilacion en la Pi:
+cmake: no instalado
+g++: install ok installed 4:14.2.0-1
+ninja-build: install ok installed 1.12.1-1+b1
+libdbus-1-dev: no instalado
+libsystemd-dev: no instalado
+libavahi-client-dev: no instalado
+libprotobuf-dev: no instalado
+bootstrap
+_border_routing
+clang-format
+clang-format-check
+cmake-build
+console
+_dhcpcd
+_firewall
+_initrc
+_ipforward
+make-pretty
+_nat64
+_otbr
+otbr-firewall
+reference-device
+retry
+_rt_tables
+server
+setup
+sort_restnames.py
+_systemd_networkd
+test
+update
+4

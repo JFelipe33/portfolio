@@ -1,0 +1,22 @@
+# ApiSens own access point at boot (F8, MASTER §15.21, ADR-005).
+# Needs the ApiSens-AP profile created once by tools/ap_test.sh.
+#
+# Revert: sudo systemctl disable --now apisens-ap
+#         sudo rm /etc/systemd/system/apisens-ap.service /usr/local/sbin/apisens-ap
+#         sudo systemctl daemon-reload
+#         (and, to forget the AP and its key: sudo nmcli connection delete ApiSens-AP)
+[Unit]
+Description=ApiSens own Wi-Fi access point (uap0)
+After=NetworkManager.service sys-subsystem-net-devices-wlan0.device
+Wants=NetworkManager.service
+BindsTo=sys-subsystem-net-devices-wlan0.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/apisens-ap start
+ExecStop=/usr/local/sbin/apisens-ap stop
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

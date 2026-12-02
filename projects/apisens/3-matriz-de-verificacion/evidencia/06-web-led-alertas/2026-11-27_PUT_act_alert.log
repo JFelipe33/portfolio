@@ -1,0 +1,17 @@
+===== 2026-11-27 14:26:29 PUT /act/alert desde la Pi al nodo de temperatura
+-- PUT a=1
+response 175 ms 2.04 Max-Age=60s(defecto) CBOR={"a": 1}
+rc=0
+-- GET act/alert
+response 168 ms 2.05 Max-Age=60s(defecto) CBOR={"a": 1}
+rc=0
+-- consola del nodo
+-- PUT a=0
+response 170 ms 2.04 Max-Age=60s(defecto) CBOR={"a": 0}
+rc=0
+-- GET act/alert
+response 173 ms 2.05 Max-Age=60s(defecto) CBOR={"a": 0}
+rc=0
+-- GET env/temp (sigue)
+response 169 ms 2.05 Max-Age=59s CBOR={"t": 24.4375}
+rc=0

@@ -1,0 +1,13 @@
+### 2026-12-01T08:10:43-05:00 instalacion E6
+apisensd: is-enabled=enabled is-active=active
+otbr-agent: is-enabled=enabled is-active=active
+binario = build E6
+-rwxr-xr-x 1 root root 369776 Dec  1 04:06 /usr/local/sbin/apisensd.antes_E6
+Dec 01 08:10:17 apisens-pi apisensd[1525]: weight LED: PUT /act/alert 0 sin confirmar (response)
+Dec 01 08:10:22 apisens-pi apisensd[1525]: weight LED: PUT /act/alert 0 sin confirmar (response)
+Dec 01 08:10:27 apisens-pi apisensd[1525]: weight LED: PUT /act/alert 0 sin confirmar (response)
+Dec 01 08:10:32 apisens-pi apisensd[1525]: weight LED: PUT /act/alert 0 sin confirmar (response)
+Dec 01 08:10:37 apisens-pi apisensd[1525]: weight LED: PUT /act/alert 0 sin confirmar (response)
+Dec 01 08:10:42 apisens-pi apisensd[1525]: weight LED: PUT /act/alert 0 sin confirmar (response)
+{"mode":"","phase":0,"measuring":false,"paused":false,"done":false,"result":0,"title":"","prompt":"","note":"","windows":0,"need":0,"max_windows":0,"sd_g":null,"trend_g":null,"sd_max_g":0.0,"trend_max_g":0.0,"live_g":-13.9,"act_r0_uv":0.000,"act_k":0.0000,"cand_r0_uv":0.000,"cand_k":0.0000,"cal_mass
+DASH w=-0.014 w_age=2 w_state=ok t=20.812 t_age=2 t_state=ok

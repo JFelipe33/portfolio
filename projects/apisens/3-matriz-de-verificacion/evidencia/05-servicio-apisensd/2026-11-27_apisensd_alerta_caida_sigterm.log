@@ -1,0 +1,74 @@
+===== 2026-11-27 13:52:52 arranque (umbral temperatura alta 24.0 C)
+apisensd iniciado: Apiario de prueba / Maqueta (prueba de alerta), cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798] peso=[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513], boot 2eeebcda-77e1-4722-a103-f5d2330d1793
+EVENTO apisensd service: iniciado
+EVENTO temp node_state: ok (dato valido)
+temp 24.250 C (Max-Age 60 s)
+EVENTO temp alert_raised: temperatura alta: 24.250 C (limite 24.000)
+EVENTO weight node_state: no_data (5.03 no fresh reading)
+weight sin dato: 5.03 no fresh reading
+===== 13:53:16 nodo temp: ot thread stop
+Done
+uart:~$ [00:33:14.057,000] <inf> node_temp: Thread role: disabled
+===== 13:53:45 nodo temp: ot thread start
+Done
+uart:~$ [00:33:42.719,000] <inf> node_temp: Thread role: detached
+uart:~$ [00:33:43.324,000] <inf> node_temp: Thread role: router
+===== 13:54:09 SIGTERM
+===== log de apisensd
+apisensd iniciado: Apiario de prueba / Maqueta (prueba de alerta), cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798] peso=[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513], boot 2eeebcda-77e1-4722-a103-f5d2330d1793
+EVENTO apisensd service: iniciado
+EVENTO temp node_state: ok (dato valido)
+temp 24.250 C (Max-Age 60 s)
+EVENTO temp alert_raised: temperatura alta: 24.250 C (limite 24.000)
+EVENTO weight node_state: no_data (5.03 no fresh reading)
+weight sin dato: 5.03 no fresh reading
+temp 24.250 C (Max-Age 59 s)
+weight sin dato: 5.03 no fresh reading
+temp 24.250 C (Max-Age 60 s)
+weight sin dato: 5.03 no fresh reading
+temp 24.250 C (Max-Age 59 s)
+weight sin dato: 5.03 no fresh reading
+temp sin dato: timeout
+weight sin dato: 5.03 no fresh reading
+temp sin dato: timeout
+weight sin dato: 5.03 no fresh reading
+EVENTO temp node_state: unreachable (timeout)
+temp sin dato: timeout
+weight sin dato: 5.03 no fresh reading
+temp sin dato: timeout
+weight sin dato: 5.03 no fresh reading
+temp sin dato: timeout
+weight sin dato: 5.03 no fresh reading
+EVENTO temp node_state: ok (dato valido)
+temp 24.250 C (Max-Age 59 s)
+weight sin dato: 5.03 no fresh reading
+temp 24.250 C (Max-Age 60 s)
+weight sin dato: 5.03 no fresh reading
+temp 24.250 C (Max-Age 59 s)
+weight sin dato: 5.03 no fresh reading
+temp 24.312 C (Max-Age 60 s)
+weight sin dato: 5.03 no fresh reading
+temp sin dato: timeout
+EVENTO apisensd service: detenido por senal
+apisensd detenido
+===== proceso vivo?
+no (salio con SIGTERM)
+===== eventos en SQLite (esta corrida)
+2026-11-27 13:53:03|apisensd|service|iniciado
+2026-11-27 13:53:03|temp|node_state|ok (dato valido)
+2026-11-27 13:53:03|temp|alert_raised|temperatura alta: 24.250 C (limite 24.000)
+2026-11-27 13:53:03|weight|node_state|no_data (5.03 no fresh reading)
+2026-11-27 13:53:37|temp|node_state|unreachable (timeout)
+2026-11-27 13:53:48|temp|node_state|ok (dato valido)
+2026-11-27 13:54:12|apisensd|service|detenido por senal
+===== lecturas totales (incluye la corrida anterior: persistencia)
+temp|12
+===== U-05 y Valgrind
+U-05: 8 pruebas, 57 comprobaciones, 0 fallidas -> OK
+U-05: 8 pruebas, 57 comprobaciones, 0 fallidas -> OK
+valgrind U-05 rc=0
+===== Valgrind apisensd -n 2
+weight sin dato: 5.03 no fresh reading
+EVENTO apisensd service: fin de ciclos
+apisensd detenido
+valgrind apisensd rc=0

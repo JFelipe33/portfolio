@@ -1,0 +1,45 @@
+# ApiSens service on the Raspberry Pi (F5, MASTER §15.18).
+# Runs as an unprivileged throwaway user (DynamicUser); the database lives in
+# /var/lib/apisens (StateDirectory). The DTLS PSK is handed over by systemd
+# (LoadCredential) into a private directory, so the service never reads
+# /etc/apisens/psk itself. systemd restarts it after any crash (RNF-01, TBD-02).
+#
+# Revert: sudo systemctl disable --now apisensd
+#         sudo rm /etc/systemd/system/apisensd.service /usr/local/sbin/apisensd
+#         sudo rm -r /etc/apisens /var/lib/private/apisens; sudo systemctl daemon-reload
+[Unit]
+Description=ApiSens hive monitoring service
+After=otbr-agent.service
+Wants=otbr-agent.service
+
+[Service]
+# F10: systemd restarts it also if the poll loop hangs (no WATCHDOG=1 within
+# WatchdogSec; a cycle takes at most ~30 s with both nodes timing out)
+Type=notify
+WatchdogSec=90
+ExecStart=/usr/local/sbin/apisensd -c /etc/apisens/apisens.conf -d /var/lib/apisens/apisens.db -k %d/psk -t %d/techpin -W /var/lib/apisens/ap_key.request -R /var/lib/apisens/ap_reset.request
+LoadCredential=psk:/etc/apisens/psk
+# F8 (after S-01): technician PIN of the kit (tools/kit_secrets.sh pin). If the
+# file is missing, the fallback "sin-pin" is not a valid PIN: the area stays closed.
+LoadCredential=techpin:/etc/apisens/tech_pin
+SetCredential=techpin:sin-pin
+DynamicUser=yes
+StateDirectory=apisens
+Restart=always
+RestartSec=2
+# F8, RF-14: the bring-up wizard may set the clock from the phone when the Pi has
+# no network time; this is the only privilege the service gets.
+AmbientCapabilities=CAP_SYS_TIME
+CapabilityBoundingSet=CAP_SYS_TIME
+# Hardening: it only needs the network and its own state directory
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET6 AF_INET AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

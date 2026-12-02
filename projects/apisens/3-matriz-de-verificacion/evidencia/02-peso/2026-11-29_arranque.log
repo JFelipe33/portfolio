@@ -1,0 +1,29 @@
+[m
+[1;32muart:~$ [m[8D[J[00:00:00.068,000] [0m<inf> ieee802154_esp32: IEEE 802154 radio initialized[0m
+[1;32muart:~$ [m[8D[J[00:00:01.089,000] [0m<inf> fs_nvs: 8 Sectors of 4096 bytes[0m
+[1;32muart:~$ [m[8D[J[00:00:01.089,000] [0m<inf> fs_nvs: alloc wra: 2, f78[0m
+[1;32muart:~$ [m[8D[J[00:00:01.089,000] [0m<inf> fs_nvs: data wra: 2, 1b0[0m
+[1;32muart:~$ [m[8D[J[00:00:03.634,000] [0m<inf> ieee802154_esp32: Iface initialized[0m
+[1;32muart:~$ [m[8D[J***** delaying boot 1500ms (per build configuration) *****
+[1;32muart:~$ [m[8D[J*** Booting Zephyr OS build v4.4.0-14909-g3da09b481f0e (delayed boot 1500ms) ***
+[1;32muart:~$ [m[8D[JWARNING: Using a potentially insecure PSA ITS encryption key provider.
+[1;32muart:~$ [m[8D[J[00:00:05.134,000] [1;33m<wrn> secure_storage: Using a potentially insecure PSA ITS encryption key provider.[0m
+[1;32muart:~$ [m[8D[J[00:00:05.134,000] [0m<inf> node_weight: ApiSens weight node v1.0.0 (structure from lab8_golden)[0m
+[1;32muart:~$ [m[8D[J[00:00:05.135,000] [0m<inf> watchdog: Watchdog armed: 10 s, hardware fallback on[0m
+[1;32muart:~$ [m[8D[J[00:00:05.411,000] [0m<inf> node_weight: Thread role: detached[0m
+[1;32muart:~$ [m[8D[J[00:00:05.569,000] [0m<inf> node_weight: Rejoining the stored Thread network[0m
+[1;32muart:~$ [m[8D[J[00:00:05.569,000] [0m<inf> node_weight: ApiSens weight node ready: CoAPS /env/weight (hx711@0) and /sys/health on UDP 5684, PSK identity "apisens-kit". OpenThread commands start with "ot"; weight tools with "apisens".[0m
+[1;32muart:~$ [m[8D[J[00:00:05.681,000] [1;33m<wrn> reading: No calibration yet: run "apisens tare", then "apisens cal <kg>"[0m
+[1;32muart:~$ [m[8D[J[00:00:05.681,000] [0m<inf> reading: Reading hx711@0 every 1 s (5 samples each)[0m
+[1;32muart:~$ [m[8D[J[00:00:05.681,000] [1;31m<err> reading: hx711@0 not ready: check VCC, GND, DT (GPIO19) and SCK (GPIO20), then reset the board[0m
+[1;32muart:~$ [m[8D[J[1;32muart:~$ [m[8D[J[00:00:06.569,000] [1;33m<wrn> reading: Read failed (-19)[0m
+[1;32muart:~$ [m[8D[J[00:00:07.569,000] [1;31m<err> reading: Sensor lost: 3 failed reads in a row; retrying every 1 s[0m
+[1;32muart:~$ [m[8D[J[1;32muart:~$ [m
+[1;32muart:~$ [mapisens stats
+sensor:      hx711@0
+last good:   none yet
+last raw:    nan uV
+calibration: none (apisens tare, then apisens cal <kg>)
+reads:       3 in 2 s: 3 failed (100.0 %), 0 rejected
+now:         3 failed reads in a row
+[1;32muart:~$ [m

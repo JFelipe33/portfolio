@@ -1,0 +1,61 @@
+4746 /usr/local/sbin/apisensd -c /etc/apisens/apisens.conf -d /var/lib/apisens/apisens.db -k /run/credentials/apisensd.service/psk
+5718 ./build/apisensd -c ~/apisens/conf/apisens.conf -d ~/apisens/data/f7.db -k ~/apisens/conf/psk -p 8081 -w ~/apisens/linux/web -n 120
+corrida 1 rc=0 RAM dif=224512.0 kB 0 fuera: 
+corrida 2 rc=1 RAM dif=221896.0 kB 2 fuera: RAM disponible (kB)         ,CPU total (%)               
+corrida 3 rc=0 RAM dif=222980.0 kB 0 fuera: 
+corrida 4 rc=1 RAM dif=223840.0 kB 1 fuera: RAM disponible (kB)         
+corrida 5 rc=0 RAM dif=225632.0 kB 0 fuera: 
+corrida 6 rc=1 RAM dif=222928.0 kB 1 fuera: RAM disponible (kB)         
+corrida 7 rc=0 RAM dif=222368.0 kB 0 fuera: 
+corrida 8 rc=1 RAM dif=220832.0 kB 1 fuera: CPU total (%)               
+corrida 9 rc=1 RAM dif=221096.0 kB 1 fuera: RAM disponible (kB)         
+corrida 10 rc=0 RAM dif=223872.0 kB 0 fuera: 
+I-07 2026-11-27 14:52:30  web=http://127.0.0.1:8081
+Metrica                                 web        sistema        dif        tol  estado  nota
+RAM total (kB)                     425116.0       425116.0        0.0        0.0  OK      
+RAM disponible (kB)                231232.0       223872.0     7360.0    10240.0  OK      muestra de hace 1.6 s
+Swap usada (kB)                    137772.0       137772.0        0.0     2048.0  OK      
+RSS de apisensd (kB)                 9976.0         9976.0        0.0      512.0  OK      pid 5718
+Disco total (B)               15065628672.0  15065628672.0        0.0        0.0  OK      
+Disco libre (B)                8181182464.0   8181182464.0        0.0  8388608.0  OK      la base y los logs crecen
+wlan0 rx_bytes                   21569630.0     21569670.0      -40.0    17268.2  OK      sistema - web = 40 B; tasa 169 B/s, muestra de hace 1.6 s
+wlan0 tx_bytes                    2522754.0      2522754.0        0.0    19333.5  OK      sistema - web = 0 B; tasa 563 B/s, muestra de hace 1.6 s
+wpan0 rx_bytes                      87101.0        87101.0        0.0    17059.7  OK      sistema - web = 0 B; tasa 129 B/s, muestra de hace 1.6 s
+wpan0 tx_bytes                      79068.0        79068.0        0.0    16905.7  OK      sistema - web = 0 B; tasa 100 B/s, muestra de hace 1.6 s
+Puertos (diferencias)                   0.0            0.0        0.0        0.0  OK      mismo conjunto
+CPU total (%)                           4.9            0.8        4.1        5.0  OK      ventanas de 3-5 s, no identicas
+RESULTADO: todo dentro de la tolerancia
+corrida  1  RAM dif 224512.0 kB (10240.0)  CPU web (%) sistema 1.5 dif 0.6 pp (5.0)
+corrida  2  RAM dif 221896.0 kB (10240.0)  CPU web (%) sistema 5.7 dif 0.6 pp (5.0)
+corrida  3  RAM dif 222980.0 kB (10240.0)  CPU web (%) sistema 5.0 dif 0.6 pp (5.0)
+corrida  4  RAM dif 223840.0 kB (10240.0)  CPU web (%) sistema 4.9 dif 0.5 pp (5.0)
+corrida  5  RAM dif 225632.0 kB (10240.0)  CPU web (%) sistema 4.8 dif 0.4 pp (5.0)
+corrida  6  RAM dif 222928.0 kB (10240.0)  CPU web (%) sistema 4.9 dif 0.5 pp (5.0)
+corrida  7  RAM dif 222368.0 kB (10240.0)  CPU web (%) sistema 4.7 dif 0.6 pp (5.0)
+corrida  8  RAM dif 220832.0 kB (10240.0)  CPU web (%) sistema 5.7 dif 0.6 pp (5.0)
+corrida  9  RAM dif 221096.0 kB (10240.0)  CPU web (%) sistema 2.2 dif 0.7 pp (5.0)
+corrida 10  RAM dif 223872.0 kB (10240.0)  CPU web (%) sistema 4.9 dif 0.8 pp (5.0)
+== detalle corregido (columnas: web, sistema, dif, tolerancia)
+corrida  1  RAM web 234228.0 sis 224512.0 dif +9716 kB  CPU web 1.5 sis 0.6 dif +0.9 pp
+corrida  2  RAM web 233296.0 sis 221896.0 dif +11400 kB  CPU web 5.7 sis 0.6 dif +5.1 pp
+corrida  3  RAM web 232140.0 sis 222980.0 dif +9160 kB  CPU web 5.0 sis 0.6 dif +4.4 pp
+corrida  4  RAM web 234576.0 sis 223840.0 dif +10736 kB  CPU web 4.9 sis 0.5 dif +4.4 pp
+corrida  5  RAM web 234748.0 sis 225632.0 dif +9116 kB  CPU web 4.8 sis 0.4 dif +4.4 pp
+corrida  6  RAM web 233664.0 sis 222928.0 dif +10736 kB  CPU web 4.9 sis 0.5 dif +4.4 pp
+corrida  7  RAM web 229644.0 sis 222368.0 dif +7276 kB  CPU web 4.7 sis 0.6 dif +4.1 pp
+corrida  8  RAM web 229644.0 sis 220832.0 dif +8812 kB  CPU web 5.7 sis 0.6 dif +5.1 pp
+corrida  9  RAM web 232484.0 sis 221096.0 dif +11388 kB  CPU web 2.2 sis 0.7 dif +1.5 pp
+corrida 10  RAM web 231232.0 sis 223872.0 dif +7360 kB  CPU web 4.9 sis 0.8 dif +4.1 pp
+== RAM disponible: web vs free, solo con shell (sin Python), 10 veces
+vez 1  web 234980  free 232788  dif 2192 kB  (muestra de hace 145 ms)
+vez 2  web 234980  free 231804  dif 3176 kB  (muestra de hace 2257 ms)
+vez 3  web 234980  free 231052  dif 3928 kB  (muestra de hace 4367 ms)
+vez 4  web 231012  free 231020  dif -8 kB  (muestra de hace 1547 ms)
+vez 5  web 231012  free 231020  dif -8 kB  (muestra de hace 3659 ms)
+vez 6  web 231136  free 231136  dif 0 kB  (muestra de hace 770 ms)
+vez 7  web 231136  free 230600  dif 536 kB  (muestra de hace 2910 ms)
+vez 8  web 231136  free 230612  dif 524 kB  (muestra de hace 5025 ms)
+vez 9  web 230612  free 230336  dif 276 kB  (muestra de hace 2107 ms)
+vez 10  web 230612  free 230280  dif 332 kB  (muestra de hace 4249 ms)
+== RSS de python3 (referencia)
+9636 kB

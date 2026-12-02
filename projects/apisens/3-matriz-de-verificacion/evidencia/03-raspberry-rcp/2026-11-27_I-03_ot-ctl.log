@@ -1,0 +1,14 @@
+===== 2026-11-27 I-03: ot-ctl con otbr-agent corriendo (ejecutado por el equipo en Ubuntu WSL, salida pegada en el chat)
+===== Consulta 1 (~00:00:13 del agente, ~10:50:45) y consulta 2 (~00:03:03, ~10:53:35): misma salida
+$ ssh -t apisens-pi "sudo ~/otbr-build/third_party/openthread/repo/src/posix/ot-ctl state; sudo .../ot-ctl rcp version; sudo .../ot-ctl version"
+disabled
+Done
+OPENTHREAD/e4d97681c; Zephyr; Nov 27 2026 10:22:59
+Done
+OPENTHREAD/v2026.11.0-160-geb2f0bd2e; POSIX; Nov 26 2026 13:40:36
+Done
+
+===== Comando del agente (terminal 1)
+sudo timeout -s INT 300 ~/otbr-build/src/agent/otbr-agent --vendor-name ApiSens --model-name Gateway -I wpan0 -d 6 -s --auto-attach=0 'spinel+hdlc+uart:///dev/ttyAMA0?uart-baudrate=460800' 2>&1 | tee ~/otbr-build/i03_agent.log
+Log del agente: 2026-11-27_I-03_otbr_agent.log (0 errores Spinel; unica advertencia "Daemon read: Connection reset by peer" = cierre del cliente ot-ctl)
+Monitor desde WSL: 2026-11-27_I-03_monitor_wsl.log (SSH vivo 17/17, agente 10:50:30-10:55:45, RAM 182-188 MiB usada)

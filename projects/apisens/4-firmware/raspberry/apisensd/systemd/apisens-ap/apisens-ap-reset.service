@@ -1,0 +1,9 @@
+# ApiSens F9: Wi-Fi back to the label key after a factory reset (started by
+# apisens-ap-reset.path).
+[Unit]
+Description=ApiSens: Wi-Fi back to the label key after a factory reset
+After=apisens-ap.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/apisens-ap restorekey

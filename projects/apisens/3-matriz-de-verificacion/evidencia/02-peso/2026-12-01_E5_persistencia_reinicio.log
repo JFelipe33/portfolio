@@ -1,0 +1,13 @@
+=== antes del reinicio 03:52:48
+zero #1: saved, 3/9 windows (need 3), sd 0.39 uV (max 2.0), trend 0.72 uV (max 1.5)
+tare: r0 -26.74 uV in use (before the job 42.00, measured -26.74), k 333.747 uV/kg
+last good:   0.002 kg, 0 s ago
+calibration: r0 -26.7 uV, k 333.747 uV/kg
+=== reinicio (esptool chip-id, reset RTS) 03:52:54
+uart:~$ *** Booting Zephyr OS build v4.4.0-14909-g3da09b481f0e (delayed boot 1500ms) ***
+uart:~$ [00:00:06.296,000] <inf> reading: Calibration loaded: r0 -26.7 uV, k 333.747 uV/kg
+=== despues del reinicio, sin tare ni cal 03:53:09
+zero #0: idle, 0/9 windows (need 3), sd 0.00 uV (max 2.0), trend 0.00 uV (max 1.5)
+tare: r0 -26.74 uV in use (before the job 0.00, measured 0.00), k 333.747 uV/kg
+last good:   0.003 kg, 0 s ago
+calibration: r0 -26.7 uV, k 333.747 uV/kg

@@ -1,0 +1,32 @@
+===== 2026-11-27 12:41:27 I-04 Pi -> nodo y GET CoAP /env/temp desde la Pi (RCP con KEY_REF)
+-- Pi -> nodo: ping -6 -c 10
+PING fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798 (fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798) 56 data bytes
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=1 ttl=64 time=20.9 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=2 ttl=64 time=20.5 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=3 ttl=64 time=20.5 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=4 ttl=64 time=20.7 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=5 ttl=64 time=20.5 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=6 ttl=64 time=20.9 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=7 ttl=64 time=20.8 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=8 ttl=64 time=20.9 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=9 ttl=64 time=20.8 ms
+64 bytes from fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798: icmp_seq=10 ttl=64 time=20.8 ms
+
+--- fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 9014ms
+rtt min/avg/max/mdev = 20.470/20.718/20.891/0.159 ms
+-- GET /env/temp x3
+12:41:37 -> GET coap://[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798]:5683/env/temp
+12:41:37 <- ACK 2.05 Max-Age=60s CBOR={'t': 23.75} (a16174f94df0)
+12:41:39 -> GET coap://[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798]:5683/env/temp
+12:41:39 <- ACK 2.05 Max-Age=59s CBOR={'t': 23.75} (a16174f94df0)
+12:41:41 -> GET coap://[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798]:5683/env/temp
+12:41:41 <- ACK 2.05 Max-Age=59s CBOR={'t': 23.75} (a16174f94df0)
+-- Pi: wpan0, RAM, otbr
+    RX:  bytes packets errors dropped  missed   mcast           
+          6735      74      0       1       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+          2607      28      0       2       0       0 
+Mem:             415         212         128          12         138         202
+NRestarts=3
+ActiveEnterTimestamp=Fri 2026-11-27 12:34:53 -05

@@ -1,0 +1,25 @@
+===== 2026-11-27 12:35:40 nodo temperatura -> Pi con el RCP corregido (KEY_REF)
+uart:~$ ot state
+child
+uart:~$ ot parent
+Ext Addr: 16b041fa3c38f5a7
+Rloc: 1800
+Link Quality In: 3
+Link Quality Out: 3
+uart:~$ ot counters mac
+    RxUnicast: 22
+    RxErrSec: 6
+uart:~$ ot ping fd6a:f7a3:45ff:3c65:0:ff:fe00:fc00
+uart:~$ 16 bytes from uart:~$ fd6a:f7a3:45ff:3c65:0:ff:fe00:fc00uart:~$ : icmp_seq=4 hlim=64 time=15msuart:~$ 
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 15/15.000/15 ms.uart:~$ 
+uart:~$ ot ping fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1
+uart:~$ 16 bytes from uart:~$ fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1uart:~$ : icmp_seq=5 hlim=64 time=33msuart:~$ 
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 33/33.000/33 ms.uart:~$ 
+uart:~$ ot ping fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1
+uart:~$ 16 bytes from uart:~$ fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1uart:~$ : icmp_seq=6 hlim=64 time=16msuart:~$ 
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 16/16.000/16 ms.uart:~$ 
+uart:~$ ot ping fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1
+uart:~$ 16 bytes from uart:~$ fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1uart:~$ : icmp_seq=7 hlim=64 time=16msuart:~$ 
+uart:~$ 1 packets transmitted, 1 packets received.uart:~$  Packet loss = 0.0%.uart:~$  Round-trip min/avg/max = 16/16.000/16 ms.uart:~$ 
+    RxUnicast: 27
+    RxErrSec: 6

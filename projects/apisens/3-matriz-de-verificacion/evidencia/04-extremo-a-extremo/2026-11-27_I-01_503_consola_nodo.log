@@ -1,0 +1,234 @@
+12:57:01 af1: 2.05, 23.88 C, 1s old, Max-Age 59 (CBOR a16174f94df8)
+12:57:01 soilsense log on
+12:57:01 soilsense stats
+12:57:01 sensor:    ds18b20
+12:57:01 last good: 24.00 C, 1 s ago
+12:57:01 reads:     938 in 1876 s: 0 failed (0.0 %), 0 rejected
+12:57:01 read time: min 760328 us, avg 760830 us, max 800521 us
+12:57:02 [00:31:19.544,000] <inf> reading: ds18b20: 24.00 C
+12:57:04 [00:31:21.543,000] <inf> reading: ds18b20: 24.00 C
+12:57:04 [00:31:22.036,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.00 C, 0s old, Max-Age 60 (CBOR a16174f94e00)
+12:57:06 [00:31:23.544,000] <inf> reading: ds18b20: 24.00 C
+12:57:08 [00:31:25.543,000] <inf> reading: ds18b20: 24.06 C
+12:57:10 [00:31:27.366,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 1s old, Max-Age 59 (CBOR a16174f94e04)
+12:57:10 [00:31:27.544,000] <inf> reading: ds18b20: 24.00 C
+12:57:12 [00:31:29.543,000] <inf> reading: ds18b20: 24.00 C
+12:57:14 [00:31:31.543,000] <inf> reading: ds18b20: 24.00 C
+12:57:15 [00:31:32.691,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.00 C, 1s old, Max-Age 59 (CBOR a16174f94e00)
+12:57:15 [00:31:33.543,000] <inf> reading: ds18b20: 24.00 C
+12:57:18 [00:31:35.543,000] <inf> reading: ds18b20: 24.06 C
+12:57:20 [00:31:37.543,000] <inf> reading: ds18b20: 24.06 C
+12:57:20 [00:31:38.021,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 0s old, Max-Age 60 (CBOR a16174f94e04)
+12:57:22 [00:31:39.537,000] <err> reading: ds18b20 was not found at boot; fix the wiring, then reset the board
+12:57:24 [00:31:40.784,000] <wrn> reading: Read failed (-19) after 1044 us
+12:57:26 [00:31:42.784,000] <err> reading: Sensor lost: 3 failed reads in a row; retrying every 2 s
+12:57:26 [00:31:43.336,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 5s old, Max-Age 55 (CBOR a16174f94e04)
+12:57:31 soilsense stats
+12:57:31 sensor:    ds18b20
+12:57:31 last good: 24.06 C, 11 s ago
+12:57:31 reads:     954 in 1906 s: 6 failed (0.6 %), 0 rejected
+12:57:31 read time: min 971 us, avg 756840 us, max 800521 us
+12:57:31 now:       6 failed reads in a row
+12:57:31 [00:31:48.665,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 11s old, Max-Age 49 (CBOR a16174f94e04)
+12:57:37 [00:31:53.993,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 16s old, Max-Age 44 (CBOR a16174f94e04)
+12:57:42 [00:31:59.330,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 21s old, Max-Age 39 (CBOR a16174f94e04)
+12:57:47 [00:32:04.661,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 27s old, Max-Age 33 (CBOR a16174f94e04)
+12:57:53 [00:32:09.990,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 32s old, Max-Age 28 (CBOR a16174f94e04)
+12:57:58 [00:32:15.319,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 37s old, Max-Age 23 (CBOR a16174f94e04)
+12:58:01 soilsense stats
+12:58:01 sensor:    ds18b20
+12:58:01 last good: 24.06 C, 41 s ago
+12:58:01 reads:     969 in 1936 s: 21 failed (2.2 %), 0 rejected
+12:58:01 read time: min 971 us, avg 745140 us, max 800521 us
+12:58:01 now:       21 failed reads in a row
+12:58:03 [00:32:20.650,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 43s old, Max-Age 17 (CBOR a16174f94e04)
+12:58:09 [00:32:25.979,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 48s old, Max-Age 12 (CBOR a16174f94e04)
+12:58:14 [00:32:31.310,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 53s old, Max-Age 7 (CBOR a16174f94e04)
+12:58:19 [00:32:36.638,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 59s old, Max-Age 1 (CBOR a16174f94e04)
+12:58:21 [00:32:37.927,000] <wrn> env_temp: No reading younger than 60 s: GET now answers 5.03; 0 observation(s) ended
+12:58:25 [00:32:41.958,000] <wrn> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 5.03, no reading younger than 60 s, retry in 10 s
+12:58:26 [00:32:43.543,000] <inf> reading: Sensor back after 32 failed reads
+12:58:26 [00:32:43.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:26 [00:32:43.933,000] <inf> env_temp: Fresh readings again: GET answers 2.05; observers must register again
+12:58:28 [00:32:45.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:30 [00:32:47.297,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 1s old, Max-Age 59 (CBOR a16174f94e04)
+12:58:30 [00:32:47.544,000] <inf> reading: ds18b20: 24.06 C
+12:58:31 soilsense stats
+12:58:31 sensor:    ds18b20
+12:58:31 last good: 24.06 C, 1 s ago
+12:58:31 reads:     983 in 1966 s: 32 failed (3.3 %), 0 rejected
+12:58:31 read time: min 971 us, avg 736861 us, max 800521 us
+12:58:32 [00:32:49.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:34 [00:32:51.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:35 [00:32:52.633,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 1s old, Max-Age 59 (CBOR a16174f94e04)
+12:58:35 [00:32:53.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:38 [00:32:55.544,000] <inf> reading: ds18b20: 24.06 C
+12:58:40 [00:32:57.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:40 [00:32:57.966,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 0s old, Max-Age 60 (CBOR a16174f94e04)
+12:58:42 [00:32:59.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:44 [00:33:01.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:46 [00:33:03.298,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 1s old, Max-Age 59 (CBOR a16174f94e04)
+12:58:46 [00:33:03.544,000] <inf> reading: ds18b20: 24.06 C
+12:58:48 [00:33:05.544,000] <inf> reading: ds18b20: 24.06 C
+12:58:50 [00:33:07.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:51 [00:33:08.632,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 1s old, Max-Age 59 (CBOR a16174f94e04)
+12:58:51 [00:33:09.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:54 [00:33:11.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:56 [00:33:13.543,000] <inf> reading: ds18b20: 24.06 C
+12:58:56 [00:33:13.955,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 0s old, Max-Age 60 (CBOR a16174f94e04)
+12:58:58 [00:33:15.543,000] <inf> reading: ds18b20: 24.06 C
+12:59:00 [00:33:17.543,000] <inf> reading: ds18b20: 24.06 C
+12:59:01 soilsense stats
+12:59:01 sensor:    ds18b20
+12:59:01 last good: 24.06 C, 1 s ago
+12:59:01 reads:     998 in 1996 s: 32 failed (3.2 %), 0 rejected
+12:59:01 read time: min 971 us, avg 737221 us, max 800521 us
+12:59:02 [00:33:19.289,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 1s old, Max-Age 59 (CBOR a16174f94e04)
+12:59:02 [00:33:19.544,000] <inf> reading: ds18b20: 24.06 C
+12:59:04 [00:33:21.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:06 [00:33:23.543,000] <inf> reading: ds18b20: 24.06 C
+12:59:07 [00:33:24.624,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 1s old, Max-Age 59 (CBOR a16174f94e04)
+12:59:07 [00:33:25.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:10 [00:33:27.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:12 [00:33:29.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:12 [00:33:29.957,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+12:59:14 [00:33:31.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:16 [00:33:33.544,000] <inf> reading: ds18b20: 24.12 C
+12:59:18 [00:33:35.290,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+12:59:18 [00:33:35.544,000] <inf> reading: ds18b20: 24.12 C
+12:59:20 [00:33:37.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:22 [00:33:39.543,000] <inf> reading: ds18b20: 24.06 C
+12:59:23 [00:33:40.625,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.06 C, 1s old, Max-Age 59 (CBOR a16174f94e04)
+12:59:23 [00:33:41.543,000] <inf> reading: ds18b20: 24.06 C
+12:59:26 [00:33:43.544,000] <inf> reading: ds18b20: 24.06 C
+12:59:28 [00:33:45.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:28 [00:33:45.956,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+12:59:30 [00:33:47.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:31 soilsense stats
+12:59:31 sensor:    ds18b20
+12:59:31 last good: 24.12 C, 1 s ago
+12:59:31 reads:     1013 in 2026 s: 32 failed (3.2 %), 0 rejected
+12:59:31 read time: min 971 us, avg 737570 us, max 800521 us
+12:59:32 [00:33:49.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:34 [00:33:51.284,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+12:59:34 [00:33:51.544,000] <inf> reading: ds18b20: 24.12 C
+12:59:36 [00:33:53.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:38 [00:33:55.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:39 [00:33:56.615,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+12:59:39 [00:33:57.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:42 [00:33:59.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:44 [00:34:01.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:44 [00:34:01.946,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+12:59:46 [00:34:03.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:48 [00:34:05.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:50 [00:34:07.278,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+12:59:50 [00:34:07.544,000] <inf> reading: ds18b20: 24.12 C
+12:59:52 [00:34:09.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:54 [00:34:11.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:55 [00:34:12.610,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+12:59:55 [00:34:13.543,000] <inf> reading: ds18b20: 24.12 C
+12:59:58 [00:34:15.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:00 [00:34:17.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:00 [00:34:17.934,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:00:01 soilsense stats
+13:00:01 sensor:    ds18b20
+13:00:01 last good: 24.12 C, 1 s ago
+13:00:01 reads:     1028 in 2056 s: 32 failed (3.1 %), 0 rejected
+13:00:01 read time: min 971 us, avg 737908 us, max 800521 us
+13:00:02 [00:34:19.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:04 [00:34:21.544,000] <inf> reading: ds18b20: 24.12 C
+13:00:06 [00:34:23.268,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+13:00:06 [00:34:23.544,000] <inf> reading: ds18b20: 24.12 C
+13:00:08 [00:34:25.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:10 [00:34:27.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:11 [00:34:28.603,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+13:00:11 [00:34:29.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:14 [00:34:31.544,000] <inf> reading: ds18b20: 24.12 C
+13:00:16 [00:34:33.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:16 [00:34:33.934,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:00:18 [00:34:35.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:20 [00:34:37.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:22 [00:34:39.264,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.19 C, 1s old, Max-Age 59 (CBOR a16174f94e0c)
+13:00:22 [00:34:39.544,000] <inf> reading: ds18b20: 24.19 C
+13:00:24 [00:34:41.544,000] <inf> reading: ds18b20: 24.19 C
+13:00:26 [00:34:43.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:27 [00:34:44.581,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.19 C, 1s old, Max-Age 59 (CBOR a16174f94e0c)
+13:00:27 [00:34:45.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:30 [00:34:47.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:31 soilsense stats
+13:00:31 sensor:    ds18b20
+13:00:31 last good: 24.19 C, 1 s ago
+13:00:31 reads:     1043 in 2086 s: 32 failed (3.1 %), 0 rejected
+13:00:31 read time: min 971 us, avg 738238 us, max 800521 us
+13:00:32 [00:34:49.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:32 [00:34:49.914,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.19 C, 0s old, Max-Age 60 (CBOR a16174f94e0c)
+13:00:34 [00:34:51.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:36 [00:34:53.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:38 [00:34:55.245,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.19 C, 1s old, Max-Age 59 (CBOR a16174f94e0c)
+13:00:38 [00:34:55.544,000] <inf> reading: ds18b20: 24.12 C
+13:00:40 [00:34:57.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:42 [00:34:59.543,000] <inf> reading: ds18b20: 24.19 C
+13:00:43 [00:35:00.580,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.19 C, 1s old, Max-Age 59 (CBOR a16174f94e0c)
+13:00:43 [00:35:01.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:46 [00:35:03.544,000] <inf> reading: ds18b20: 24.12 C
+13:00:48 [00:35:05.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:48 [00:35:05.912,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:00:50 [00:35:07.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:52 [00:35:09.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:54 [00:35:11.244,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+13:00:54 [00:35:11.544,000] <inf> reading: ds18b20: 24.12 C
+13:00:56 [00:35:13.543,000] <inf> reading: ds18b20: 24.12 C
+13:00:58 [00:35:15.544,000] <inf> reading: ds18b20: 24.12 C
+13:00:59 [00:35:16.573,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+13:00:59 [00:35:17.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:01 soilsense stats
+13:01:01 sensor:    ds18b20
+13:01:01 last good: 24.12 C, 1 s ago
+13:01:01 reads:     1058 in 2116 s: 32 failed (3.0 %), 0 rejected
+13:01:01 read time: min 971 us, avg 738558 us, max 800521 us
+13:01:02 [00:35:19.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:04 [00:35:21.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:04 [00:35:21.894,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:01:06 [00:35:23.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:08 [00:35:25.543,000] <inf> reading: ds18b20: 24.19 C
+13:01:10 [00:35:27.220,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.19 C, 1s old, Max-Age 59 (CBOR a16174f94e0c)
+13:01:10 [00:35:27.544,000] <inf> reading: ds18b20: 24.19 C
+13:01:12 [00:35:29.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:14 [00:35:31.544,000] <inf> reading: ds18b20: 24.12 C
+13:01:15 [00:35:32.550,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+13:01:15 [00:35:33.544,000] <inf> reading: ds18b20: 24.12 C
+13:01:18 [00:35:35.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:20 [00:35:37.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:20 [00:35:37.883,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:01:22 [00:35:39.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:24 [00:35:41.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:26 [00:35:43.215,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+13:01:26 [00:35:43.544,000] <inf> reading: ds18b20: 24.12 C
+13:01:28 [00:35:45.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:30 [00:35:47.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:30 [00:35:48.535,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:01:31 soilsense stats
+13:01:31 sensor:    ds18b20
+13:01:31 last good: 24.12 C, 1 s ago
+13:01:31 reads:     1073 in 2146 s: 32 failed (3.0 %), 0 rejected
+13:01:31 read time: min 971 us, avg 738869 us, max 800521 us
+13:01:32 [00:35:49.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:34 [00:35:51.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:36 [00:35:53.544,000] <inf> reading: ds18b20: 24.12 C
+13:01:36 [00:35:53.854,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:01:38 [00:35:55.544,000] <inf> reading: ds18b20: 24.12 C
+13:01:40 [00:35:57.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:42 [00:35:59.184,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+13:01:42 [00:35:59.544,000] <inf> reading: ds18b20: 24.12 C
+13:01:44 [00:36:01.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:46 [00:36:03.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:46 [00:36:04.516,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:01:48 [00:36:05.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:50 [00:36:07.544,000] <inf> reading: ds18b20: 24.12 C
+13:01:52 [00:36:09.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:52 [00:36:09.834,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 0s old, Max-Age 60 (CBOR a16174f94e08)
+13:01:54 [00:36:11.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:56 [00:36:13.543,000] <inf> reading: ds18b20: 24.12 C
+13:01:58 [00:36:15.163,000] <inf> env_temp: GET /env/temp from fd6a:f7a3:45ff:3c65:1ffa:1971:8fe9:2af1: 2.05, 24.12 C, 1s old, Max-Age 59 (CBOR a16174f94e08)
+13:01:58 [00:36:15.544,000] <inf> reading: ds18b20: 24.12 C
+13:02:00 [00:36:17.544,000] <inf> reading: ds18b20: 24.12 C

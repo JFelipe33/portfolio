@@ -1,0 +1,31 @@
+===== 2026-11-27 15:24:27 pruebas unitarias + Valgrind (U-01..U-08)
+U-01 cbor
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02 validate
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03 rules
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05 config (/tmp/apisens_u05_nabpDf)
+U-05: 9 pruebas, 71 comprobaciones, 0 fallidas -> OK
+U-06 store (/tmp/apisens_u06_HC2yPn/apisens.db)
+U-06: 5 pruebas, 42 comprobaciones, 0 fallidas -> OK
+U-07 http
+U-07: 6 pruebas, 79 comprobaciones, 0 fallidas -> OK
+U-08 metrics
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+valgrind rc=0
+===== Valgrind apisensd: asistente completo por API (modo instalacion, puerto 8087)
+apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798] peso=[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513], web :8087 (~/apisens/linux/web), MODO INSTALACION (sin configurar), boot 2eeebcda-77e1-4722-a103-f5d2330d1793
+EVENTO apisensd config: ajustes desde la web: Prueba / Valgrind, temp 10.0-37.0 C, peso 0.50 kg en 60 s
+apisensd detenido
+valgrind apisensd rc=0
+GET /api/setup 200
+POST /api/time 200
+POST /api/setup 200
+POST /api/setup invalido 400
+GET /api/selftest 200
+POST /api/setup/finish 200
+POST 99999 B 413
+GET /setup.html 200
+-rw------- 1 pi pi   0 Nov 27 15:25 /tmp/vg8_flag
+-rw------- 1 pi pi 175 Nov 27 15:25 /tmp/vg8_user.conf

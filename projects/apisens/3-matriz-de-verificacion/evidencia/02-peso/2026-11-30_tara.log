@@ -1,0 +1,9 @@
+﻿apisens tare
+Tare saved: r0 = -17.4 uV. Now put a known mass and run: apisens cal <kg>
+uart:~$ apisens stats
+sensor:      hx711@0
+last good:   none yet
+last raw:    -17.4 uV
+calibration: none (apisens tare, then apisens cal <kg>)
+reads:       2668 in 2813 s: 0 failed (0.0 %), 2668 rejected
+uart:~$ 

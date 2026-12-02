@@ -1,0 +1,175 @@
+13:18:06 art:~$ [00:00:00.084,000] <inf> fs_nvs: 8 Sectors of 4096 bytes
+13:18:06 ;32m^[[m
+13:18:06 ;32muart:~$: command not found
+13:18:06 soilsense log on
+13:18:06 soilsense stats
+13:18:06 sensor:    ds18b20
+13:18:06 last good: 26.19 C, 0 s ago
+13:18:06 reads:     21 in 41 s: 0 failed (0.0 %), 0 rejected
+13:18:06 read time: min 760746 us, avg 761674 us, max 780234 us
+13:18:08 [00:00:00.084,000] <inf> fs_nvs: alloc wra: 3, c78
+13:18:08 [00:00:00.084,000] <inf> fs_nvs: data wra: 3, a80
+13:18:08 [00:00:01.648,000] <inf> ieee802154_esp32: Iface initialized
+13:18:08 *** Booting Zephyr OS build v4.4.0-13197-gbf226c622b16 ***
+13:18:08 WARNING: Using a potentially insecure PSA ITS encryption key provider.
+13:18:08 [00:00:01.649,000] <wrn> secure_storage: Using a potentially insecure PSA ITS encryption key provider.
+13:18:08 [00:00:01.650,000] <inf> lab4_sensors: SoilSense node ready: CoAP /env/temp (ds18b20) and /act/valve on UDP 5683. OpenThread commands start with "ot".
+13:18:08 [00:00:01.650,000] <inf> reading: Reading ds18b20 every 2 s
+13:18:08 [00:00:44.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:10 [00:00:46.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:12 [00:00:48.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:14 [00:00:50.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:16 [00:00:52.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:18 [00:00:54.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:20 [00:00:56.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:22 [00:00:58.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:24 [00:01:00.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:26 [00:01:02.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:28 [00:01:04.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:30 [00:01:06.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:32 [00:01:08.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:34 [00:01:10.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:36 soilsense stats
+13:18:36 sensor:    ds18b20
+13:18:36 last good: 26.19 C, 0 s ago
+13:18:36 reads:     36 in 71 s: 0 failed (0.0 %), 0 rejected
+13:18:36 read time: min 760746 us, avg 761288 us, max 780234 us
+13:18:36 [00:01:12.410,000] <inf> reading: ds18b20: 26.19 C
+13:18:38 [00:01:14.410,000] <inf> reading: ds18b20: 26.25 C
+13:18:40 [00:01:15.651,000] <err> reading: ds18b20 was not found at boot; fix the wiring, then reset the board
+13:18:42 [00:01:17.650,000] <wrn> reading: Read failed (-19) after 972 us
+13:18:44 [00:01:19.650,000] <err> reading: Sensor lost: 3 failed reads in a row; retrying every 2 s
+13:19:06 soilsense stats
+13:19:06 sensor:    ds18b20
+13:19:06 last good: 26.25 C, 28 s ago
+13:19:06 reads:     51 in 101 s: 14 failed (27.5 %), 0 rejected
+13:19:06 read time: min 971 us, avg 552563 us, max 780234 us
+13:19:06 now:       14 failed reads in a row
+13:19:36 soilsense stats
+13:19:36 sensor:    ds18b20
+13:19:36 last good: 26.25 C, 58 s ago
+13:19:36 reads:     66 in 131 s: 29 failed (43.9 %), 0 rejected
+13:19:36 read time: min 971 us, avg 427202 us, max 780234 us
+13:19:36 now:       29 failed reads in a row
+13:19:39 [00:02:14.782,000] <wrn> env_temp: No reading younger than 60 s: GET now answers 5.03; 0 observation(s) ended
+13:20:06 soilsense stats
+13:20:06 sensor:    ds18b20
+13:20:06 last good: 26.25 C, 88 s ago
+13:20:06 reads:     81 in 161 s: 44 failed (54.3 %), 0 rejected
+13:20:06 read time: min 971 us, avg 348270 us, max 780234 us
+13:20:06 now:       44 failed reads in a row
+13:20:10 [00:02:46.410,000] <inf> reading: Sensor back after 45 failed reads
+13:20:10 [00:02:46.410,000] <inf> reading: ds18b20: 26.19 C
+13:20:10 [00:02:46.814,000] <inf> env_temp: Fresh readings again: GET answers 2.05; observers must register again
+13:20:12 [00:02:48.410,000] <inf> reading: ds18b20: 26.19 C
+13:20:14 [00:02:50.410,000] <inf> reading: ds18b20: 26.19 C
+13:20:16 [00:02:52.410,000] <inf> reading: ds18b20: 26.19 C
+13:20:18 [00:02:54.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:20 [00:02:56.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:22 [00:02:58.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:24 [00:03:00.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:26 [00:03:02.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:28 [00:03:04.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:30 [00:03:06.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:32 [00:03:08.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:34 [00:03:10.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:36 soilsense stats
+13:20:36 sensor:    ds18b20
+13:20:36 last good: 26.25 C, 0 s ago
+13:20:36 reads:     96 in 191 s: 45 failed (46.9 %), 0 rejected
+13:20:36 read time: min 971 us, avg 404806 us, max 780234 us
+13:20:36 [00:03:12.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:38 [00:03:14.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:40 [00:03:16.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:42 [00:03:18.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:44 [00:03:20.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:46 [00:03:22.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:48 [00:03:24.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:50 [00:03:26.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:52 [00:03:28.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:54 [00:03:30.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:56 [00:03:32.410,000] <inf> reading: ds18b20: 26.25 C
+13:20:58 [00:03:34.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:00 [00:03:36.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:02 [00:03:38.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:04 [00:03:40.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:06 soilsense stats
+13:21:06 sensor:    ds18b20
+13:21:06 last good: 26.25 C, 0 s ago
+13:21:06 reads:     111 in 221 s: 45 failed (40.5 %), 0 rejected
+13:21:06 read time: min 971 us, avg 452906 us, max 780234 us
+13:21:06 [00:03:42.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:08 [00:03:44.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:10 [00:03:46.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:12 [00:03:48.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:14 [00:03:50.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:16 [00:03:52.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:18 [00:03:54.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:20 [00:03:56.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:22 [00:03:58.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:24 [00:04:00.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:26 [00:04:02.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:28 [00:04:04.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:30 [00:04:06.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:32 [00:04:08.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:34 [00:04:10.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:36 soilsense stats
+13:21:36 sensor:    ds18b20
+13:21:36 last good: 26.19 C, 0 s ago
+13:21:36 reads:     126 in 251 s: 45 failed (35.7 %), 0 rejected
+13:21:36 read time: min 971 us, avg 489554 us, max 780234 us
+13:21:36 [00:04:12.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:38 [00:04:14.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:40 [00:04:16.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:42 [00:04:18.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:44 [00:04:20.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:46 [00:04:22.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:48 [00:04:24.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:50 [00:04:26.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:52 [00:04:28.410,000] <inf> reading: ds18b20: 26.25 C
+13:21:54 [00:04:30.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:56 [00:04:32.410,000] <inf> reading: ds18b20: 26.19 C
+13:21:58 [00:04:34.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:00 [00:04:36.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:02 [00:04:38.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:04 [00:04:40.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:06 soilsense stats
+13:22:06 sensor:    ds18b20
+13:22:06 last good: 26.19 C, 0 s ago
+13:22:06 reads:     141 in 281 s: 45 failed (31.9 %), 0 rejected
+13:22:06 read time: min 971 us, avg 518404 us, max 780234 us
+13:22:06 [00:04:42.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:08 [00:04:44.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:10 [00:04:46.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:12 [00:04:48.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:14 [00:04:50.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:16 [00:04:52.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:18 [00:04:54.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:20 [00:04:56.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:22 [00:04:58.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:24 [00:05:00.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:26 [00:05:02.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:28 [00:05:04.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:30 [00:05:06.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:32 [00:05:08.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:34 [00:05:10.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:36 soilsense stats
+13:22:36 sensor:    ds18b20
+13:22:36 last good: 26.19 C, 0 s ago
+13:22:36 reads:     156 in 311 s: 45 failed (28.8 %), 0 rejected
+13:22:36 read time: min 971 us, avg 541707 us, max 780234 us
+13:22:36 [00:05:12.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:38 [00:05:14.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:40 [00:05:16.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:42 [00:05:18.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:44 [00:05:20.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:46 [00:05:22.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:48 [00:05:24.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:50 [00:05:26.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:52 [00:05:28.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:54 [00:05:30.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:56 [00:05:32.410,000] <inf> reading: ds18b20: 26.19 C
+13:22:58 [00:05:34.410,000] <inf> reading: ds18b20: 26.19 C
+13:23:00 [00:05:36.410,000] <inf> reading: ds18b20: 26.19 C
+13:23:02 [00:05:38.410,000] <inf> reading: ds18b20: 26.19 C
+13:23:04 [00:05:40.410,000] <inf> reading: ds18b20: 26.19 C

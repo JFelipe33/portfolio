@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ApiSens · Mi colmena</title>
+<link rel="stylesheet" href="style.css?v=e6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#b7791f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ApiSens">
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="hive">Mi colmena</h1>
+    <p id="apiary" class="muted">Conectando con el equipo…</p>
+  </div>
+  <p id="conn" class="conn" aria-live="polite"></p>
+</header>
+
+<main>
+  <section id="summary" class="summary" aria-live="polite">
+    <p class="big" id="summary-title">Cargando…</p>
+    <p id="summary-text"></p>
+  </section>
+
+  <section class="cards">
+    <article class="card" id="card-temp">
+      <h2>Temperatura dentro de la colmena</h2>
+      <p class="value"><span data-f="value">—</span> <span class="unit">°C</span></p>
+      <p class="meta" data-f="when"></p>
+    </article>
+    <article class="card" id="card-weight">
+      <h2>Peso de la colmena</h2>
+      <p class="value"><span data-f="value">—</span> <span class="unit">kg</span></p>
+      <p class="meta" data-f="when"></p>
+      <p class="meta" id="ref-line" hidden></p>
+    </article>
+  </section>
+
+  <!-- E6: monitoreo con referencia de la colmena -->
+  <section class="panel" id="ref-panel" hidden>
+    <h2>Referencia de la colmena</h2>
+    <div id="placed-hint" class="summary ok" hidden>
+      <p class="big">Colmena colocada</p>
+      <p>Se detectó un aumento de peso sostenido. Cuando termine de acomodarla, use «Establecer nueva referencia».</p>
+      <div class="actions"><button id="placed-later">Más tarde</button></div>
+    </div>
+    <p id="ref-text" class="muted">Todavía no hay una referencia: las alertas de peso empiezan cuando la establezca.</p>
+    <div class="actions"><button id="ref-btn" class="primary">Establecer nueva referencia</button></div>
+  </section>
+
+  <!-- «Calibración de la báscula»: ajustar el cero (E5), Modo Usuario y Modo Desarrollador (E6) -->
+  <section class="panel" id="scale" hidden>
+    <h2>Calibración de la báscula</h2>
+    <p class="muted" id="zero-intro">Si la báscula vacía no marca 0, ajuste el cero. El factor de calibración no cambia.</p>
+    <div class="actions" id="zero-idle"><button id="zero-btn" class="primary">Ajustar cero</button></div>
+    <div id="zero-ask" hidden>
+      <p><strong>¿La plataforma está vacía?</strong> Retire todo lo que tenga encima y no la toque durante el ajuste (de 30 s a 1 min y medio).</p>
+      <div class="actions"><button id="zero-yes" class="primary">Sí, está vacía</button> <button id="zero-no">No, cancelar</button></div>
+    </div>
+    <div id="zero-run" hidden aria-live="polite">
+      <p id="zero-title"><strong>Ajustando el cero…</strong></p>
+      <progress id="zero-prog" max="9" value="0"></progress>
+      <p class="muted" id="zero-detail"></p>
+      <div class="actions"><button id="zero-cancel">Cancelar</button></div>
+    </div>
+    <p id="zero-result" aria-live="polite"></p>
+    <div class="actions" id="wiz-start">
+      <button id="user-btn">Modo Usuario: calibrar</button>
+      <button id="dev-btn">Modo Desarrollador: prueba de precisión</button>
+    </div>
+    <div id="dev-setup" hidden>
+      <p><label>Pesos conocidos (g), separados por comas: <input id="dev-masses" value="" placeholder="ej. 546, 687, 806" size="18"></label></p>
+      <p><label>Peso conocido usado para calibrar (g), opcional: <input id="dev-cal" type="number" value="" min="1" max="12000" step="1" style="width:6em"></label></p>
+      <div class="actions"><button id="dev-go" class="primary">Iniciar (5 ciclos por masa)</button> <button id="dev-back">Volver</button></div>
+    </div>
+    <div id="wiz" hidden aria-live="polite">
+      <p class="big" id="wiz-title"></p>
+      <p id="wiz-prompt"></p>
+      <div id="wiz-meas" hidden>
+        <progress id="wiz-prog" max="9" value="0"></progress>
+        <p class="muted" id="wiz-detail"></p>
+      </div>
+      <p id="wiz-input" hidden><label>Peso conocido (g): <input id="wiz-mass" type="number" min="1" max="12000" step="1" style="width:7em"></label></p>
+      <p class="warn-text" id="wiz-note"></p>
+      <div id="wiz-summary"></div>
+      <div class="actions" id="wiz-buttons"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Cómo ha cambiado</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-kind="temp" aria-selected="true">Temperatura</button>
+        <button role="tab" data-kind="weight" aria-selected="false">Peso</button>
+      </div>
+    </div>
+    <svg id="chart" viewBox="0 0 600 220" role="img" aria-label="Gráfica del historial"></svg>
+    <p id="chart-note" class="muted"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Avisos recientes</h2>
+    <ol id="alerts" class="events"></ol>
+  </section>
+
+  <!-- the phone's "sign in to network" notice shows only once per connection -->
+  <section class="panel tip" id="reopen" hidden>
+    <h2>Cómo volver a esta página</h2>
+    <ol>
+      <li>Esté conectado a la red Wi-Fi <strong class="ssid">ApiSens</strong>.</li>
+      <li>Toque esa red en los ajustes de Wi-Fi del celular, <strong>o</strong> escriba <strong>10.42.0.1</strong> en el navegador.</li>
+      <li>Más fácil: ábrala en su navegador (Chrome o Safari) y elija <strong>«Agregar a pantalla de inicio»</strong>. Tendrá el ícono de ApiSens, como una aplicación.</li>
+    </ol>
+    <div class="actions"><button id="hide-tip">Entendido</button></div>
+  </section>
+</main>
+
+<footer>
+  <p class="links"><a class="button" href="setup.html">Ajustes</a> <a class="button" href="#" id="show-tip">Cómo volver a esta página</a></p>
+  <p class="muted">ApiSens funciona sin Internet. <a href="equipo.html" class="quiet">Soporte técnico</a></p>
+</footer>
+<script src="app.js?v=e6c"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+### 2026-12-01T08:14:09-05:00 tras arranque en frio
+up 1 minute
+apisensd: is-enabled=enabled is-active=active
+otbr-agent: is-enabled=enabled is-active=active
+Dec 01 08:12:28 apisens-pi apisensd[816]: apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798] peso=[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513], w
+Dec 01 08:12:28 apisens-pi apisensd[816]: EVENTO apisensd service: iniciado
+Dec 01 08:12:48 apisens-pi apisensd[816]: EVENTO weight node_state: ok (dato valido)
+Dec 01 08:12:49 apisens-pi apisensd[816]: EVENTO temp node_state: ok (dato valido)
+Dec 01 08:12:49 apisens-pi apisensd[816]: EVENTO temp led: LED del nodo sin alerta
+3
+3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+rtt min/avg/max/mdev = 20.802/58.762/134.151/53.308 ms
+binario = E6
+calibracion en el nodo: r0 -25.33 uV, k 335.054 uV/kg
+referencia: {'have': False, 'kg': None, 'wall_ms': 0, 'diff_kg': None, 'alert': False, 'placed_hint': False, 'dev_kg': 0.5, 'hold_s': 60, 'provisional': True}
+DASH w=-0.014 w_age=4 w_state=ok t=21.125 t_age=4 t_state=ok

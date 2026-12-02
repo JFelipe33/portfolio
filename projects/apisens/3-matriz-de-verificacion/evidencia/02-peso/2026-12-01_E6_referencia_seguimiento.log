@@ -1,0 +1,16 @@
+08:21:02 w=-11 g | ref None dif None alerta False colocada False |  0 
+08:21:18 w=-14 g | ref None dif None alerta False colocada False | referencia 20 Nueva referencia
+08:21:31 w=793 g | ref None dif None alerta False colocada False | referencia 21 Estableciendo peso de referencia…
+08:22:04 w=792 g | ref None dif None alerta False colocada False | referencia 22 Confirmar la referencia
+08:22:14 w=792 g | ref None dif None alerta False colocada False | referencia 24 Referencia establecida
+08:22:17 w=792 g | ref 0.794 dif -0.002 alerta False colocada False | referencia 24 Referencia establecida
+08:25:56 w=156 g | ref 0.794 dif -0.638 alerta True colocada False | referencia 24 Referencia establecida
+08:26:16 w=792 g | ref 0.794 dif -0.002 alerta False colocada False | referencia 24 Referencia establecida
+08:30:48 w=792 g | ref 0.794 dif -0.002 alerta False colocada False |  0 
+08:36:53 w=-14 g | ref 0.794 dif -0.808 alerta True colocada False |  0 
+08:38:32 w=1458 g | ref 0.794 dif 0.664 alerta True colocada False | referencia 20 Nueva referencia
+08:38:35 w=1466 g | ref 0.794 dif 0.673 alerta True colocada False | referencia 21 Estableciendo peso de referencia…
+08:39:08 w=1463 g | ref 0.794 dif 0.67 alerta True colocada False | referencia 22 Confirmar la referencia
+08:40:40 w=1463 g | ref 0.794 dif 0.67 alerta True colocada False | referencia 24 Referencia establecida
+08:40:43 w=1463 g | ref 1.466 dif -0.003 alerta False colocada False | referencia 24 Referencia establecida
+08:42:42 w=792 g | ref 1.466 dif -0.674 alerta True colocada False | referencia 24 Referencia establecida

@@ -1,0 +1,14 @@
+# ApiSens F9: after a factory reset from the web, put the label's Wi-Fi key
+# back on the device's own network (apisensd leaves this request when it wipes
+# the user's data; it has no right to touch the network itself).
+# Revert: sudo systemctl disable --now apisens-ap-reset.path
+#         sudo rm /etc/systemd/system/apisens-ap-reset.path /etc/systemd/system/apisens-ap-reset.service
+[Unit]
+Description=ApiSens: watch for a factory reset from the web
+
+[Path]
+PathExists=/var/lib/private/apisens/ap_reset.request
+Unit=apisens-ap-reset.service
+
+[Install]
+WantedBy=multi-user.target

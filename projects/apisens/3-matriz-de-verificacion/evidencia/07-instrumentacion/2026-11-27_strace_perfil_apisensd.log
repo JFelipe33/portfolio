@@ -1,0 +1,51 @@
+===== 2026-11-27 15:02:38 strace -c -f: llamadas al sistema de apisensd en 6 ciclos (~30 s, 2 hilos, DTLS, SQLite, web)
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 62.59    0.320024        5246        61           ppoll
+  7.97    0.040732          20      2029           read
+  7.69    0.039303          34      1134           readlinkat
+  6.47    0.033072          28      1148           openat
+  4.10    0.020945          18      1159           close
+  3.53    0.018059          15      1151           fstat
+  2.01    0.010279          53       192           getdents64
+  1.87    0.009542          80       119           epoll_pwait
+  0.89    0.004549          18       252           timerfd_settime
+  0.70    0.003589         717         5           clock_nanosleep
+  0.57    0.002935          73        40           sendto
+  0.30    0.001511          13       108           pwrite64
+  0.28    0.001430          10       140           fcntl
+  0.16    0.000813          22        36           mmap
+  0.15    0.000781          39        20           mprotect
+  0.12    0.000608          21        28           recvfrom
+  0.10    0.000509          25        20           munmap
+  0.08    0.000392          15        26           futex
+  0.07    0.000382          15        25         7 newfstatat
+  0.06    0.000305          17        17           brk
+  0.05    0.000252          12        20           write
+  0.04    0.000201          33         6           accept
+  0.04    0.000196          32         6           statfs
+  0.04    0.000183          11        16           setsockopt
+  0.03    0.000160          53         3           unlinkat
+  0.03    0.000149          11        13           pread64
+  0.03    0.000137           6        21           fdatasync
+  0.01    0.000067          11         6           epoll_ctl
+  0.01    0.000043          10         4           getrandom
+  0.01    0.000034          34         1           madvise
+  0.01    0.000031          15         2           ftruncate
+  0.01    0.000030           1        23           getpid
+  0.00    0.000016          16         1           prlimit64
+  0.00    0.000015           2         7           rt_sigprocmask
+  0.00    0.000013          13         1           set_tid_address
+  0.00    0.000013           6         2           rseq
+  0.00    0.000011           5         2           set_robust_list
+  0.00    0.000000           0         1           epoll_create1
+===== fsync/fdatasync por escritura en SQLite (synchronous=FULL)
+ 62.59    0.320024        5246        61           ppoll
+  6.47    0.033072          28      1148           openat
+  0.70    0.003589         717         5           clock_nanosleep
+  0.57    0.002935          73        40           sendto
+  0.30    0.001511          13       108           pwrite64
+  0.12    0.000608          21        28           recvfrom
+  0.04    0.000201          33         6           accept
+  0.03    0.000149          11        13           pread64
+  0.03    0.000137           6        21           fdatasync

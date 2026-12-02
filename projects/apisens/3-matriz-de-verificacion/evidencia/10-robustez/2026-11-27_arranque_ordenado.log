@@ -1,0 +1,64 @@
+== 2026-11-27 17:43:28 arranque actual (reinicio de prueba 16:07), solo lectura ==
+2026-11-27 16:07:06
+Startup finished in 5.535s (kernel) + 29.244s (userspace) = 34.780s 
+graphical.target reached after 28.642s in userspace.
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+apisensd.service +2.090s
+└─basic.target @14.868s
+  └─sockets.target @14.867s
+    └─systemd-hostnamed.socket @14.867s
+      └─sysinit.target @14.844s
+        └─cloud-init-network.service @14.488s +354ms
+          └─cloud-init-local.service @13.301s +1.181s
+            └─cloud-init-main.service @8.689s +4.607s
+              └─boot-firmware.mount @8.481s +180ms
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+apisens-ap.service +3.090s
+└─NetworkManager.service @15.463s +6.313s
+  └─dbus.service @14.917s +523ms
+    └─basic.target @14.868s
+      └─sockets.target @14.867s
+== hitos del arranque ==
+Nov 27 17:25:01.022852 apisens-pi otbr-agent[2235]: 00:32:29.351 [I] Settings------: Saved NetworkInfo {rloc:0x1800, extaddr:16b041fa3c38f5a7,
+Nov 27 17:10:56.094228 apisens-pi apisensd[2845]: weight sin dato: 5.03 no fresh reading
+Nov 27 17:11:01.033821 apisens-pi apisensd[2845]: temp 21.438 C (Max-Age 60 s)
+Nov 27 17:11:01.059815 apisens-pi apisensd[2845]: weight sin dato: 5.03 no fresh reading
+Nov 27 17:11:06.035797 apisens-pi apisensd[2845]: temp 21.438 C (Max-Age 59 s)
+Nov 27 17:11:06.061707 apisens-pi apisensd[2845]: weight sin dato: 5.03 no fresh reading
+Nov 27 17:11:11.032986 apisens-pi apisensd[2845]: temp 21.438 C (Max-Age 60 s)
+Nov 27 17:11:11.058880 apisens-pi apisensd[2845]: weight sin dato: 5.03 no fresh reading
+Nov 27 17:11:16.033233 apisens-pi apisensd[2845]: temp 21.438 C (Max-Age 59 s)
+Nov 27 17:11:16.059075 apisens-pi apisensd[2845]: weight sin dato: 5.03 no fresh reading
+Nov 27 17:11:21.033066 apisens-pi apisensd[2845]: temp 21.438 C (Max-Age 60 s)
+Nov 27 17:11:21.058973 apisens-pi apisensd[2845]: weight sin dato: 5.03 no fresh reading
+Nov 27 17:11:26.181984 apisens-pi apisensd[2845]: temp 21.438 C (Max-Age 59 s)
+Nov 27 17:11:31.888357 apisens-pi apisens-ap[3268]: apisens-ap: wlan0 en el canal 6; el AP usa el mismo
+Nov 27 17:11:36.385211 apisens-pi systemd[1]: Finished apisens-ap.service - ApiSens own Wi-Fi access point (uap0).
+Nov 27 17:11:38.387201 apisens-pi apisens-ap[3345]: apisens-ap: wlan0 en el canal 6; el AP usa el mismo
+Nov 27 17:11:41.194505 apisens-pi apisens-ap[3345]: apisens-ap: portal cautivo activo (puerto 80 de uap0 -> 8080)
+6.313s NetworkManager.service
+5.849s apisens-ap-key.service
+5.728s apisens-ap-reset.service
+5.058s otbr-agent.service
+4.607s cloud-init-main.service
+3.090s apisens-ap.service
+2.898s rpi-resize-swap-file.service
+2.240s NetworkManager-wait-online.service
+2.090s apisensd.service
+2.082s dev-mmcblk0p2.device
+1.359s systemd-fsck@dev-disk-by\x2dpartuuid-b98fae64\x2d01.service
+1.291s accounts-daemon.service
+/dev/watchdog
+/dev/watchdog0
+RuntimeWatchdogUSec=1min
+RebootWatchdogUSec=2min
+drwxr-sr-x+ 2 root systemd-journal 4096 Oct  5 19:19 /var/log/journal
+IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+  0 c96fe8b3d5ce4ca3abcf67d4d6708dd2 Fri 2026-11-27 17:10:56 -05 Fri 2026-11-27 17:43:41 -05
+== journal: tamaño y limites ==
+Archived and active journals take up 7.4M in the file system.
+[Journal]

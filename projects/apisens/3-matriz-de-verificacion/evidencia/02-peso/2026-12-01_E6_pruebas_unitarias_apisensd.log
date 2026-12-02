@@ -1,0 +1,77 @@
+U-01 cbor
+  ok    temp_float16_vectors
+  ok    weight_float32_vectors
+  ok    health_real_payload
+  ok    float64_and_uint_sizes
+  ok    half_special_values
+  ok    malformed_payloads_are_rejected
+  ok    capacity_and_arguments
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02 validate
+  ok    value_ranges
+  ok    freshness_follows_max_age
+  ok    node_reaches_unreachable_after_limit
+  ok    no_data_is_not_unreachable
+  ok    limit_and_null_edge_cases
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03 rules
+  ok    above_with_hysteresis
+  ok    below_with_hysteresis
+  ok    zero_hysteresis_flaps_as_configured
+  ok    rate_within_window
+  ok    slow_drift_does_not_raise_rate
+  ok    rate_detects_drop_and_history_wraps
+  ok    invalid_rules_and_values
+  ok    demo_weight_on_mockup
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05 config (/tmp/apisens_u05_aYqFvQ)
+  ok    defaults_are_valid
+  ok    save_and_load_round_trip
+  ok    partial_file_keeps_defaults_and_comments
+  ok    bad_files_are_rejected_with_line
+  ok    save_refuses_unstorable_values
+  ok    node_addresses
+  ok    user_file_on_top_of_kit
+  ok    configured_flag
+  ok    factory_reset_wipes_everything
+U-05: 9 pruebas, 71 comprobaciones, 0 fallidas -> OK
+U-07 http
+  ok    parse_valid_requests
+  ok    parse_rejects_bad_requests
+  ok    query_values
+  ok    json_escaping
+  ok    static_files
+  ok    headers_and_cookies
+  ok    real_server
+U-07: 7 pruebas, 108 comprobaciones, 0 fallidas -> OK
+U-08 metrics
+  ok    cpu
+  ok    memory
+  ok    process_cpu_ticks
+  ok    network_interfaces
+  ok    listening_sockets
+    (muestra real: CPU 20.0 %, RAM disp 217432 kB, RSS 1460 kB, 18 sockets, 6.63 ms)
+  ok    live_sample
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-09 auth (PIN de tecnico)
+  ok    right_pin_gives_a_session
+  ok    wrong_tokens_and_pins
+  ok    five_wrong_lock_the_login
+  ok    sessions_are_bounded
+  ok    pin_file
+U-09: 5 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-11 notify (watchdog de systemd)
+  ok    no_socket_is_a_noop
+  ok    path_socket
+  ok    abstract_socket
+  ok    bad_values
+U-11: 4 pruebas, 17 comprobaciones, 0 fallidas -> OK
+U-12 scale (calibracion y referencia)
+  ok    stab_accepts_quiet_flat
+  ok    stab_rejects_drift_and_gives_up
+  ok    stab_ignores_invalid_and_bad_params
+  ok    calibration_round_trip
+  ok    placed_hint_once
+  ok    alert_add_and_remove_with_rearm
+U-12: 6 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-10: 8 pruebas, 78 comprobaciones, 0 fallidas -> OK

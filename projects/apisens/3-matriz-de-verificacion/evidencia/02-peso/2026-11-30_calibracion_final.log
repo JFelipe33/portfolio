@@ -1,0 +1,12 @@
+﻿>>> apisens cal 0.806
+apisens cal 0.806
+Factor saved: k = 333.747 uV/kg (r_ref 311.0 uV, m_ref 0.806 kg)
+uart:~$ 
+>>> apisens stats
+apisens stats
+sensor:      hx711@0
+last good:   0.645 kg, 2 s ago
+last raw:    311.0 uV
+calibration: r0 42.0 uV, k 333.747 uV/kg
+reads:       3344 in 3927 s: 0 failed (0.0 %), 3019 rejected
+uart:~$ 

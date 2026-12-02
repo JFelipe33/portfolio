@@ -1,0 +1,25 @@
+===== 2026-11-27 ~14:11 apisensd instalado como servicio (equipo, sudo; salida pegada en el chat)
+$ ssh -t apisens-pi 'cp ~/apisens/linux/systemd/apisensd.service /tmp/ && sudo install -m 755 ~/apisens/linux/build/apisensd /usr/local/sbin/apisensd && sudo install -D -m 600 ~/apisens/conf/psk /etc/apisens/psk && sudo install -D -m 644 ~/apisens/conf/apisens.conf /etc/apisens/apisens.conf && sudo install -m 644 /tmp/apisensd.service /etc/systemd/system/apisensd.service && sudo systemctl daemon-reload && sudo systemctl start apisensd && sleep 8 && systemctl is-active apisensd && journalctl -u apisensd -b --no-pager | tail -8'
+active
+Nov 27 14:11:32 apisens-pi apisensd[3934]: apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798] peso=[fd6a:f7a3:45ff:3c65:ac08:dcf0:c656:2513], boot 2eeebcda-77e1-4722-a103-f5d2330d1793
+Nov 27 14:11:32 apisens-pi apisensd[3934]: EVENTO apisensd service: iniciado
+Nov 27 14:11:32 apisens-pi apisensd[3934]: EVENTO temp node_state: ok (dato valido)
+Nov 27 14:11:32 apisens-pi apisensd[3934]: temp 24.500 C (Max-Age 59 s)
+Nov 27 14:11:32 apisens-pi apisensd[3934]: EVENTO weight node_state: no_data (5.03 no fresh reading)
+Nov 27 14:11:32 apisens-pi apisensd[3934]: weight sin dato: 5.03 no fresh reading
+Nov 27 14:11:37 apisens-pi apisensd[3934]: temp 24.500 C (Max-Age 60 s)
+Nov 27 14:11:37 apisens-pi apisensd[3934]: weight sin dato: 5.03 no fresh reading
+
+===== kill -9 (TBD-02)
+$ ssh -t apisens-pi 'date +%T.%N; sudo systemctl kill -s KILL apisensd; sleep 4; systemctl show apisensd -p NRestarts -p ActiveEnterTimestamp; journalctl -u apisensd -b --no-pager | tail -6'
+14:11:48.550174379
+NRestarts=1
+ActiveEnterTimestamp=Fri 2026-11-27 14:11:50 -05
+Nov 27 14:11:51 apisens-pi apisensd[3963]: apisensd iniciado: ... (nuevo PID 3963)
+Nov 27 14:11:51 apisens-pi apisensd[3963]: EVENTO apisensd service: iniciado
+Nov 27 14:11:51 apisens-pi apisensd[3963]: EVENTO temp node_state: ok (dato valido)
+Nov 27 14:11:51 apisens-pi apisensd[3963]: temp 24.500 C (Max-Age 60 s)
+Nov 27 14:11:51 apisens-pi apisensd[3963]: EVENTO weight node_state: no_data (5.03 no fresh reading)
+Nov 27 14:11:51 apisens-pi apisensd[3963]: weight sin dato: 5.03 no fresh reading
+
+Resultado: SIGKILL 14:11:48.55 -> activo de nuevo 14:11:50 (~1.5-2 s, RestartSec=2) -> primer dato 14:11:51 (~2.5 s).

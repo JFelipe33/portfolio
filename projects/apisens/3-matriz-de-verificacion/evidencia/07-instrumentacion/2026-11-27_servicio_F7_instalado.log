@@ -1,0 +1,8 @@
+valid True | cpu 1.8 | apisensd cpu 0.2 | rss kB 10132 | hilos 2
+disco libre 8183353344 | base 946888 B | SoC 40.2 C | otbr True
+puertos de apisensd: [8080] | total puertos 15
+nodos: [('temp', 'ok', -53), ('weight', 'no_data', -53)] | muestra 2.36 ms
+== servicio
+NRestarts=0
+ActiveState=active
+ActiveEnterTimestamp=Fri 2026-11-27 15:07:58 -05

@@ -1,0 +1,29 @@
+== 2026-11-27 17:41:22 S-02 con el servicio real (solo lectura) ==
+active
+active
+active
+active
+NRestarts=3
+Nov 27 17:37:46 apisens-pi apisensd[4546]: Restablecimiento de fabrica pedido desde la web
+Nov 27 17:37:47 apisens-pi apisensd[4546]: RESTABLECIDO DE FABRICA: historial, ajustes y bandera borrados (0 sin borrar); el servicio se reinicia en mod
+Nov 27 17:37:49 apisens-pi apisensd[4561]: apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798
+Nov 27 17:39:09 apisens-pi apisensd[4561]: Restablecimiento de fabrica pedido desde la web
+Nov 27 17:39:09 apisens-pi apisensd[4561]: RESTABLECIDO DE FABRICA: historial, ajustes y bandera borrados (0 sin borrar); el servicio se reinicia en mod
+Nov 27 17:39:12 apisens-pi apisensd[4629]: apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798
+Nov 27 17:39:47 apisens-pi apisensd[4629]: Restablecimiento de fabrica pedido desde la web
+Nov 27 17:39:47 apisens-pi apisensd[4629]: RESTABLECIDO DE FABRICA: historial, ajustes y bandera borrados (0 sin borrar); el servicio se reinicia en mod
+Nov 27 17:39:50 apisens-pi apisensd[4694]: apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[fd6a:f7a3:45ff:3c65:d25d:af48:a054:a798
+Nov 27 17:37:50 apisens-pi apisens-ap[4558]: apisens-ap: restablecido de fábrica: la red vuelve a la clave de la etiqueta
+Nov 27 17:37:52 apisens-pi systemd[1]: Finished apisens-ap-reset.service - ApiSens: Wi-Fi back to the label key after a fa
+Nov 27 17:39:13 apisens-pi apisens-ap[4623]: apisens-ap: restablecido de fábrica: la red vuelve a la clave de la etiqueta
+Nov 27 17:39:15 apisens-pi systemd[1]: Finished apisens-ap-reset.service - ApiSens: Wi-Fi back to the label key after a fa
+Nov 27 17:39:50 apisens-pi apisens-ap[4688]: apisens-ap: restablecido de fábrica: la red vuelve a la clave de la etiqueta
+Nov 27 17:39:53 apisens-pi systemd[1]: Finished apisens-ap-reset.service - ApiSens: Wi-Fi back to the label key after a fa
+Nov 27 17:36:21 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 17:37:11 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 17:38:25 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 17:39:26 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 17:40:10 apisens-pi wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+== la base solo tiene datos posteriores al ultimo reset (17:39:47) ==
+19 lecturas; la mas vieja 17:39:50
+"apiary":"Apiario de prueba","hive":"Maqueta","configured":true

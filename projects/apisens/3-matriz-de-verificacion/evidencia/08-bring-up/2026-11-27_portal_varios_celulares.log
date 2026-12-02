@@ -1,0 +1,30 @@
+Fri 27 Nov 17:17:42 -05 2026
+ls: cannot access '/etc/apisens/captive.nft': No such file or directory
+/etc/NetworkManager/dnsmasq-shared.d/:
+Nov 27 17:10:15 wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 17:10:15 dnsmasq-dhcp[3171]: DHCPACK(uap0) 10.42.0.177 xx:xx:xx:7a:9d:e0 <hotspot>
+Nov 27 17:11:31 systemd[1]: apisens-captive-revert.timer: Deactivated successfully.
+Nov 27 17:11:31 systemd[1]: Stopped apisens-captive-revert.timer - [systemd-run] /bin/sh -c "rm -f /etc/NetworkManager/dnsmasq-shared.d/apisens-captive.conf /etc/apisens/captive.nft; nft delete table ip apisens_captive; systemctl restart apisens-ap".
+Nov 27 17:11:34 wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 17:11:36 systemd[1]: Started apisens-captive-revert.timer - [systemd-run] /bin/sh -c "rm -f /etc/NetworkManager/dnsmasq-shared.d/apisens-captive.conf /etc/apisens/captive.nft; nft delete table ip apisens_captive; systemctl restart apisens-ap".
+Nov 27 17:11:41 apisens-ap[3345]: apisens-ap: portal cautivo activo (puerto 80 de uap0 -> 8080)
+Nov 27 17:12:07 wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 17:12:07 dnsmasq-dhcp[3385]: DHCPACK(uap0) 10.42.0.177 xx:xx:xx:7a:9d:e0 <hotspot>
+Nov 27 17:12:21 wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:77:d1:0c
+Nov 27 17:12:21 dnsmasq-dhcp[3385]: DHCPACK(uap0) 10.42.0.168 xx:xx:xx:77:d1:0c iPhone
+Nov 27 17:13:21 wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:77:d1:0c
+Nov 27 17:14:06 wpa_supplicant[673]: uap0: AP-STA-CONNECTED xx:xx:xx:34:95:e6
+Nov 27 17:14:11 dnsmasq-dhcp[3385]: DHCPACK(uap0) 10.42.0.36 xx:xx:xx:34:95:e6 iPhone
+Nov 27 17:16:08 wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:34:95:e6
+Nov 27 17:16:47 systemd[1]: Started apisens-captive-revert.service - [systemd-run] /bin/sh -c "rm -f /etc/NetworkManager/dnsmasq-shared.d/apisens-captive.conf /etc/apisens/captive.nft; nft delete table ip apisens_captive; systemctl restart apisens-ap".
+Nov 27 17:16:48 wpa_supplicant[673]: uap0: AP-STA-DISCONNECTED xx:xx:xx:7a:9d:e0
+Nov 27 17:16:52 systemd[1]: apisens-captive-revert.service: Deactivated successfully.
+Nov 27 17:16:52 systemd[1]: apisens-captive-revert.timer: Deactivated successfully.
+== tiempo de respuesta local (10 peticiones) ==
+/ 0.001035s 1962B
+/app.js 0.001072s 7285B
+/api/status 0.001125s 665B
+/api/readings?kind=temp&limit=720 0.012809s 17306B
+/api/alerts 0.002088s 13B
+NRestarts=0
+10052  0.2
