@@ -4,7 +4,7 @@ El equipo usó inteligencia artificial como herramienta de apoyo. El diseño del
 
 ## Mecanismo
 
-Se usó **Claude Code** (Anthropic), un asistente de IA que funciona en la terminal del computador. El equipo le planteaba preguntas y tareas concretas en español. El asistente respondía con explicaciones, propuestas de código o pasos de diagnóstico, y el equipo las revisaba antes de incorporarlas al proyecto.
+Se usó **Claude Code** (Anthropic), un asistente de IA que funciona en la terminal del computador. El equipo le planteaba preguntas y tareas concretas. El asistente respondía con explicaciones, propuestas de código o pasos de diagnóstico, y el equipo las revisaba antes de incorporarlas al proyecto.
 
 ## Momentos y propósitos
 
