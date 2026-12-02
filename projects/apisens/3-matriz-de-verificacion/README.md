@@ -9,6 +9,7 @@ Cada prueba se relaciona con los requisitos del [análisis de requerimientos](..
 
 **Estados:**
 - **Aprobada:** la prueba se ejecutó y cumple el criterio, con evidencia guardada.
+- **Reportada:** el equipo ejecutó la prueba y confirmó el resultado; no se guardó un registro.
 - **Programada:** la prueba está definida y se ejecutará en la siguiente etapa.
 
 ## Pruebas unitarias
@@ -43,7 +44,7 @@ Cada prueba se relaciona con los requisitos del [análisis de requerimientos](..
 | I-09 | RF-16 | «Ajustar cero» desde la web: guardado, cancelación, lectura inestable y corte de comunicación | Navegador, consola del nodo, `journalctl` | Guarda solo con lectura estable; cancelar o una lectura inestable conservan el cero anterior; tras un corte, el nodo termina el ajuste y la Raspberry lo confirma al reconectar | Equipo | Equipo | Aprobada | [corte](evidencia/02-peso/2026-12-01_E5_corte_comunicacion.log), [inestable](evidencia/02-peso/2026-12-01_E5_inestable.log), [persistencia](evidencia/02-peso/2026-12-01_E5_persistencia_reinicio.log) |
 | I-10 | RF-16 | Calibración desde la web (Modo Usuario) y prueba de precisión (Modo Desarrollador) | Navegador, masas conocidas, informe CSV | Calibración guardada y recuperada tras reiniciar; un mensaje inválido es rechazado y conserva la calibración activa; error medio de 0,6 g con 806 g y de 5,4 g con 687 g | Equipo | Equipo | Aprobada | [usuario](evidencia/02-peso/2026-12-01_E6_usuario_recorrido2_seguimiento.log), [persistencia](evidencia/02-peso/2026-12-01_E6_usuario_persistencia_reinicio.log), [precisión](evidencia/02-peso/2026-12-01_E6_desarrollador_precision.csv) |
 | I-11 | RF-13 | Peso de referencia de la colmena y aviso de cambio de peso | Navegador, `journalctl` | Aviso al retirar carga durante más de 60 s; se rearma al volver; la referencia se recupera al reiniciar `apisensd` | Equipo | Equipo | Aprobada | [log 1](evidencia/02-peso/2026-12-01_E6_referencia_seguimiento.log), [log 2](evidencia/02-peso/2026-12-01_E6_referencia_seguimiento2.log) |
-| I-12 | RF-13 | Avisos «cambio brusco de peso» y «exceso de peso» con la báscula y masas conocidas | Navegador, `journalctl` | — | Equipo | Equipo | Programada | — |
+| I-12 | RF-13 | Avisos «cambio brusco de peso» y «exceso de peso» con la báscula y masas conocidas | Navegador | El aviso aparece al poner una masa y se normaliza al retirarla | Equipo | Equipo | Reportada | — |
 
 ## Pruebas de sistema (incluye bring-up y factory reset)
 
@@ -56,7 +57,7 @@ Cada prueba se relaciona con los requisitos del [análisis de requerimientos](..
 | S-05 | RF-12 | Sensor desconectado y nodo inalcanzable | Consola del nodo, web, `journalctl` | DS18B20 y HX711 desconectados se detectan como falla y no publican datos falsos; un nodo fuera de la red pasa a «inalcanzable», la web sigue respondiendo y el apicultor ve en sus avisos «Sensor de peso sin conexión» y «de nuevo conectado», o «Sensor de temperatura sin medición» al soltar el DATA del DS18B20 | Equipo | Equipo | Aprobada | [web](evidencia/10-robustez/2026-12-02_S-05_nodo_caido_web.log), [captura](evidencia/10-robustez/2026-12-02_S-05_web_nodo_peso_caido.jpg), [DS18B20 en la web](evidencia/10-robustez/2026-12-02_celular_tras_corte_energia.jpg), [DS18B20](evidencia/01-temperatura/2026-11-25_I-01_desconexion.log), [HX711](evidencia/02-peso/2026-12-01_RF12_sensor_ausente.log), [nodo](evidencia/05-servicio-apisensd/2026-11-27_apisensd_alerta_caida_sigterm.log) |
 | S-06 | RNF-02, RNF-04, RNF-09 | Recursos en operación continua durante 5 min y memoria con Valgrind | `ps`, `/proc`, Valgrind | Sin reinicios; RSS entre 9,1 y 9,3 MiB; CPU entre 0,13 % y 0,15 %; Valgrind sin fugas | Equipo | Equipo | Aprobada | [prueba continua](evidencia/10-robustez/2026-11-27_soak_5min.csv), [Valgrind](evidencia/08-bring-up/2026-11-27_valgrind_asistente.log) |
 | S-07 | RNF-03, RF-14 | Operación y hora correctas sin Internet ni Wi-Fi del sitio, tras reiniciar | Celular en la red propia, `timedatectl` | Tras un corte de energía y 9 min sin red externa, la página funcionó en el celular con datos y avisos. La Raspberry arrancó con la última hora guardada (9 min atrasada); al abrir la página toma la hora del celular y queda igual a la del PC, sin sincronización por red | Equipo | Equipo | Aprobada | [log](evidencia/10-robustez/2026-12-02_corte_energia_DS18B20_y_hora.log), [captura](evidencia/10-robustez/2026-12-02_celular_tras_corte_energia.jpg) |
-| S-08 | RF-15 | Carcasa: acceso a USB, LED visible y cables protegidos | Inspección visual | — | Equipo | Equipo | Programada | — |
+| S-08 | RF-15 | Carcasa: acceso a USB, LED visible y cables protegidos | Inspección visual | Acceso a los USB, LED de los nodos visible y cables del sensor protegidos | Equipo | Equipo | Reportada | — |
 
 ## Herramientas de inspección
 
