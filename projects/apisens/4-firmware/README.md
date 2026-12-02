@@ -102,7 +102,15 @@ El Border Router (`otbr-agent`) se compila desde `ot-br-posix` en la propia Rasp
 4. Comprueba que los dos nodos entregan datos.
 5. Anota el kit en un registro de fábrica que guarda solo huellas SHA-256 de los secretos y rechaza cualquier valor repetido, y deja la etiqueta (red, clave y código QR) y la hoja de soporte (PIN) listas para imprimir.
 
-Los secretos no se muestran en pantalla ni se guardan en el repositorio.
+**Dónde se genera cada clave:**
+
+| Clave | Dónde se genera | Dónde queda |
+|---|---|---|
+| Número de serie y clave DTLS (PSK) | PC de fábrica, al azar (`/dev/urandom`) | La PSK, compilada en el firmware de los nodos (`secrets.conf` local) y en la Raspberry (`/etc/apisens/psk`, root 600) |
+| Red Thread (dataset) | Raspberry, con el Border Router | Raspberry y flash de los nodos; se pasa a los nodos por su consola USB sin guardarse en el PC |
+| Clave Wi-Fi de la etiqueta y PIN del técnico | Raspberry, al azar (`kit_secrets.sh`) | Raspberry (`/etc/apisens/`, root 600) y la etiqueta y la hoja de soporte del kit |
+
+Todo lo que genera el script queda en `4-firmware/fabrica/` (`registro_kits.csv`, `logs/` y `etiquetas/`), que git ignora. Los secretos no se muestran en pantalla ni se suben al repositorio.
 
 ## Herramientas
 

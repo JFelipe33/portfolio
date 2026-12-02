@@ -16,7 +16,8 @@
 #   5. Comprueba que los dos nodos entregan datos.
 #   6. Anota el kit en el registro de fábrica y deja la etiqueta lista para imprimir.
 #
-# Unicidad: el registro (fuera del equipo y del repositorio) guarda solo huellas
+# Salidas: <proyecto>/fabrica (registro_kits.csv, logs/ y etiquetas/). Git ignora esa carpeta.
+# Unicidad: el registro guarda solo huellas
 # SHA-256 de la PSK, la clave Wi-Fi y la red Thread. Si alguna ya existe, el kit no
 # se registra y el script termina con error: hay que volver a correrlo.
 # Los secretos nunca se imprimen en pantalla: van a la etiqueta (clave Wi-Fi), a la
@@ -27,7 +28,7 @@ PI=apisens-pi
 TEMP_PORT="" PESO_PORT=""
 HERE=$(cd "$(dirname "$0")" && pwd)
 NODOS=""
-FAB=${APISENS_FABRICA:-$HOME/apisens_fabrica}
+FAB=${APISENS_FABRICA:-}
 BOARD=esp32c6_devkitc/esp32c6/hpcore
 
 while [ $# -gt 0 ]; do
@@ -44,6 +45,8 @@ if [ -z "$NODOS" ]; then # repositorio: 4-firmware/herramientas -> 4-firmware/no
 	for d in "$HERE/../nodos" "$HERE/../firmware"; do [ -d "$d/node_temp" ] && NODOS=$(cd "$d" && pwd) && break; done
 fi
 [ -d "$NODOS/node_temp" ] && [ -d "$NODOS/node_weight" ] || { echo "No encuentro el firmware de los nodos (--nodos)."; exit 2; }
+# Salidas de fábrica dentro del proyecto, junto al firmware: <proyecto>/fabrica (git la ignora)
+[ -n "$FAB" ] || FAB=$(cd "$NODOS/.." && pwd)/fabrica
 CONSOLE="$HERE/node_console.py"
 [ -f "$CONSOLE" ] || { echo "Falta node_console.py junto a este script."; exit 2; }
 
