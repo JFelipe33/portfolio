@@ -31,6 +31,7 @@ apisens/
 ├── 1-descripcion-del-sistema/
 │   ├── README.md                 # problema, arquitectura, componentes y funcionamiento
 │   ├── manual-de-usuario.md      # guía de una hoja para el apicultor
+│   ├── analisis-de-consumo.md    # consumo estimado con las hojas de datos
 │   └── img/
 ├── 2-analisis-de-requerimientos/
 │   └── README.md                 # requisitos funcionales, no funcionales y restricciones

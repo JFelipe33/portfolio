@@ -128,4 +128,4 @@ Como recomienda el enunciado, el equipo prefirió herramientas nativas, con poca
 ## Consideraciones para un prototipo más avanzado
 
 - **Periodos de medición y envío.** En este prototipo, los nodos leen sus sensores cada 1 a 2 s y la Raspberry consulta cada nodo cada 5 s. Así el funcionamiento se puede ver en pocos minutos durante una demostración. La temperatura y el peso de una colmena cambian en minutos u horas, así que en un producto convendría medir cada 30 s y enviar cada 5 min, o de inmediato ante un cambio grande. Eso reduce el tráfico de radio, las escrituras en la base de datos y el consumo de energía.
-- **Consumo de energía.** Los periodos más largos abren la posibilidad de nodos con batería, que duermen entre envíos. La estimación del consumo de cada parte se basa en las hojas de datos de los componentes.
+- **Consumo de energía.** Los periodos más largos abren la posibilidad de nodos con batería, que duermen entre envíos. La estimación del consumo de cada parte, hecha con las hojas de datos de los componentes, está en el [análisis de consumo](analisis-de-consumo.md).
