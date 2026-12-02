@@ -4,7 +4,7 @@ Monitoreo local de colmenas: mide la temperatura y el peso de la colmena, guarda
 
 | | |
 |---|---|
-| **Estado** | 🔵 En desarrollo |
+| **Estado** | ✅ Prototipo terminado y verificado (video en preparación) |
 | **Curso** | Linux Embebido (proyecto final) |
 | **Equipo** | Phillip Santiago Adarmes Aldana · Juan Felipe Pachón Restrepo · Juan Eduardo Páez Galviz · Luis Alejandro Pérez Muñoz |
 | **Hardware** | Raspberry Pi Zero 2 W · 3 × ESP32-C6 (nodo de temperatura, nodo de peso y radio Thread) · DS18B20 · celda de carga de 10 kg + HX711 |

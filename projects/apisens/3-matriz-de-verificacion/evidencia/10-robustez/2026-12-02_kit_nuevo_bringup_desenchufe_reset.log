@@ -1,0 +1,26 @@
+# 2 dic 2026 — Kit AS-20261202-7EA4 recién preparado: bring-up desde el celular, nodo desenchufado y factory reset
+
+## Bring-up (persona, celular en ApiSens-BBBC con la clave nueva de la etiqueta)
+12:03:44 apisensd iniciado en modo instalación; temp ok, peso ok
+12:09:45 EVENTO apisensd config: ajustes desde la web: Apiario / Colmena, temp 10.0-38.0 C, peso 0.50 kg en 60 s
+         /api/status: "configured":true
+
+## Nodo de peso desenchufado del USB (persona) y enchufado otra vez
+Monitor en la Pi (/api/status cada 1 s, solo cambios):
+12:04:04 temp ok   peso ok
+12:10:34 temp ok   peso unreachable
+12:12:31 temp ok   peso ok
+journal: 12:12:30 EVENTO weight node_reboot: el nodo se reinicio (uptime 66 s)
+-> desde que se enchufa hasta tener datos frescos: 66 s (criterio RNF-05: <= 120 s). La temperatura no se afectó.
+Página (captura 2026-12-02_celular_desenchufe_nodo_peso.jpg), «Avisos recientes»:
+  hoy 12:12 Sensor de peso de nuevo conectado
+  hoy 12:10 Sensor de peso sin conexión
+
+## Factory reset con referencia de la colmena guardada (corrección del 2 dic)
+Antes de la corrección, el reset no borraba reference.conf ni precision.csv (datos del usuario).
+12:14:02 referencia recuperada al arrancar: 0.814 kg
+antes:   apisens.db apisens.db-shm apisens.db-wal reference.conf
+POST /api/reset confirm=BORRAR -> {"ok":true}
+RESTABLECIDO DE FABRICA: historial, ajustes y bandera borrados (0 sin borrar); el servicio se reinicia en modo instalacion
+despues: apisens.db apisens.db-shm apisens.db-wal   (base nueva y vacía)
+/api/scale: "have":false (sin referencia); /api/status: "configured":false

@@ -47,6 +47,7 @@ En la página, en la sección **Calibración de la báscula**:
 | No aparece la red ApiSens-XXXX | Revise que el equipo esté enchufado y espere 2 minutos. |
 | La página dice «Sin conexión con el equipo» | Vuelva a conectar el celular a ApiSens-XXXX. |
 | «Sensor sin conexión» | Revise que el sensor esté encendido y a menos de 10 m del equipo. |
+| «Sensor sin medición» | El sensor está encendido, pero su cable no hace buen contacto: revise el cable de la sonda o de la báscula. |
 | La báscula vacía no marca 0 | Use **Ajustar cero**. |
 | Quiere cambiar los nombres, los avisos o la clave Wi-Fi | Al final de la página, en **Ajustes**. |
 | Olvidó la clave Wi-Fi que puso | Llame a soporte: el técnico vuelve el equipo a la clave de la etiqueta. |

@@ -11,3 +11,4 @@ temp_min_c = 10
 temp_hyst_c = 0.5
 weight_rate_kg = 0.5
 weight_window_s = 60
+weight_max_kg = 9

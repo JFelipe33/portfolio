@@ -1,3 +1,5 @@
 build/
 secrets.conf
 __pycache__/
+build.log
+flash.log

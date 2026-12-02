@@ -24,7 +24,7 @@ El sistema usa tres ESP32-C6: dos nodos con sensor y una que funciona como radio
 
 **Entorno:** Zephyr (commit `bf226c622b16`), Zephyr SDK 1.0.1, West 1.5.0 y OpenThread incluido en Zephyr. Los nodos parten de los laboratorios del curso de IoT (`lab4_sensors`, `lab5_rcp` y `lab8_golden`). Antes de compilar se ejecuta una vez `west blobs fetch hal_espressif`.
 
-**Clave del kit:** `node_temp` y `node_weight` necesitan un `secrets.conf` local. Se crea copiando `secrets.conf.example` y escribiendo la clave del kit. Git ignora ese archivo y la clave nunca se sube al repositorio.
+**Clave del kit:** `node_temp` y `node_weight` necesitan un `secrets.conf` local. `provisionar_kit.sh` lo genera con una clave nueva para cada kit; para compilar a mano se copia `secrets.conf.example` y se escribe la clave del kit. Git ignora ese archivo y la clave nunca se sube al repositorio.
 
 ```bash
 # Nodo de temperatura
@@ -94,13 +94,23 @@ El Border Router (`otbr-agent`) se compila desde `ot-br-posix` en la propia Rasp
 | `apisens-ap-key.*` | Aplican la clave Wi-Fi nueva que el usuario pide desde la web |
 | `apisens-ap-reset.*` | Restauran la clave de la etiqueta después de un factory reset |
 
-**Preparación de cada kit** (una sola vez, como root): `herramientas/kit_secrets.sh pin` genera el PIN del técnico y `herramientas/kit_secrets.sh wifi` genera la clave Wi-Fi de la etiqueta. Ambos se generan al azar en la Raspberry y se muestran una sola vez.
+**Preparación de fábrica de cada kit:** `herramientas/provisionar_kit.sh` deja un kit listo en un solo paso, desde el PC de fábrica con los dos nodos por USB y la Raspberry por SSH:
+
+1. Genera el número de serie y una clave DTLS nueva, y compila y flashea los dos nodos con ella.
+2. Crea una red Thread nueva en la Raspberry y la carga en los nodos.
+3. Genera la clave Wi-Fi de la etiqueta y el PIN del técnico (`kit_secrets.sh`) y borra los datos de usuario, así el equipo arranca en modo instalación.
+4. Comprueba que los dos nodos entregan datos.
+5. Anota el kit en un registro de fábrica que guarda solo huellas SHA-256 de los secretos y rechaza cualquier valor repetido, y deja la etiqueta (red, clave y código QR) y la hoja de soporte (PIN) listas para imprimir.
+
+Los secretos no se muestran en pantalla ni se guardan en el repositorio.
 
 ## Herramientas
 
 | Script | Uso |
 |---|---|
+| `provisionar_kit.sh` | Preparación de fábrica de un kit completo (claves, red Thread, nodos, etiqueta y registro) |
 | `kit_secrets.sh` | Genera el PIN del técnico y la clave Wi-Fi de cada kit; restaura la clave de la etiqueta |
+| `node_console.py` | Envía comandos a la consola USB de un nodo |
 | `ap_test.sh`, `captive_test.sh` | Activan la red propia y el portal cautivo con reversión automática, para probar sin perder el acceso |
 | `ap_watch.sh` | Muestra los celulares conectados a la red propia |
 | `soak.sh`, `recovery_watch.sh` | Registran el estado y los recursos del servicio durante las pruebas continuas y de recuperación |

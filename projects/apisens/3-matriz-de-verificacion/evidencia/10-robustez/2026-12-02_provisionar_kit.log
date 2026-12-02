@@ -1,0 +1,64 @@
+# 2 dic 2026 — Preparación de fábrica del kit desde cero con tools/provisionar_kit.sh (decisión D4: implementar)
+# Respaldo previo en la Raspberry: /etc/apisens.bak-20261202, /var/lib/thread.bak-20261202,
+# /var/lib/private/apisens.bak-20261202. Los secretos no aparecen en esta salida.
+
+## Primera corrida (11:56): kit AS-20261202-6159 ANULADO
+Todo el proceso terminó, pero el borrado de los datos de usuario falló sin detener el script
+("cd: /var/lib/apisens: Permission denied": el cd corría sin sudo) y la comprobación no lo notó
+("configured":true). Corrección: el borrado corre como root, los bloques remotos usan set -e y el kit
+solo se da por listo con "configured":false. Se quitó del registro y se borraron sus etiquetas.
+
+## Segunda corrida (12:00), script corregido: kit AS-20261202-7EA4
+Se usó para el bring-up desde el celular y la prueba de desenchufe. Después se retiró del registro porque
+el mismo hardware se preparó otra vez con la versión final del script (registros de compilación y flasheo
+en la carpeta de fábrica en vez del código fuente).
+== 12:00:28 Comprobaciones
+== 12:00:29 Número de serie y clave DTLS
+Serie: AS-20261202-7EA4
+== 12:00:29 Compilar node_temp con la PSK del kit
+           FLASH:      718388 B    4194048 B     17.13%
+== 12:01:17 Flashear node_temp
+Hash of data verified
+== 12:01:25 Compilar node_weight con la PSK del kit
+           FLASH:      721140 B    4194048 B     17.19%
+== 12:02:04 Flashear node_weight
+Hash of data verified
+== 12:02:10 Red Thread nueva en la Raspberry
+Raspberry: leader; canal 11
+== 12:02:32 Cargar la red en el nodo de temp
+Nodo de temp: child, fd13:4f3a:fe76:18fd:d25d:af48:a054:a798
+== 12:03:04 Cargar la red en el nodo de peso
+Nodo de peso: child, fd13:4f3a:fe76:18fd:ac08:dcf0:c656:2513
+== 12:03:35 Clave DTLS, direcciones y datos de usuario en la Raspberry
+Datos de usuario borrados; configuración del kit:
+apiary = Apiario
+hive = Colmena
+node_temp = fd13:4f3a:fe76:18fd:d25d:af48:a054:a798
+node_weight = fd13:4f3a:fe76:18fd:ac08:dcf0:c656:2513
+Red Wi-Fi: ApiSens-BBBC (clave y PIN nuevos generados en la Raspberry)
+== 12:03:43 Arranque y comprobación
+Los dos nodos entregan datos; el equipo está en modo instalación.
+== 12:03:45 Registro de fábrica y etiqueta
+Etiqueta:        <fabrica>/etiquetas/AS-20261202-7EA4.etiqueta.txt
+Hoja de soporte: <fabrica>/etiquetas/AS-20261202-7EA4.soporte.txt
+Kit AS-20261202-7EA4 listo.
+rc=0
+
+## Registro de fábrica (columnas sin huellas)
+serie,fecha,red_wifi
+AS-20261202-7EA4,2026-12-02T12:03:45-05:00,ApiSens-BBBC
+
+## Tercera corrida (12:18), versión final del script: kit AS-20261202-D0A1 (el que queda)
+== 12:18:17 Número de serie y clave DTLS -> Serie: AS-20261202-D0A1
+== 12:18:17 Compilar node_temp con la PSK del kit -> FLASH 17.13%
+== 12:19:11 Flashear node_temp -> Hash of data verified
+== 12:19:19 Compilar node_weight con la PSK del kit -> FLASH 17.19%
+== 12:20:04 Flashear node_weight -> Hash of data verified
+== 12:20:11 Red Thread nueva en la Raspberry -> leader; canal 23
+== 12:20:32 Nodo de temp: child, fd87:a3fe:189f:2351:d25d:af48:a054:a798
+== 12:21:04 Nodo de peso: child, fd87:a3fe:189f:2351:ac08:dcf0:c656:2513
+== 12:21:36 Datos de usuario borrados; apiary = Apiario, hive = Colmena; direcciones nuevas
+             Red Wi-Fi: ApiSens-BBBC (clave y PIN nuevos generados en la Raspberry)
+== 12:21:45 Los dos nodos entregan datos; el equipo está en modo instalación.
+== 12:21:50 Registro: AS-20261202-D0A1,2026-12-02T12:21:50-05:00,ApiSens-BBBC
+Kit AS-20261202-D0A1 listo. rc=0

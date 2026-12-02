@@ -1614,12 +1614,13 @@ sleep_tick:
 	ap_store_close(web.db);
 	if (do_reset) {
 		/* F9, RF-10, ADR-006: the user's data goes (history, settings, the
-		 * "configured" flag, a pending Wi-Fi key); the kit stays (config,
-		 * PSK, Thread network, firmware). systemd starts us again
-		 * (Restart=always) in installation mode with an empty base.
+		 * "configured" flag, a pending Wi-Fi key, the hive's reference weight
+		 * and the last precision report); the kit stays (config, PSK, Thread
+		 * network, firmware, the scale's calibration in the node). systemd
+		 * starts us again (Restart=always) in installation mode with an empty base.
 		 */
 		char wal[512], shm[512];
-		const char *wipe[] = { dbpath, wal, shm, user_conf, flag, wifi_req };
+		const char *wipe[] = { dbpath, wal, shm, user_conf, flag, wifi_req, sc.ref_path, sc.csv_path };
 		size_t left = 0;
 
 		ap_store_close(db);

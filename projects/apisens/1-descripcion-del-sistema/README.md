@@ -79,7 +79,7 @@ No se borran el sistema operativo, el firmware ni el emparejamiento de los nodos
 
 | Patrón | Significado |
 |---|---|
-| Verde o ámbar fijo | Nodo conectado a la red |
+| Verde o ámbar fijo | Nodo conectado a la red: verde si actúa como router de la malla Thread, ámbar si está conectado como nodo hijo |
 | Rojo tenue fijo | Nodo buscando la red |
 | Rojo intermitente | Hay un aviso activo, enviado por la Raspberry |
 
