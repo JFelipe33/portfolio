@@ -1,4 +1,4 @@
-/* store (RF-06, RF-14, ADR-004): readings and events in SQLite, WAL mode,
+/* store (RF-06, RF-14): readings and events in SQLite, WAL mode,
  * one transaction per write, synchronous=FULL so a power cut loses at most the
  * write in progress and never corrupts the file. Every row keeps the wall
  * time (ms since 1970), the monotonic time (ms since boot) and the boot_id,

@@ -239,7 +239,7 @@ TEST(factory_reset_wipes_everything)
 	path(shm, sizeof(shm), "apisens.db-shm");
 	path(wifi, sizeof(wifi), "wifi-sitio.conf");
 	path(flag, sizeof(flag), "configured");
-	path(keep, sizeof(keep), "kit-pareado.conf"); /* the kit pairing is NOT user data (ADR-006) */
+	path(keep, sizeof(keep), "kit-pareado.conf"); /* the kit pairing is NOT user data */
 	write_file(db, "x");
 	write_file(wal, "x");
 	write_file(shm, "x");

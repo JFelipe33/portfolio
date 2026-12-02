@@ -1,10 +1,10 @@
 #!/bin/bash
-# ApiSens F10 (S-03, S-04, TBD-04): watch recovery while a person unplugs and
+# ApiSens F10 (S-03, S-04): watch recovery while a person unplugs and
 # plugs back a node (or the Pi's radio). Read only, no sudo. Run on the Pi:
 #   bash ~/apisens/recovery_watch.sh [seconds]      (default 300)
 # Every second it reads /api/status and prints only CHANGES of each node's
 # state, plus at the end, per node: when it was lost and how long it took
-# until it answered with a fresh value again (the TBD-04 time).
+# until it answered with a fresh value again (the recovery time).
 DUR=${1:-300}
 END=$((SECONDS + DUR))
 echo "Observando $DUR s desde $(date +%T). Desconecte y vuelva a conectar el nodo cuando quiera."

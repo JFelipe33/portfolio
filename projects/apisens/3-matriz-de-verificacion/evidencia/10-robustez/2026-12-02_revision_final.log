@@ -1,0 +1,33 @@
+# 2 dic 2026 (15:00–15:20) — Revisión final: código repetido, código muerto y pruebas completas
+
+## Cambios (sin cambiar el comportamiento)
+Firmware de los nodos:
+- firmware/common/: 7 archivos que eran idénticos en los dos nodos (alert.c, coaps_client.c, dtls_stats.c,
+  gateway.c, health.c, rate_limit.c, watchdog.c), un main.c único (cada nodo da su nombre y su recurso en
+  app.h: APP_NODE_KIND, APP_RESOURCE), node.h con las declaraciones compartidas y sections-ram.ld.
+- Cada nodo conserva solo lo suyo: app.h, reading.c, env_temp.c | env_weight.c, weight.c, cal_zero.c, y la
+  configuración que Zephyr exige en la carpeta de cada aplicación (prj.conf, Kconfig, VERSION, overlays).
+- Quitados los overlays de sensores del laboratorio que no se usan (bmp280, dht11, dht22).
+apisensd:
+- Quitado el aviso viejo «respecto a la referencia» de ap_refmon (banda, rearme, alert/out_since/last_diff):
+  desde E8 los avisos de peso son de ap_wmon y ese aviso estaba siempre apagado. ap_refmon queda solo para
+  «Colmena colocada». La prueba de ese aviso se reemplazó por reference_ends_placed_hint.
+- Quitados los límites de las reglas de peso en nodes[1] (nunca se evaluaban: el peso lo evalúa ap_wmon) y
+  los campos "alert" y "provisional" de /api/scale, que la página no usa.
+Comentarios del código: quitadas las referencias a documentos internos que no se entregan (MASTER §, ADR-,
+TBD-). Herramientas: borrado tools/sync_portfolio.sh (diseño viejo del repo); los scripts propios del
+compañero pasaron a archivo/.
+
+## Pruebas
+WSL: U-01 7/7, U-02 5/5, U-03 8/8, U-05 9/9, U-07 7/7, U-08 6/6, U-09 5/5, U-11 4/4,
+     U-12 14 pruebas, 72 comprobaciones, 0 fallidas; U-06 6/6; U-10 9/9; las 9 de "make test" también con ASan.
+Pi (2026-12-02T15:09:23): apisensd compila sin advertencias (-Wall -Wextra -Werror); los mismos resultados;
+     Valgrind sin errores en las 9 de "make test" y en U-10. Instalado: activo, "configured":false (kit en
+     modo instalación), dos nodos "ok"; /api/scale sin los campos quitados.
+Nodos (firmware común): node_temp FLASH 17.14 %, node_weight 17.20 %, 0 advertencias, "Hash of data verified";
+     U-04 16/16. Tras flashear: temperatura router, 21.38 C; peso leader, -0.004 kg; la web los lee ("ok").
+
+## Seguridad
+El permiso temporal de sudo debía borrarse a las 15:08, pero su temporizador se perdió al reiniciar la Pi
+(corte de energía de la tarde). 15:11: /etc/sudoers.d/90-apisens-agente seguía; se borró a mano. Comprobado:
+sudo -n ya no funciona (pide contraseña).

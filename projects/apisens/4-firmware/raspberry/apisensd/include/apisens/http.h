@@ -1,4 +1,4 @@
-/* http (RF-07, ADR-003): a minimal HTTP/1.1 server inside apisensd for the
+/* http (RF-07): a minimal HTTP/1.1 server inside apisensd for the
  * local web page and its JSON API. GET, HEAD and small POSTs (F8), one connection at a
  * time, "Connection: close", small bounded buffers and a receive timeout, so a
  * slow or broken client can't stall it for long. It runs in its own thread so

@@ -1,8 +1,8 @@
-# ApiSens service on the Raspberry Pi (F5, MASTER §15.18).
+# ApiSens service on the Raspberry Pi (F5).
 # Runs as an unprivileged throwaway user (DynamicUser); the database lives in
 # /var/lib/apisens (StateDirectory). The DTLS PSK is handed over by systemd
 # (LoadCredential) into a private directory, so the service never reads
-# /etc/apisens/psk itself. systemd restarts it after any crash (RNF-01, TBD-02).
+# /etc/apisens/psk itself. systemd restarts it after any crash (RNF-01).
 #
 # Revert: sudo systemctl disable --now apisensd
 #         sudo rm /etc/systemd/system/apisensd.service /usr/local/sbin/apisensd

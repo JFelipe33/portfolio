@@ -1,5 +1,5 @@
 /* U-03 (RF-13): threshold with hysteresis and rate of change. The last test is
- * the demo of MASTER §9: weight put on the mock-up hive raises the alert.
+ * the demo: weight put on the mock-up hive raises the alert.
  */
 #include "apisens/rules.h"
 #include "minitest.h"
@@ -114,7 +114,7 @@ TEST(invalid_rules_and_values)
 
 TEST(demo_weight_on_mockup)
 {
-	/* MASTER §9: put ~1 kg on the mock-up hive -> alert; once the weight has been
+	/* Demo: put ~1 kg on the mock-up hive -> alert; once the weight has been
 	 * steady for a whole window the alert clears (the new weight is the normal) */
 	struct ap_rule r = { .type = AP_RULE_RATE, .limit = 0.5, .window_s = 60 };
 	struct ap_rule_state s = { 0 };

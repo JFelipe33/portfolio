@@ -225,22 +225,17 @@ void ap_refmon_init(struct ap_refmon *m)
 {
 	memset(m, 0, sizeof(*m));
 	m->above_since = -1;
-	m->out_since = -1;
-	m->last_diff = NAN;
 }
 
 void ap_refmon_reset_timers(struct ap_refmon *m)
 {
 	m->above_since = -1;
-	m->out_since = -1;
 }
 
 void ap_refmon_set_ref(struct ap_refmon *m, double ref_kg)
 {
 	m->have_ref = true;
 	m->ref_kg = ref_kg;
-	m->alert = false;
-	m->last_diff = 0;
 	ap_refmon_reset_timers(m);
 }
 
@@ -266,30 +261,6 @@ enum ap_ref_event ap_refmon_step(struct ap_refmon *m, const struct ap_ref_params
 		} else {
 			m->above_since = -1;
 		}
-		return AP_REF_NONE;
-	}
-
-	double d = w - m->ref_kg;
-
-	m->last_diff = d;
-	if (m->alert) {
-		if (fabs(d) <= p->rearm * p->dev_kg) {
-			m->alert = false;
-			m->out_since = -1;
-			return AP_REF_CLEARED;
-		}
-		return AP_REF_NONE;
-	}
-	if (fabs(d) > p->dev_kg) {
-		if (m->out_since < 0) {
-			m->out_since = now_s;
-		}
-		if (now_s - m->out_since >= p->hold_s) {
-			m->alert = true;
-			return AP_REF_RAISED;
-		}
-	} else {
-		m->out_since = -1;
 	}
 	return AP_REF_NONE;
 }

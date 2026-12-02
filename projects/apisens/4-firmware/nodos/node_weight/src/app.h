@@ -1,17 +1,11 @@
 #ifndef APP_H_
 #define APP_H_
 
-#include <stdbool.h>
-#include <stdint.h>
-#include <zephyr/net/coap.h>
-#include <zephyr/net/coap_service.h>
+#include "node.h" /* firmware/common: what both nodes share */
 
-/* Start a response to req: piggybacked ACK for a CON request, NON otherwise */
-int response_init(struct coap_packet *rsp, uint8_t *buf, size_t size,
-		  const struct coap_packet *req, uint8_t code);
-
-/* Peer address as text, for logs */
-const char *peer_str(const struct net_sockaddr *addr, char *buf, size_t size);
+/* What this node is, for the boot messages of common/src/main.c */
+#define APP_NODE_KIND "weight"
+#define APP_RESOURCE  "/env/weight"
 
 /* Last weight that passed the checks */
 struct reading {
@@ -23,8 +17,6 @@ struct reading {
 
 struct reading reading_get(void);
 
-/* Name of the sensor in the devicetree */
-const char *reading_sensor_name(void);
 
 /* «Ajustar cero» (E5): a new tare measured over several windows and saved only
  * if the zero is quiet and flat; the factor k is never touched (reading.c).
@@ -66,30 +58,5 @@ int zero_start(uint32_t *id);
 /* Cancel a running job (no effect otherwise). Returns true if one was running. */
 bool zero_cancel(void);
 struct zero_status zero_status_get(void);
-
-/* From lab8_golden (MASTER §15.16) */
-
-/* Failed DTLS handshakes since boot (dtls_stats.c) */
-uint32_t dtls_handshakes_failed(void);
-
-/* Answers 4.29 when the peer is over its request budget: 0 when the request may
- * go on, 1 when the 4.29 was sent, negative on error (rate_limit.c)
- */
-int rate_limit_check(struct coap_resource *res, const struct coap_packet *req,
-		     struct net_sockaddr *addr, net_socklen_t addr_len);
-
-/* Task watchdog (watchdog.c) */
-int watchdog_start(void);
-void watchdog_feed_sampler(void);
-
-/* ApiSens: alert from apisensd shown on the LED (alert.c, ADR-013) */
-#define APP_COAP_SERVICE apisens
-bool alert_is_active(void);
-bool alert_blink_phase(void);
-void led_refresh(void); /* main.c: redraw the LED (role colour, or the alert blink) */
-/* gateway.c: no request from the Raspberry for a while -> fast red blink */
-void gateway_seen(void);
-bool gateway_lost(void);
-bool gateway_blink_phase(void);
 
 #endif

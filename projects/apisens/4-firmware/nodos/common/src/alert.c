@@ -1,4 +1,4 @@
-/* /act/alert (RF-08, ADR-013): the alert apisensd raised for this node, shown
+/* /act/alert (RF-08): the alert apisensd raised for this node, shown
  * on the node's RGB LED. PUT {"a": 1} raises it, {"a": 0} clears it, GET
  * reads it ({"a": 0|1}). While raised the LED blinks bright red at 1 Hz on top
  * of the Thread-role colour. The alert expires ALERT_TTL_S after the last PUT

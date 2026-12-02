@@ -1,7 +1,7 @@
-/* U-04 (MASTER §10): weight from raw readings and the factor.
+/* U-04: weight from raw readings and the factor.
  *
  * The vectors are synthetic (chosen by hand so the expected result is exact);
- * they test the arithmetic of MASTER §5, not the load cell.
+ * they test the arithmetic of the scale, not the load cell.
  */
 #include <math.h>
 #include <zephyr/ztest.h>

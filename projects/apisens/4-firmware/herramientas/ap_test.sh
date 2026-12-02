@@ -1,5 +1,5 @@
 #!/bin/bash
-# ApiSens F8: prueba del punto de acceso propio "ApiSens-XXXX" (MASTER §15.21).
+# ApiSens F8: prueba del punto de acceso propio "ApiSens-XXXX".
 # Corre en la Pi, como root (sudo), desde una terminal interactiva:
 #   sudo bash ~/apisens/ap_test.sh up      crea el AP; se revierte solo a los 5 min
 #   sudo bash ~/apisens/ap_test.sh keep    cancela la reversión (el AP dura hasta reiniciar)

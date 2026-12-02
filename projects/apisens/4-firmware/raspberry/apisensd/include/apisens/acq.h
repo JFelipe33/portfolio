@@ -1,4 +1,4 @@
-/* acq: CoAP GET over DTLS-PSK to the nodes (libcoap 4.3.4, ADR-002).
+/* acq: CoAP GET over DTLS-PSK to the nodes (libcoap 4.3.4).
  * One DTLS session per node is kept and reused while it works; a timeout or a
  * DTLS failure drops it, and the next request opens a new one. Every call
  * returns within timeout_ms: a node that is off never blocks apisensd (RF-12).

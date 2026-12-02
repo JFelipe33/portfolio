@@ -69,8 +69,7 @@ TEST(calibration_round_trip)
 	CHECK(!ap_scale_mass(0, 0, 1, &kg));
 }
 
-static const struct ap_ref_params P = { .dev_kg = 0.5, .hold_s = 60, .rearm = 0.8,
-					.place_kg = 0.5, .place_hold_s = 20 };
+static const struct ap_ref_params P = { .place_kg = 0.5, .place_hold_s = 20 };
 
 TEST(placed_hint_once)
 {
@@ -87,27 +86,19 @@ TEST(placed_hint_once)
 	CHECK_EQ_INT(ap_refmon_step(&m, &P, 90, 0.8), AP_REF_NONE);   /* only once */
 }
 
-TEST(alert_add_and_remove_with_rearm)
+/* With a reference the hint is over: no event, whatever the weight does */
+TEST(reference_ends_placed_hint)
 {
 	struct ap_refmon m;
 
 	ap_refmon_init(&m);
 	ap_refmon_set_ref(&m, 0.806);
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 0, 0.81), AP_REF_NONE);
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 5, 1.352), AP_REF_NONE);   /* +0.546 kg added */
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 40, 1.35), AP_REF_NONE);   /* 35 s */
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 66, 1.35), AP_REF_RAISED); /* 61 s */
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 70, 1.35), AP_REF_NONE);   /* one alert per event */
-	CHECK_NEAR(m.ref_kg, 0.806, 1e-12);                           /* reference kept */
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 80, 0.81), AP_REF_CLEARED);
-	/* a short excursion (less than hold_s) does not alert */
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 90, 0.0), AP_REF_NONE);
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 120, 0.8), AP_REF_NONE);
-	/* removal sustained: alert */
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 130, 0.0), AP_REF_NONE);
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 191, 0.0), AP_REF_RAISED);
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 200, 0.35), AP_REF_NONE);  /* 0.456 > 0.4: still out */
-	CHECK_EQ_INT(ap_refmon_step(&m, &P, 205, 0.5), AP_REF_CLEARED); /* 0.306 <= 0.4 */
+	CHECK(m.have_ref);
+	CHECK_NEAR(m.ref_kg, 0.806, 1e-12);
+	CHECK_EQ_INT(ap_refmon_step(&m, &P, 0, 0.0), AP_REF_NONE);
+	CHECK_EQ_INT(ap_refmon_step(&m, &P, 5, 1.6), AP_REF_NONE);
+	CHECK_EQ_INT(ap_refmon_step(&m, &P, 60, 1.6), AP_REF_NONE);
+	CHECK(!m.placed_shown);
 }
 
 /* E8: provisional values (salto > 0.5 kg en 30 s, mantenido 60 s) */
@@ -276,7 +267,7 @@ int main(void)
 	RUN(stab_ignores_invalid_and_bad_params);
 	RUN(calibration_round_trip);
 	RUN(placed_hint_once);
-	RUN(alert_add_and_remove_with_rearm);
+	RUN(reference_ends_placed_hint);
 	RUN(gradual_gain_never_sudden);
 	RUN(gradual_gain_reaches_excess);
 	RUN(sudden_rise_once_and_rearm);

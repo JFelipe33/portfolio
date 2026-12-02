@@ -1,7 +1,7 @@
 #!/bin/bash
-# Copy of ~/otbr-build/run_build.sh on the Raspberry Pi (F3, MASTER §15.12).
+# Copy of ~/otbr-build/run_build.sh on the Raspberry Pi (F3).
 # Builds OTBR one job at a time and logs RAM every 30 s. Run it ON THE PI,
-# detached from SSH, after configuring ~/otbr-build with the cmake line of §15.12:
+# detached from SSH, after configuring ~/otbr-build with the cmake line of the firmware README:
 #   cd ~/otbr-build && setsid nohup ./run_build.sh > /dev/null 2>&1 < /dev/null &
 # To put it there from Ubuntu WSL:
 #   scp tools/otbr_run_build.sh apisens-pi:otbr-build/run_build.sh

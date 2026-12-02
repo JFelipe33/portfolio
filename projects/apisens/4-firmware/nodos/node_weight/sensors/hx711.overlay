@@ -1,6 +1,6 @@
 /* HX711 module (XFW-HX711) on the ApiSens weight node, through SPI2.
  *
- * Wiring (MASTER §15.3): VCC → 3V3, GND → GND, DT → GPIO19, SCK → GPIO20.
+ * Wiring: VCC → 3V3, GND → GND, DT → GPIO19, SCK → GPIO20.
  * Zephyr's avia,hx711-spi driver clocks the HX711 with the SPI MOSI line, so:
  *   MISO = GPIO19 = HX711 DT (DOUT)
  *   MOSI = GPIO20 = HX711 SCK (PD_SCK)
@@ -9,7 +9,7 @@
  *
  * avdd only scales the raw sample to microvolts; the mass comes from the tare and
  * the factor measured with known masses, so its exact value does not change the
- * weight. 3300 mV until E+−E− is measured (MASTER §5).
+ * weight. 3300 mV until E+−E− is measured.
  */
 #include <zephyr/dt-bindings/pinctrl/esp32c6-pinctrl.h>
 

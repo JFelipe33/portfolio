@@ -1,5 +1,5 @@
 #!/bin/bash
-# ApiSens F10 (S-06, TBD-08): soak monitor. Read only, no sudo. Every 60 s it
+# ApiSens F10 (S-06): soak monitor. Read only, no sudo. Every 60 s it
 # appends one CSV line about the installed service; it never touches it.
 #   setsid nohup bash ~/apisens/soak.sh 43200 > /dev/null 2>&1 < /dev/null &   (12 h)
 # Output: ~/apisens/soak/soak_<start>.csv. Columns:

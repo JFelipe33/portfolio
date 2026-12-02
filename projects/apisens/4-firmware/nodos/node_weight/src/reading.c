@@ -180,7 +180,7 @@ uint32_t cal_changes(void)
 }
 
 /* Mean of n raw samples (microvolts from the driver).
- * RF-12 (F2 §7): the driver takes DOUT low as «sample ready» and never fails
+ * RF-12: the driver takes DOUT low as «sample ready» and never fails
  * when DOUT is disconnected or the HX711 has no power: the line reads low and
  * it returns zeros at once (VERIFIED 1 dic: 0.0 uV accepted as 0.096 kg). A real
  * HX711 needs a conversion period between samples, so samples that arrive

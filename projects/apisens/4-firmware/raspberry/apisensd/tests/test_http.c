@@ -1,4 +1,4 @@
-/* U-07 (RF-07, ADR-003): HTTP request parsing, query strings, JSON escaping,
+/* U-07 (RF-07): HTTP request parsing, query strings, JSON escaping,
  * static files (no way out of the web folder) and a real server on a high
  * port answering GET/HEAD and refusing the rest.
  */

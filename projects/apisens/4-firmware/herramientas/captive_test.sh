@@ -1,5 +1,5 @@
 #!/bin/bash
-# ApiSens F8: try the captive portal with an automatic revert (MASTER §0 rule 4).
+# ApiSens F8: try the captive portal with an automatic revert.
 #   sudo bash ~/apisens/captive_test.sh on     install it; reverts by itself in 5 min
 #   sudo bash ~/apisens/captive_test.sh keep   cancel the revert (keeps it, also after reboot)
 #   sudo bash ~/apisens/captive_test.sh off    remove it now

@@ -48,7 +48,7 @@ int ap_config_check(const struct ap_config *c);
 /* The user's part (F8, bring-up): apiary, hive and alert thresholds live in a
  * separate file (/var/lib/apisens/user.conf) written by the web wizard and
  * wiped by the factory reset; the kit's part (node addresses, polling) stays
- * in /etc/apisens/apisens.conf (ADR-006).
+ * in /etc/apisens/apisens.conf.
  *   ap_config_load_user: apply user.conf ON TOP of *c (already loaded from the
  *     kit file); any key that is not a user key is rejected (-2).
  *   ap_config_save_user: write only the user keys, atomically.

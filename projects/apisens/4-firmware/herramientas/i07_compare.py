@@ -1,14 +1,14 @@
-"""I-07 (RF-11, TBD-07): compare apisensd's /api/metrics with the system's own
+"""I-07 (RF-11): compare apisensd's /api/metrics with the system's own
 tools, read at the same moment, on the Raspberry Pi. Standard library only.
 
 Usage (on the Pi):  python3 i07_compare.py [http://127.0.0.1:8080] [--pid PID]
 
 For each metric it prints the web value, the tool value, the difference and
-whether it is inside the proposed tolerance (TBD-07). The web serves the sample
+whether it is inside the proposed tolerance. The web serves the sample
 taken in the last poll cycle (up to poll_s old), so for counters that keep
 moving (network bytes) the tool must be >= the web value and the gap must be
 explained by the measured rate times the sample's age (plus 16 KiB). Memory
-gets 10 MiB for the same reason. "lo" is left out (MASTER §8 asks for wlan0 and
+gets 10 MiB for the same reason. "lo" is left out (the requirement asks for wlan0 and
 wpan0; the test's own HTTP requests move it). Exit code 0 if all are inside.
 """
 import json, re, subprocess, sys, time, urllib.request

@@ -40,7 +40,7 @@ apisens/
 │   └── evidencia/                # registros, mediciones y capturas por área
 ├── 4-firmware/
 │   ├── README.md                 # cómo compilar, probar e instalar
-│   ├── nodos/                    # firmware de las tres ESP32-C6 (Zephyr)
+│   ├── nodos/                    # firmware de las tres ESP32-C6 (Zephyr), con el código común de los nodos
 │   ├── raspberry/apisensd/       # servicio en C, interfaz web y unidades systemd
 │   ├── herramientas/             # scripts de prueba y de preparación del kit
 │   └── entorno/                  # parche de placa para Zephyr

@@ -809,7 +809,7 @@ static void wifi_post(struct ap_web *w, const struct ap_http_req *req, struct ap
 	json_reply(resp);
 }
 
-/* ---------- factory reset (F9, RF-10, ADR-006) ---------- */
+/* ---------- factory reset (F9, RF-10) ---------- */
 
 /* Only flags it: the poll loop owns the database and does the wipe, after this
  * answer has reached the phone. The word must be typed: no reset by accident.
@@ -991,8 +991,7 @@ static void scale_get(struct ap_web *w, struct ap_http_resp *resp)
 	json_num(b, "kg", s->ref_have ? s->ref_kg : NAN, "%.3f", true);
 	ap_buf_printf(b, ",\"wall_ms\":%lld", (long long)s->ref_wall_ms);
 	json_num(b, "diff_kg", s->ref_diff_kg, "%.3f", true);
-	ap_buf_printf(b, ",\"alert\":%s,\"placed_hint\":%s", s->ref_alert ? "true" : "false",
-		      s->placed_hint ? "true" : "false");
+	ap_buf_printf(b, ",\"placed_hint\":%s", s->placed_hint ? "true" : "false");
 	json_num(b, "dev_kg", s->dev_kg, "%.2f", true);
 	json_num(b, "hold_s", s->hold_s, "%.0f", true);
 	json_num(b, "jump_s", s->jump_s, "%.0f", true);
@@ -1000,7 +999,7 @@ static void scale_get(struct ap_web *w, struct ap_http_resp *resp)
 	json_num(b, "step_delta_kg", s->step_delta_kg, "%.3f", true);
 	ap_buf_printf(b, ",\"over_alert\":%s,\"step_alert\":%s", s->over_alert ? "true" : "false",
 		      s->step_alert ? "true" : "false");
-	ap_buf_printf(b, ",\"provisional\":true}");
+	ap_buf_printf(b, "}");
 	ap_buf_printf(b, ",\"pending\":%s,\"weight_installed\":%s}", s->cmd[0] ? "true" : "false",
 		      l->n_nodes > 1 && l->nodes[1].addr[0] ? "true" : "false");
 	pthread_mutex_unlock(&l->mu);

@@ -1,4 +1,4 @@
-/* metrics (RF-11, L-07, MASTER §8): resources and network of the Pi, read from
+/* metrics (RF-11, L-07): resources and network of the Pi, read from
  * /proc and /sys only (no external tool, no cgroups: cgroup_disable=memory).
  * The parsers take the text of a file, so U-08 tests them with fixed samples;
  * ap_metrics_sample() reads the real files and fills a snapshot.
@@ -73,7 +73,7 @@ struct ap_metrics {
 	struct ap_sock socks[AP_MAX_SOCKS];
 	bool sock_mine[AP_MAX_SOCKS]; /* belongs to apisensd */
 	bool otbr_running;
-	double sample_ms;        /* how long this sample took (TBD-06) */
+	double sample_ms;        /* how long this sample took */
 	/* raw values kept for the next sample's deltas */
 	double mono_s;
 	struct ap_cpu_times cpu_raw;

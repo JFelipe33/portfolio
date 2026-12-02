@@ -1,7 +1,7 @@
 /* apisens-get: one-shot CoAPS GET to a node with the kit PSK, for tests
  * (I-05 path, I-08). Uses the same acq and cbor modules as apisensd.
  *   apisens-get [-k keyfile] [-i identity] [-n count] [-t timeout_ms] [-a 0|1] <ipv6> <path>
- * -a sends PUT {"a": 0|1} instead of GET (the node's /act/alert, ADR-013).
+ * -a sends PUT {"a": 0|1} instead of GET (the node's /act/alert).
  * Exit code: 0 if every request got 2.05, 1 if some answered with another
  * code, 2 on timeout, 3 on DTLS failure, 4 on usage or local error.
  */

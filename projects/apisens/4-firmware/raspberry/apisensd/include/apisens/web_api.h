@@ -143,7 +143,6 @@ struct ap_live_scale {
 	double ref_kg;
 	int64_t ref_wall_ms;
 	bool placed_hint;         /* «Colmena colocada» to show (once) */
-	bool ref_alert;
 	double ref_diff_kg;
 	double dev_kg, hold_s;    /* «cambio brusco»: jump (kg) and hold time (s), provisional */
 	double jump_s, max_kg;    /* E8: time the jump must happen in; «exceso de peso» limit */

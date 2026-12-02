@@ -1,4 +1,4 @@
-/* Weight from raw HX711 samples: the pure arithmetic of MASTER §5, with no
+/* Weight from raw HX711 samples: the pure arithmetic of the scale, with no
  * Zephyr dependency, so the same file builds into the firmware and into the
  * host unit test U-04 (tests/unit/weight).
  *

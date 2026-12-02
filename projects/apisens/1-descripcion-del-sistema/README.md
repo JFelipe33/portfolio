@@ -66,7 +66,7 @@ El procedimiento para el usuario está en el [manual de usuario](manual-de-usuar
 
 El usuario entra en **Ajustes → Borrar todos los datos** y escribe `BORRAR` para confirmar. Entonces el equipo:
 
-1. Borra la base de datos, la configuración del usuario y los pedidos pendientes.
+1. Borra la base de datos, la configuración del usuario, la referencia de la báscula y los pedidos pendientes.
 2. Devuelve la red Wi-Fi a la clave de la etiqueta.
 3. Reinicia el servicio en modo instalación, es decir, regresa al bring-up.
 
@@ -76,7 +76,7 @@ No se borran el sistema operativo, el firmware ni el emparejamiento de los nodos
 
 ### 5. Interfaz de usuario: LEDs y seguimiento web
 
-**LED RGB de cada nodo:**
+**LED de los nodos y de la radio (RCP):**
 
 | Patrón | Significado |
 |---|---|
@@ -93,7 +93,7 @@ Los LED usan el brillo mínimo: basta con verlos de cerca.
 
 | Vista | Para quién | Contenido |
 |---|---|---|
-| Apicultor | Usuario final | Estado general en lenguaje sencillo, temperatura, peso, gráficas del historial, avisos recientes (también cuando un sensor pierde la conexión y cuando vuelve), ajustes y calibración de la báscula |
+| Apicultor | Usuario final | Estado general en lenguaje sencillo, temperatura, peso, gráficas del historial, ajustes, calibración de la báscula y avisos: temperatura alta o baja, exceso o cambio brusco de peso, y sensor sin conexión o sin medición, con los límites que el usuario elige |
 | Técnico | Mantenimiento, con PIN | Instrumentación, registro completo de eventos y detalle de la autoprueba |
 
 <p align="center">

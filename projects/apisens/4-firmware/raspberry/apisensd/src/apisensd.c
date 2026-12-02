@@ -1,9 +1,9 @@
-/* apisensd: the ApiSens service on the Raspberry Pi (MASTER §6, F5-F6).
+/* apisensd: the ApiSens service on the Raspberry Pi (F5-F6).
  * Every poll_s seconds it GETs /env/temp and /env/weight from the nodes over
  * CoAPS (acq), decodes (cbor) and checks (validate) the value, stores it
  * (store), runs the alert rules (rules), records node-state changes and alerts
  * as events, and mirrors each node's alert onto that node's RGB LED with
- * PUT /act/alert (ADR-013). A second thread serves the web page and its JSON
+ * PUT /act/alert. A second thread serves the web page and its JSON
  * API (http, web_api) from the live state below, so the web keeps answering
  * while a node times out. SIGTERM/SIGINT stop it cleanly. Logs go to stdout
  * (journald under systemd).
@@ -520,7 +520,6 @@ static void tare_step(struct ap_acq *acq, struct ap_store *db, const struct node
 /* provisional until the real hive and base are tested (E6) */
 #define REF_PLACE_KG        0.5
 #define REF_PLACE_HOLD_S    20.0
-#define REF_REARM           0.8
 /* E8 weight alerts (provisional): the jump must happen within WMON_JUMP_S
  * (against the mean of the WMON_BASE_S before it) and then hold weight_window_s;
  * «Exceso de peso» after WMON_MAX_HOLD_S above weight_max_kg */
@@ -1246,8 +1245,7 @@ static void scale_on_weight(struct ap_store *db, struct node *n, bool ok, double
 		char d[180];
 
 		if (!sc.ref.have_ref) {
-			struct ap_ref_params p = { .dev_kg = 1e9, .hold_s = 1e9, .rearm = REF_REARM,
-						   .place_kg = REF_PLACE_KG, .place_hold_s = REF_PLACE_HOLD_S };
+			struct ap_ref_params p = { .place_kg = REF_PLACE_KG, .place_hold_s = REF_PLACE_HOLD_S };
 
 			if (ap_refmon_step(&sc.ref, &p, now_s, v) == AP_REF_PLACED) {
 				sc.s.placed_hint = true;
@@ -1281,7 +1279,6 @@ static void scale_on_weight(struct ap_store *db, struct node *n, bool ok, double
 			event(db, "weight", "alert_cleared", d);
 		}
 	}
-	sc.ref.alert = false;
 	n->rstate[0].active = sc.wm.over_alert;
 	n->rstate[1].active = sc.wm.step_alert;
 	sc.s.over_alert = sc.wm.over_alert;
@@ -1289,7 +1286,6 @@ static void scale_on_weight(struct ap_store *db, struct node *n, bool ok, double
 	sc.s.step_delta_kg = sc.wm.step_alert ? sc.wm.step_delta : NAN;
 	sc.s.ref_have = sc.ref.have_ref;
 	sc.s.ref_kg = sc.ref.ref_kg;
-	sc.s.ref_alert = sc.wm.over_alert || sc.wm.step_alert;
 	sc.s.ref_diff_kg = sc.ref.have_ref && ok ? v - sc.ref.ref_kg : NAN;
 }
 /* Every loop tick (1 s): commands, saving, lost readings; then publish */
@@ -1393,7 +1389,7 @@ int main(int argc, char **argv)
 		case 'W': wifi_req = optarg[0] ? optarg : NULL; break;
 		case 'u': user_conf = optarg; break;
 		case 'f': flag = optarg; break;
-		case 'M': metrics_on = false; break; /* no resource sampling (to measure TBD-06) */
+		case 'M': metrics_on = false; break; /* no resource sampling (to measure its own cost) */
 		case 'c': conf = optarg; break;
 		case 'd': dbpath = optarg; break;
 		case 'k': keyfile = optarg; break;
@@ -1445,9 +1441,8 @@ int main(int argc, char **argv)
 			     { .type = AP_RULE_BELOW, .limit = cfg.temp_min_c, .hysteresis = cfg.temp_hyst_c } },
 		  .rule_name = { "temperatura alta", "temperatura baja" } },
 		{ .kind = "weight", .path = "env/weight", .key = "w", .unit = "kg", .addr = cfg.node_weight,
-		  .range = AP_RANGE_WEIGHT, .n_rules = 2, /* E8: evaluated by the scale (ap_wmon), not ap_rule */
-		  .rules = { { .type = AP_RULE_ABOVE, .limit = cfg.weight_max_kg },
-			     { .type = AP_RULE_RATE, .limit = cfg.weight_rate_kg, .window_s = cfg.weight_window_s } },
+		  /* names only: the scale evaluates them (ap_wmon, scale_on_weight) with the live settings */
+		  .range = AP_RANGE_WEIGHT, .n_rules = 2,
 		  .rule_name = { "exceso de peso", "cambio brusco de peso" } },
 	};
 
@@ -1537,9 +1532,6 @@ int main(int argc, char **argv)
 			nodes[0].rules[0].hysteresis = cfg.temp_hyst_c;
 			nodes[0].rules[1].limit = cfg.temp_min_c;
 			nodes[0].rules[1].hysteresis = cfg.temp_hyst_c;
-			nodes[1].rules[0].limit = cfg.weight_max_kg;
-			nodes[1].rules[1].limit = cfg.weight_rate_kg;
-			nodes[1].rules[1].window_s = cfg.weight_window_s;
 			snprintf(d, sizeof(d), "ajustes desde la web: %s / %s, temp %.1f-%.1f C, peso: brusco %.2f kg en %.0f s, "
 				 "exceso %.2f kg", cfg.apiary, cfg.hive, cfg.temp_min_c, cfg.temp_max_c, cfg.weight_rate_kg,
 				 cfg.weight_window_s, cfg.weight_max_kg);
@@ -1611,7 +1603,7 @@ sleep_tick:
 	ap_http_stop(http);
 	ap_store_close(web.db);
 	if (do_reset) {
-		/* F9, RF-10, ADR-006: the user's data goes (history, settings, the
+		/* F9, RF-10: the user's data goes (history, settings, the
 		 * "configured" flag, a pending Wi-Fi key, the hive's reference weight
 		 * and the last precision report); the kit stays (config, PSK, Thread
 		 * network, firmware, the scale's calibration in the node). systemd

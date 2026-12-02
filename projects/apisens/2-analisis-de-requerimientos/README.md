@@ -43,11 +43,11 @@ El sistema debe:
 | RF-01 | Medir la temperatura de la colmena | Valor en °C con marca de tiempo; diferencia con un termómetro de referencia ≤ ±0,5 °C | A |
 | RF-02 | Medir el peso de la colmena | Error ≤ ±50 g en el rango de 0,5 a 0,8 kg frente a masas conocidas, después de la tara y la calibración. La calibración se conserva tras reiniciar | A |
 | RF-03 | Comunicar la Raspberry con la radio Thread (RCP) | El Border Router reconoce el RCP e informa su versión; enlace estable sin errores | A |
-| RF-04 | Formar la red Thread con los nodos | Los nodos se unen solos a la red guardada; ping IPv6 entre la Raspberry y cada nodo | A |
+| RF-04 | Formar la red Thread con los nodos | Los nodos se unen solos a la red guardada; ping IPv6 entre la Raspberry y cada nodo; si un nodo no alcanza la Raspberry, sus datos llegan a través de otro nodo | A |
 | RF-05 | Obtener los datos de los nodos por CoAP/CBOR cifrado | La Raspberry recibe `/env/temp` y `/env/weight` por DTLS, decodificados y asociados a su nodo | A |
 | RF-06 | Guardar mediciones y eventos | Los datos siguen disponibles después de un reinicio o de un corte de energía | A |
 | RF-07 | Mostrar el estado, el historial y los avisos en una página web | La página carga desde un celular conectado a la red del equipo, sin Internet | A |
-| RF-08 | Indicar el estado con LED | El LED de cada nodo muestra la conexión a la red y parpadea en rojo cuando hay un aviso | A |
+| RF-08 | Indicar el estado con LED | El LED de cada nodo muestra la conexión a la red, parpadea en rojo cuando hay un aviso y cuando pierde la comunicación con la Raspberry; el LED de la radio de la Raspberry muestra si funciona | A |
 | RF-09 | Ofrecer un bring-up guiado | Un usuario sin conocimientos técnicos deja el equipo operando con el manual y su celular, sin usar una terminal | A |
 | RF-10 | Ofrecer un factory reset | Una acción web confirmada borra los datos y la configuración del usuario y devuelve el equipo al bring-up | A |
 | RF-11 | Instrumentar los recursos y la red | CPU, RAM, disco, estado de los periféricos, tráfico de entrada y salida y puertos en uso, visibles en la web | A |

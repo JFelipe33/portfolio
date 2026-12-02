@@ -3,8 +3,9 @@
 ```
 4-firmware/
 ├── nodos/                         # las tres ESP32-C6, con Zephyr RTOS
-│   ├── node_temp/                 # nodo de temperatura (DS18B20)
-│   ├── node_weight/               # nodo de peso (celda de carga + HX711)
+│   ├── common/                    # código que comparten los dos nodos: CoAPS, salud, LED y avisos
+│   ├── node_temp/                 # nodo de temperatura: lectura del DS18B20 y /env/temp
+│   ├── node_weight/               # nodo de peso: HX711, báscula, /env/weight y calibración
 │   │   └── tests/                 # prueba unitaria U-04 (ztest)
 │   └── rcp/                       # radio Thread de la Raspberry (RCP por UART)
 ├── raspberry/apisensd/            # servicio de la Raspberry Pi
@@ -20,7 +21,7 @@
 
 ## Nodos ESP32-C6
 
-El sistema usa tres ESP32-C6: dos nodos con sensor y una que funciona como radio de la Raspberry.
+El sistema usa tres ESP32-C6: dos nodos con sensor y una que funciona como radio de la Raspberry. Los dos nodos compilan el mismo código de `common/` y solo agregan lo propio de su sensor.
 
 **Entorno:** Zephyr (commit `bf226c622b16`), Zephyr SDK 1.0.1, West 1.5.0 y OpenThread incluido en Zephyr. Los nodos parten de los laboratorios del curso de IoT (`lab4_sensors`, `lab5_rcp` y `lab8_golden`). Antes de compilar se ejecuta una vez `west blobs fetch hal_espressif`.
 
@@ -127,3 +128,4 @@ Todo lo que genera el script queda en `4-firmware/fabrica/` (`registro_kits.csv`
 | `otbr_run_build.sh` | Compila el Border Router en la Raspberry con bajo uso de memoria |
 | `spinel_probe.py`, `coap_get.py` | Comprueban el RCP por la UART y consultan un nodo por CoAP |
 | `i07_compare.py` | Compara la instrumentación de la web con las herramientas del sistema |
+| `temp_logger.py`, `weight_logger.py`, `i02_masas.py`, `console_log.py` | Registran las lecturas y la consola de un nodo durante las pruebas de exactitud de temperatura y peso |

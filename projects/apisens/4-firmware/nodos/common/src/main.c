@@ -1,7 +1,8 @@
-/* ApiSens weight node. Structure from the course's lab8_golden (MASTER §15.16):
- * CoAPS (DTLS-PSK) service "apisens" on UDP 5684 with /env/weight and
- * /sys/health, task watchdog, and Thread auto-start on the stored network.
- * The LED shows the Thread role.
+/* ApiSens node, common to the temperature and the weight node. Structure from
+ * the course's lab8_golden: CoAPS (DTLS-PSK) service "apisens" on UDP 5684 with
+ * the node's reading (APP_RESOURCE) and /sys/health, task watchdog, Thread
+ * auto-start on the stored network, and the LED (network state, alerts, no
+ * Raspberry). What differs between the nodes is in their own app.h and src/.
  */
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -18,7 +19,7 @@
 
 #include "app.h"
 
-LOG_MODULE_REGISTER(node_weight, LOG_LEVEL_INF);
+LOG_MODULE_REGISTER(node, LOG_LEVEL_INF);
 
 BUILD_ASSERT(sizeof(CONFIG_LAB_PSK) > 1,
 	     "No DTLS key: copy secrets.conf.example to secrets.conf, set the key, and build with "
@@ -174,7 +175,7 @@ int main(void)
 {
 	int r;
 
-	LOG_INF("ApiSens weight node v%s (structure from lab8_golden)", APP_VERSION_STRING);
+	LOG_INF("ApiSens %s node v%s (structure from lab8_golden)", APP_NODE_KIND, APP_VERSION_STRING);
 
 	r = psk_register();
 
@@ -197,9 +198,10 @@ int main(void)
 	}
 	thread_autostart();
 
-	LOG_INF("ApiSens weight node ready: CoAPS /env/weight (%s) and /sys/health on UDP %u, "
-		"PSK identity \"%s\". OpenThread commands start with \"ot\"; weight tools with "
-		"\"apisens\".", reading_sensor_name(), coaps_port, CONFIG_LAB_PSK_ID);
+	LOG_INF("ApiSens %s node ready: CoAPS %s (%s) and /sys/health on UDP %u, "
+		"PSK identity \"%s\". OpenThread commands start with \"ot\"; sensor tools with "
+		"\"apisens\"; LED test with \"led\".", APP_NODE_KIND, APP_RESOURCE, reading_sensor_name(),
+		coaps_port, CONFIG_LAB_PSK_ID);
 
 	return 0;
 }

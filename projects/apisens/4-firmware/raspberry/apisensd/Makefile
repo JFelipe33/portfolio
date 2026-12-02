@@ -1,4 +1,4 @@
-# apisensd: the ApiSens service on the Raspberry Pi (MASTER §6, F5).
+# apisensd: the ApiSens service on the Raspberry Pi (F5).
 #   make          build apisensd                (needs libcoap3-dev, libsqlite3-dev)
 #   make test     unit tests U-01/02/03/05      (pure modules need no library)
 #   make test-store  U-06                       (needs libsqlite3-dev)
@@ -53,7 +53,7 @@ build/apisensd: $(DAEMON_SRC) | build
 build/apisens-get: src/apisens_get.c src/acq.c src/cbor.c | build
 	$(CC) $(CFLAGS) $(COAP_CFLAGS) $^ -o $@ $(LDLIBS) $(COAP_LIBS)
 
-# U-06 needs libsqlite3-dev (MASTER §15.17)
+# U-06 needs libsqlite3-dev
 build/test_store: tests/test_store.c src/store.c | build
 	$(CC) $(CFLAGS) -Itests $^ -o $@ $(LDLIBS) -lsqlite3
 

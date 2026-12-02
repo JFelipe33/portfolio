@@ -1,5 +1,5 @@
 #!/bin/sh
-# ApiSens F8: the device's own access point "ApiSens-XXXX" (MASTER §15.21).
+# ApiSens F8: the device's own access point "ApiSens-XXXX".
 # Called as root by apisens-ap.service and apisens-ap-key.service.
 #   apisens-ap start    create uap0, activate the profile ApiSens-AP and, if the
 #                       captive portal is installed, redirect port 80 on uap0
