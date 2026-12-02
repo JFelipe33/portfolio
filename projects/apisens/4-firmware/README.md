@@ -100,14 +100,10 @@ El Border Router (`otbr-agent`) se compila desde `ot-br-posix` en la propia Rasp
 
 | Script | Uso |
 |---|---|
-| `kit_secrets.sh` | Genera el PIN del técnico y la clave Wi-Fi del kit; restaura la clave de la etiqueta |
-| `ap_test.sh`, `captive_test.sh` | Activan la red propia y el portal cautivo con reversión automática a los 5 minutos, para probar sin perder el acceso |
+| `kit_secrets.sh` | Genera el PIN del técnico y la clave Wi-Fi de cada kit; restaura la clave de la etiqueta |
+| `ap_test.sh`, `captive_test.sh` | Activan la red propia y el portal cautivo con reversión automática, para probar sin perder el acceso |
 | `ap_watch.sh` | Muestra los celulares conectados a la red propia |
-| `soak.sh` | Registra cada 10 s el estado, la memoria y la CPU del servicio durante una prueba continua |
-| `recovery_watch.sh` | Mide cuánto tarda cada nodo en volver a tener datos frescos después de una falla |
+| `soak.sh`, `recovery_watch.sh` | Registran el estado y los recursos del servicio durante las pruebas continuas y de recuperación |
 | `otbr_run_build.sh` | Compila el Border Router en la Raspberry con bajo uso de memoria |
-| `spinel_probe.py` | Comprueba el RCP por la UART sin el Border Router |
-| `coap_get.py` | Consulta CoAP simple a un nodo |
-| `console_log.py`, `node_console.py`, `temp_logger.py`, `weight_logger.py` | Registro de la consola USB de los nodos |
-| `i02_masas.py` | Resumen de la prueba de peso con masas conocidas (I-02) |
-| `i07_compare.py` | Compara la instrumentación de la web con las herramientas del sistema (I-07) |
+| `spinel_probe.py`, `coap_get.py` | Comprueban el RCP por la UART y consultan un nodo por CoAP |
+| `i07_compare.py` | Compara la instrumentación de la web con las herramientas del sistema |

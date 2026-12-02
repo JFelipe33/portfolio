@@ -1,5 +1,0 @@
-===== 2026-11-27 14:54:13 TBD-06: CPU de apisensd con y sin muestreo de metricas (57 s cada uno, ciclo 5 s, 2 nodos, DTLS)
-con metricas (vez 1): 21 ticks en 57.019361468 s -> .368 % de un nucleo
-sin metricas (vez 1): 2 ticks en 57.017483420 s -> .035 % de un nucleo
-con metricas (vez 2): 20 ticks en 57.017343501 s -> .350 % de un nucleo
-sin metricas (vez 2): 3 ticks en 57.017420156 s -> .052 % de un nucleo

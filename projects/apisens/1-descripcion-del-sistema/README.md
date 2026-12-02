@@ -25,7 +25,7 @@ Con el historial y los avisos, el apicultor puede decidir cuándo vale la pena i
 La Raspberry Pi (SBC) se comunica con tres microcontroladores ESP32-C6 en dos niveles:
 
 - **Raspberry ↔ RCP:** UART a 460800 baudios (GPIO14/15 de la Raspberry, GPIO4/5 de la ESP32-C6) con el protocolo Spinel. Este enlace lo usa el OpenThread Border Router (`otbr-agent`), que corre en la Raspberry.
-- **Raspberry ↔ nodos:** red Thread (IPv6 sobre IEEE 802.15.4) a través del RCP. Los datos viajan como mensajes CoAP con carga CBOR, cifrados con DTLS-PSK. Los recursos de cada nodo se describen en el [contrato CoAP](contrato-coap.md).
+- **Raspberry ↔ nodos:** red Thread (IPv6 sobre IEEE 802.15.4) a través del RCP. Los datos viajan como mensajes CoAP con carga CBOR, cifrados con DTLS-PSK.
 
 ### 2. Sensado de variables físicas
 
@@ -47,7 +47,7 @@ La báscula se calibra desde la página web, y la Raspberry envía cada operaci�
 El equipo sale de fábrica con el sistema instalado y los nodos ya emparejados, pero sin configuración de usuario. El procedimiento de puesta en marcha no requiere terminal:
 
 1. Al encender, `apisensd` detecta que no hay configuración y arranca en **modo instalación**. La Raspberry abre su red Wi-Fi `ApiSens-XXXX`, con una clave única impresa en la etiqueta del equipo.
-2. El usuario conecta su celular a esa red y un portal cautivo abre el asistente automáticamente. La página toma la hora del celular, porque la Raspberry no tiene reloj con batería.
+2. El usuario conecta su celular a esa red y un portal cautivo abre el asistente automáticamente.
 3. El asistente pide el nombre del apiario y de la colmena, y los límites de los avisos.
 4. Una autoprueba revisa la radio, los dos nodos, las lecturas y la escritura en la base de datos. Si algo falla, indica qué revisar.
 5. Al terminar, el equipo queda operando. Desde la página, el usuario puede cambiar la clave Wi-Fi por una propia.
@@ -67,7 +67,7 @@ El usuario entra en **Ajustes → Borrar todos los datos** y escribe `BORRAR` pa
 2. Devuelve la red Wi-Fi a la clave de la etiqueta.
 3. Reinicia el servicio en modo instalación, es decir, regresa al bring-up.
 
-No se borran el sistema operativo, el firmware ni el emparejamiento de los nodos, así que el equipo queda como nuevo. El borrado de los archivos que requieren permisos de root lo hace una unidad de systemd separada; el servicio principal no corre como root. El reset se hace desde la web con confirmación escrita y no con un botón físico, para evitar borrados accidentales y reducir el hardware.
+No se borran el sistema operativo, el firmware ni el emparejamiento de los nodos, así que el equipo queda como nuevo. La confirmación escrita evita borrados accidentales.
 
 <p align="center"><img src="img/factory-reset.png" width="280" alt="Confirmación del factory reset"></p>
 
@@ -122,9 +122,3 @@ Como recomienda el enunciado, el equipo prefirió herramientas nativas, con poca
 - **Arranque y supervisión:** systemd inicia `otbr-agent`, `apisensd` y la red Wi-Fi propia. Si `apisensd` falla o deja de responder, su watchdog lo reinicia.
 - **Nodos:** firmware en C sobre Zephyr RTOS, adaptado de los laboratorios del curso de IoT.
 - **Pruebas:** un framework mínimo de pruebas en C para `apisensd`, ztest para el firmware de Zephyr, Valgrind y `strace`. El detalle está en la [matriz de verificación](../3-matriz-de-verificacion/).
-
-## Seguridad
-
-- El tráfico entre los nodos y la Raspberry está cifrado con DTLS-PSK, y la red Thread tiene su propia clave.
-- Cada equipo tiene una clave Wi-Fi única y un PIN de técnico. Ambos se generan al preparar el kit, se guardan en la Raspberry con permisos de root y no están en el repositorio.
-- `apisensd` corre con un usuario sin privilegios (`DynamicUser` de systemd).

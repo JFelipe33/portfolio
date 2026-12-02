@@ -1,9 +1,0 @@
-### 2026-12-01T03:29:30-05:00 journalctl -u apisensd (desde 03:15)
-Dec 01 03:17:22 apisens-pi apisensd[817]: RESUMEN temp 18.50 C; weight unreachable; 2984 ciclos, el mas lento 8087 ms, ultimo 4070 ms
-Dec 01 03:22:54 apisens-pi apisensd[817]: EVENTO weight node_state: ok (dato valido)
-Dec 01 03:27:23 apisens-pi apisensd[817]: RESUMEN temp 18.44 C; weight -0.21 kg; 3105 ciclos, el mas lento 8087 ms, ultimo 95 ms
-Dec 01 03:27:43 apisens-pi apisensd[817]: EVENTO weight alert_raised: cambio de peso: cambio +0.810 kg en 60 s (limite 0.500)
-Dec 01 03:28:38 apisens-pi apisensd[817]: EVENTO weight alert_cleared: cambio de peso: cambio -0.001 kg en 60 s (limite 0.500)
-Dec 01 03:28:43 apisens-pi apisensd[817]: EVENTO weight alert_raised: cambio de peso: cambio -0.810 kg en 60 s (limite 0.500)
-### GET /api/status
-{"apiary":"Apiario de prueba","hive":"Maqueta","configured":true,"now_ms":1796113770494,"uptime_s":15732,"poll_s":5,"boot_id":"a745a2af-650b-4c73-bc36-cf2a806b947b","nodes":[{"kind":"temp","unit":"C","installed":true,"state":"ok","value":18.438,"value_ms":1796113768022,"age_s":3,"fresh":true,"led_alert":false,"problem":"","alerts":[{"name":"temperatura alta","active":false},{"name":"temperatura baja","active":false}]},{"kind":"weight","unit":"kg","installed":true,"state":"ok","value":-0.207,"value_ms":1796113768082,"age_s":2,"fresh":true,"led_alert":false,"problem":"","alerts":[{"name":"cambio de peso","active":true}]}],"active_alerts":1}

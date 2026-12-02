@@ -48,7 +48,7 @@ Cada prueba se relaciona con los requisitos del [análisis de requerimientos](..
 
 | ID | Req. | Qué se comprueba | Herramienta | Resultado | Implementa | Prueba | Estado | Evidencia |
 |---|---|---|---|---|---|---|---|---|
-| S-01 | RF-09, RNF-08 | **Bring-up:** una persona que no construyó el equipo lo deja operando solo con el manual y su celular | Manual, celular, `journalctl` | La persona terminó el asistente sin ayuda. Sus observaciones dieron lugar a la vista del apicultor, al portal cautivo y a la clave Wi-Fi propia, que después se verificaron con tres celulares conectados a la vez | Equipo | Persona externa y equipo | Aprobada | [S-01](evidencia/08-bring-up/2026-11-27_S-01_primera_persona.log), [portal](evidencia/08-bring-up/2026-11-27_portal_varios_celulares.log), [red al arranque](evidencia/08-bring-up/2026-11-27_AP_al_arranque.log) |
+| S-01 | RF-09, RNF-08 | **Bring-up:** un usuario sin conocimientos técnicos deja el equipo operando solo con el manual y su celular | Manual, celular, `journalctl` | El usuario terminó el asistente sin ayuda. Sus observaciones llevaron a la vista del apicultor, el portal cautivo y la clave Wi-Fi propia, verificados después con tres celulares a la vez | Equipo | Equipo | Aprobada | [S-01](evidencia/08-bring-up/2026-11-27_S-01_primera_persona.log), [portal](evidencia/08-bring-up/2026-11-27_portal_varios_celulares.log), [red al arranque](evidencia/08-bring-up/2026-11-27_AP_al_arranque.log) |
 | S-02 | RF-10 | **Factory reset** desde la web, 3 veces seguidas | Navegador, `journalctl`, `sqlite3` | 3/3: el equipo vuelve al modo instalación con la base vacía, la red regresa a la clave de la etiqueta y el acceso se mantiene | Equipo | Equipo | Aprobada | [servicio real](evidencia/09-factory-reset/2026-11-27_S-02_servicio_real.log), [con Valgrind](evidencia/09-factory-reset/2026-11-27_S-02_instancia_prueba.log) |
 | S-03 | RNF-01, RF-06 | Reinicio del servicio (`kill -9` y proceso congelado) y arranque en frío | `systemctl`, `journalctl`, `systemd-analyze` | Servicio activo de nuevo en unos 2 s (criterio ≤ 5 s); el watchdog reinicia un proceso congelado; tras desconectar y reconectar la energía, todo arranca solo y hay datos a los 20 s | Equipo | Equipo | Aprobada | [kill -9](evidencia/05-servicio-apisensd/2026-11-27_servicio_instalado_y_kill9.log), [watchdog](evidencia/10-robustez/2026-11-27_watchdog_systemd.log), [arranque en frío](evidencia/02-peso/2026-12-01_E6_arranque_en_frio.log), [arranque](evidencia/10-robustez/2026-11-27_arranque_ordenado.log) |
 | S-04 | RNF-05 | Apagar la Raspberry o un nodo y medir el tiempo hasta tener datos frescos | Cronómetro, web, `recovery_watch.sh` | — | Equipo | Equipo | Programada | — |
@@ -72,20 +72,4 @@ Cada prueba se relaciona con los requisitos del [análisis de requerimientos](..
 | `sqlite3` | Contenido de la base de datos tras las pruebas |
 | Termómetro, balanza de referencia y masas conocidas | Exactitud de temperatura y peso |
 
-## Cómo repetir las pruebas unitarias
-
-En la Raspberry o en un PC con Debian/Ubuntu (necesita `libsqlite3-dev` y `libcoap3-dev`):
-
-```bash
-cd 4-firmware/raspberry/apisensd
-make test        # U-01, U-02, U-03, U-05, U-07, U-08, U-09, U-11, U-12
-make test-store  # U-06
-make test-web    # U-10
-```
-
-Prueba del firmware de peso (entorno Zephyr activo):
-
-```bash
-cd 4-firmware/nodos/node_weight/tests
-west build -p always -b native_sim/native/64 -d build . && ./build/zephyr/zephyr.exe
-```
+Los comandos para ejecutar las pruebas unitarias están en [4-firmware](../4-firmware/).

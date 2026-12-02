@@ -48,7 +48,7 @@ El sistema debe:
 | RF-06 | Guardar mediciones y eventos | Los datos siguen disponibles después de un reinicio o de un corte de energía | A |
 | RF-07 | Mostrar el estado, el historial y los avisos en una página web | La página carga desde un celular conectado a la red del equipo, sin Internet | A |
 | RF-08 | Indicar el estado con LED | El LED de cada nodo muestra la conexión a la red y parpadea en rojo cuando hay un aviso | A |
-| RF-09 | Ofrecer un bring-up guiado | Una persona que no construyó el equipo lo deja operando con el manual y el celular, sin terminal | A |
+| RF-09 | Ofrecer un bring-up guiado | Un usuario sin conocimientos técnicos deja el equipo operando con el manual y su celular, sin usar una terminal | A |
 | RF-10 | Ofrecer un factory reset | Una acción web confirmada borra los datos y la configuración del usuario y devuelve el equipo al bring-up | A |
 | RF-11 | Instrumentar los recursos y la red | CPU, RAM, disco, estado de los periféricos, tráfico de entrada y salida y puertos en uso, visibles en la web | A |
 | RF-12 | Detectar fallas sin bloquearse | Distingue un dato inválido, un dato obsoleto, un sensor desconectado y un nodo inalcanzable; la web sigue respondiendo | M |
@@ -86,16 +86,3 @@ El sistema debe ser:
 ## Fuera de alcance
 
 Audio de la colmena, energía solar, LoRaWAN, gestión remota o en la nube, actualización remota del firmware y varias colmenas por equipo.
-
-## Decisiones de diseño principales
-
-| Decisión | Razón |
-|---|---|
-| La Raspberry actúa como Border Router (OTBR) y usa una ESP32-C6 como radio | La Raspberry no tiene radio 802.15.4 y debe ser el centro del producto |
-| CoAP + DTLS con libcoap y un decodificador CBOR propio | Biblioteca nativa de Debian; los mensajes son pequeños y un decodificador de unas 200 líneas, con pruebas, evita otra dependencia |
-| SQLite en modo WAL con escritura sincrónica | Los datos sobreviven a cortes de energía |
-| Red Wi-Fi propia siempre disponible, con portal cautivo | Un apiario rural puede no tener Wi-Fi; la página se abre sola al conectarse |
-| Clave Wi-Fi única por kit, que el usuario puede cambiar | Una clave común a todos los equipos es insegura; el usuario quería poner la suya |
-| Vista del apicultor separada de la vista del técnico (con PIN) | En la prueba de bring-up, la información técnica confundía al usuario |
-| Factory reset solo desde la web, sin botón | Menos hardware y cableado; la confirmación escrita evita borrados accidentales |
-| Hora del sistema guardada por `systemd-timesyncd` más la hora del celular | La Raspberry no tiene reloj con batería y el apiario puede no tener Internet |

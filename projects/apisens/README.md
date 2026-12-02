@@ -31,7 +31,6 @@ apisens/
 ├── 1-descripcion-del-sistema/
 │   ├── README.md                 # problema, arquitectura, componentes y funcionamiento
 │   ├── manual-de-usuario.md      # guía de una hoja para el apicultor
-│   ├── contrato-coap.md          # recursos que ofrecen los nodos
 │   └── img/
 ├── 2-analisis-de-requerimientos/
 │   └── README.md                 # requisitos funcionales, no funcionales y restricciones
