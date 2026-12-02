@@ -53,7 +53,7 @@ west build -p always -b native_sim/native/64 -d build . && ./build/zephyr/zephyr
 
 El nodo de peso se calibra una vez desde su consola USB (`apisens tare` con la plataforma vacía y `apisens cal <kg>` con una masa conocida) o desde la página web. La calibración queda guardada en la flash del nodo.
 
-**LED:** los nodos muestran verde (conectado), rojo tenue (buscando la red) y rojo intermitente (aviso), con el brillo mínimo. En su consola, `led <r> <g> <b>` fija un color para probar el LED en fábrica y `led auto` vuelve al estado de la red. El RCP enciende su LED en azul tenue al arrancar.
+**LED:** los nodos muestran verde (conectado), rojo tenue (buscando la red), rojo intermitente (aviso) y rojo intermitente rápido (30 s sin consultas de la Raspberry, `gateway.c`), con el brillo mínimo. En su consola, `led <r> <g> <b>` fija un color para probar el LED en fábrica y `led auto` vuelve al estado normal. El RCP muestra azul fijo mientras la Raspberry transmite por él y recibe tramas de los nodos, y rojo intermitente si falta cualquiera de las dos durante 30 s. Para saberlo, intercepta al enlazar (`--wrap`) las funciones `otPlatRadioTxDone` y `otPlatRadioReceiveDone` de OpenThread.
 
 ## Servicio de la Raspberry (`apisensd`)
 

@@ -131,6 +131,7 @@ static int health_get(struct coap_resource *res, struct coap_packet *req,
 		last_notify_ms = k_uptime_get();  /* this response is the first report */
 	}
 
+	gateway_seen();
 	LOG_INF("GET /sys/health from %s%s: 2.05, CoAP %u B", peer_str(addr, peer, sizeof(peer)),
 		obs == 0 ? " (observe)" : obs == 1 ? " (cancel)" : "", rsp.offset);
 

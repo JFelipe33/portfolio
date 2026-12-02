@@ -57,6 +57,9 @@ static void led_work_handler(struct k_work *work)
 	if (alert_is_active()) {
 		pixel = alert_blink_phase() ? alert_color : led_off;
 	}
+	if (gateway_lost()) { /* more urgent: without the Raspberry no alert can arrive */
+		pixel = gateway_blink_phase() ? alert_color : led_off;
+	}
 	if (led_manual) {
 		pixel = led_manual_px;
 	}

@@ -58,3 +58,20 @@ Pi = router 61 (0xf400); peso = router 39 (0x9c00); temperatura = router 57 (0xe
          vecinos del nodo de peso: solo 0xe400 (temperatura)
 14:23:23 filtro quitado ("ot macfilter addr clear", "ot macfilter addr disable"); la ruta vuelve a ser directa
 Al final: los dos nodos "state":"ok".
+
+## 6. Aviso en los LED cuando la Raspberry o su radio (RCP) no funcionan (pedido del equipo)
+Nodos (gateway.c, igual en los dos): si pasan 30 s sin ninguna consulta de la Raspberry (lo normal es una
+cada 5 s), el LED parpadea en rojo rápido (4 Hz); la primera consulta lo devuelve a verde. 60 s de margen al
+arrancar. RCP (main.c): azul fijo si en los últimos 30 s transmitió por orden de la Raspberry y recibió
+tramas de los nodos; si no, rojo intermitente. Las dos funciones de OpenThread se interceptan al enlazar
+(--wrap; nm: "T __wrap_otPlatRadioTxDone", "T __wrap_otPlatRadioReceiveDone").
+Compilados sin advertencias: node_temp 17.14 %, node_weight 17.20 %, rcp 8.11 %; los tres "Hash of data
+verified"; U-04 16/16.
+Prueba: la radio de la Raspberry se detiene 60 s (sudo systemctl stop otbr-agent), igual que si cayera el RCP.
+14:50:51 otbr-agent detenido
+  nodo de peso:        <wrn> gateway: No request from the Raspberry for 30 s: LED blinks red
+  nodo de temperatura: <wrn> gateway: No request from the Raspberry for 30 s: LED blinks red
+14:51:52 otbr-agent en marcha otra vez
+  nodo de peso:        <inf> gateway: Requests from the Raspberry again: LED back to normal
+  nodo de temperatura: <inf> gateway: Requests from the Raspberry again: LED back to normal
+14:51:58 dos nodos ok en la web

@@ -4,7 +4,7 @@ project(apisens_node_weight)
 
 target_sources(app PRIVATE src/main.c src/weight.c src/reading.c src/env_weight.c src/alert.c
 			   src/coaps_client.c src/health.c src/dtls_stats.c src/rate_limit.c
-			   src/watchdog.c src/cal_zero.c)
+			   src/watchdog.c src/cal_zero.c src/gateway.c)
 # lab8_golden: dtls_stats.c counts failed handshakes by wrapping the Mbed TLS call
 target_link_options(app PUBLIC -Wl,--wrap=mbedtls_ssl_handshake)
 

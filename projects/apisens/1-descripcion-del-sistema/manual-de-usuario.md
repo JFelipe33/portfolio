@@ -38,9 +38,10 @@ En la página, en la sección **Calibración de la báscula**:
 | Verde fija | Todo bien, conectado |
 | Roja tenue fija | Buscando la red: espere o acerque el sensor al equipo |
 | **Roja parpadeando** | **Hay un aviso** de ese sensor: abra la página para ver cuál |
+| **Roja parpadeando rápido** | **El sensor no se comunica con el equipo ApiSens**: revise que el equipo esté encendido |
 | Apagada | Sin energía |
 
-La luz azul dentro del equipo ApiSens indica que su radio está encendida.
+Dentro del equipo ApiSens hay otra luz: **azul** quiere decir que todo funciona; **roja parpadeando**, que el equipo no está recibiendo datos de los sensores. En ese caso, desconecte el equipo, espere 10 segundos y vuelva a conectarlo; si sigue igual, llame a soporte.
 
 ## Si algo falla
 

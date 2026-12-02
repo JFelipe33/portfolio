@@ -4,7 +4,7 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(apisens_node_temp)
 
 target_sources(app PRIVATE src/main.c src/reading.c src/env_temp.c src/alert.c src/coaps_client.c
-			   src/health.c src/dtls_stats.c src/rate_limit.c src/watchdog.c)
+			   src/health.c src/dtls_stats.c src/rate_limit.c src/watchdog.c src/gateway.c)
 # dtls_stats.c counts failed handshakes by wrapping the Mbed TLS call
 target_link_options(app PUBLIC -Wl,--wrap=mbedtls_ssl_handshake)
 

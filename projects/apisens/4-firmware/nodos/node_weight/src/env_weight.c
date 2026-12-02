@@ -164,6 +164,7 @@ static int env_weight_get(struct coap_resource *res, struct coap_packet *req,
 	}
 
 	bin2hex(cbor, n, hex, sizeof(hex));
+	gateway_seen();
 	LOG_INF("GET /env/weight from %s%s: 2.05, %.3f kg, %llds old, Max-Age %u (CBOR %s)",
 		peer, obs == 0 ? " (observe)" : obs == 1 ? " (cancel)" : "", (double)reading.kg,
 		(now - reading.at_ms) / MSEC_PER_SEC, max_age, hex);

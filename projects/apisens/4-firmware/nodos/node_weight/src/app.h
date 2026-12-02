@@ -87,5 +87,9 @@ void watchdog_feed_sampler(void);
 bool alert_is_active(void);
 bool alert_blink_phase(void);
 void led_refresh(void); /* main.c: redraw the LED (role colour, or the alert blink) */
+/* gateway.c: no request from the Raspberry for a while -> fast red blink */
+void gateway_seen(void);
+bool gateway_lost(void);
+bool gateway_blink_phase(void);
 
 #endif

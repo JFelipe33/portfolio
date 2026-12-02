@@ -83,7 +83,9 @@ No se borran el sistema operativo, el firmware ni el emparejamiento de los nodos
 | Verde fijo | Nodo conectado a la red |
 | Rojo tenue fijo | Nodo buscando la red |
 | Rojo intermitente | Hay un aviso activo de ese sensor, enviado por la Raspberry |
-| Azul fijo, en la placa de radio (RCP) | La radio Thread de la Raspberry está encendida y su firmware arrancó |
+| Rojo intermitente rápido | El nodo lleva 30 s sin recibir consultas de la Raspberry: la Raspberry, su radio o el servicio no están funcionando |
+| Azul fijo, en la placa de radio (RCP) | La Raspberry está usando la radio y llegan datos de los nodos |
+| Rojo intermitente, en el RCP | Durante 30 s la Raspberry no ha usado la radio (apagada o sin servicio de red) o no ha llegado ningún dato de los nodos |
 
 Los LED usan el brillo mínimo: basta con verlos de cerca.
 
