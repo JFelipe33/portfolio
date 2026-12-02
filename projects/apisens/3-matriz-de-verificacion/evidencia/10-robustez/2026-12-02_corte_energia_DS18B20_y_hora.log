@@ -1,0 +1,37 @@
+# 2 dic 2026 — Corte de energía de la Raspberry, DS18B20 sin DATA y hora sin Internet (S-03, S-05, S-07)
+# Horas de la Pi salvo que se diga "real" (laptop/celular).
+
+## Corte de energía (persona: desconectó y reconectó la alimentación)
+Arranque de la Pi: uptime -s = 2026-12-02 11:26:11 (hora de la Pi)
+systemd: System time advanced to timestamp on /var/lib/systemd/timesync/clock: Wed 2026-12-02 11:26:17 -05
+11:26:40 apisensd iniciado (configurado)
+11:26:54 EVENTO temp node_state: unreachable (timeout)        <- los nodos aún se unían a la red
+11:26:58 EVENTO weight node_state: unreachable (timeout)
+11:27:09 EVENTO weight node_state: ok (dato valido)
+11:27:31 EVENTO temp node_state: ok (dato valido)
+-> todo volvió solo: los dos nodos con datos 51 s después de arrancar apisensd. Red propia ApiSens-BBBC visible.
+
+## Sin Internet tras el corte
+wlan0 sin red hasta 11:35:33 (Pi): NetworkManager no encontró el hotspot de la laptop durante 9 min
+(el hotspot de Windows se apaga solo cuando se queda sin equipos). Mientras tanto el sistema operó solo:
+la página cargó en el celular por ApiSens-BBBC (http://10.42.0.1:8080/) con temperatura, peso y avisos.
+Hallazgo: sin reloj con batería ni red, la Pi arrancó con la última hora guardada:
+  real 11:45:09 / Pi 11:36:03 -> 9 min 06 s atrasada; timedatectl: System clock synchronized: no
+  Los avisos y la gráfica quedaron con la hora de la Pi (el celular mostraba 11:42 y la gráfica 11:32).
+
+## Corrección (app.js, versión e8c)
+La página del apicultor envía la hora del celular a POST /api/time al abrirse; el servicio solo la usa si la
+Pi no está sincronizada por la red, si difiere más de 30 s y si no fecha datos hacia atrás (time_post).
+Instalada 11:45:58 (real). Después de abrir la página desde la laptop:
+  WSL 11:46:09 / Pi 11:46:09, System clock synchronized: no   -> hora corregida sin Internet.
+
+## DS18B20 sin DATA (persona, ~37 s)
+11:32:03 EVENTO temp node_state: no_data (5.03 no fresh reading)
+11:32:40 EVENTO temp node_state: ok (dato valido)
+Página (captura del celular 2026-12-02_celular_tras_corte_energia.jpg), «Avisos recientes»:
+  hoy 11:32 Sensor de temperatura sin medición
+  hoy 11:32 Sensor de temperatura de nuevo con medición
+  hoy 11:29 Sensor de temperatura de nuevo conectado / Sensor de peso de nuevo conectado
+  hoy 11:29 Sensor de peso sin conexión / Sensor de temperatura sin conexión   (arranque tras el corte)
+(las horas de la página son las de la Pi, atrasadas 9 min antes de la corrección; los eventos del arranque
+ salen a las 11:29 y no a las 11:26 porque la base no fecha filas nuevas antes de las ya guardadas, U-06)

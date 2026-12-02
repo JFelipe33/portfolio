@@ -507,5 +507,8 @@ setInterval(() => { if (!scaleTimer) scaleRefresh(); }, POLL_MS);
 getJSON("api/wifi").then((w) => {
   for (const e of document.querySelectorAll(".ssid")) e.textContent = w.ssid;
 }).catch(() => {});
-refresh();
+// RF-14: after a power cut without Internet the Pi starts with the last time it
+// saved; the phone's clock corrects it. The service ignores it when the Pi is
+// synced by the network, already within 30 s, or when it would date data backwards.
+zeroPost("api/time", `ms=${Date.now()}`).catch(() => {}).finally(() => refresh());
 setInterval(refresh, POLL_MS);
