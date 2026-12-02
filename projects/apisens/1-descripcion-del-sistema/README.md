@@ -18,6 +18,8 @@ Con el historial y los avisos, el apicultor puede decidir cuándo vale la pena i
 | Gateway | Raspberry Pi Zero 2 W con Debian 13 | Forma la red Thread, recoge y guarda los datos, genera los avisos y sirve la página web |
 | Usuario | Celular conectado a la red Wi-Fi propia del equipo | Consulta el estado, el historial y los avisos |
 
+En el producto, cada colmena lleva **un solo nodo con los dos sensores**. En este prototipo, la temperatura y el peso van en nodos separados a propósito, para validar la red Thread con varios nodos: malla, una sesión cifrada por nodo y el comportamiento cuando un nodo cae mientras el otro sigue. La misma arquitectura permite crecer a varias colmenas: se agrega un nodo por colmena a la red del mismo gateway.
+
 ## Elementos mínimos del proyecto
 
 ### 1. Comunicación SBC – microcontrolador
