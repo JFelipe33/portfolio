@@ -7,7 +7,7 @@ como «la Pi me consultó» las respuestas con dato (2.05); con el sensor fuera 
 Corrección (firmware común): cualquier consulta de la Pi cuenta; además el nodo vigila su propio sensor:
 si lleva 10 s sin una medición aceptada, el LED parpadea en rojo hasta que vuelva (common/src/gateway.c).
 node_temp 17.14 %, node_weight 17.20 %, 0 advertencias, flasheados ("Hash of data verified"); los dos en la
-red y leídos por la web. Pendiente: confirmación a la vista con el DT suelto.
+red y leídos por la web. Confirmado a la vista por el equipo (ver el final).
 
 ## Hora sin Internet
 En esta red la Pi no sincroniza la hora (System clock synchronized: no).
@@ -27,3 +27,7 @@ POST /api/time (hora del PC, como lo hace la página del celular):
 {"ok":true,"set":true,"diff_s":81,"reason":"hora tomada del celular"}
 última lectura después: 1796245498842 (16:04:58); ahora en la Pi 16:05:00
 EVENTO apisensd clock: reloj corregido +81 s; 392 registros de este arranque re-fechados
+
+## Confirmado a la vista por el equipo (REPORTADO, 2 dic, cierre)
+- RCP: al apagar la Raspberry, el LED pasa de azul fijo a rojo intermitente; vuelve a azul al encenderla.
+- Nodo de peso: con el DT del HX711 suelto, el LED queda en rojo intermitente hasta reconectarlo.
