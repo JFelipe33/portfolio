@@ -159,7 +159,7 @@ static void health_notify(struct coap_resource *res, struct coap_observer *obs)
 }
 
 static const char *const health_path[] = { "sys", "health", NULL };
-COAP_RESOURCE_DEFINE(sys_health, soilsense, {
+COAP_RESOURCE_DEFINE(sys_health, apisens, {
 	.get = health_get,
 	.path = health_path,
 	.notify = health_notify,

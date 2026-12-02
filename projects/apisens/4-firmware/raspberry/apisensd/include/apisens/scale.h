@@ -97,6 +97,7 @@ struct ap_wmon_params {
 	double step_kg, jump_s, base_s, hold_s;
 	double max_kg, max_hold_s, max_hyst_kg;
 	double gap_s;
+	bool step_off;             /* no reference yet (hive being placed): only «Exceso de peso» */
 };
 
 struct ap_wmon {

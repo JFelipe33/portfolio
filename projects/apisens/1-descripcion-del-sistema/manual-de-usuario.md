@@ -29,16 +29,18 @@ En la página, en la sección **Calibración de la báscula**:
 
 - **Ajustar cero:** si la báscula vacía no marca 0, retire todo de la plataforma y pulse este botón. No toque la plataforma hasta que termine.
 - **Modo Usuario:** sirve para calibrar la báscula con un objeto de peso conocido. Siga los pasos de la pantalla.
-- **Establecer nueva referencia:** con la colmena ya colocada, guarda su peso actual. Desde ese momento la página muestra cuánto ha ganado o perdido la colmena y se activan los avisos de cambio brusco y de exceso de peso.
+- **Establecer nueva referencia:** con la colmena ya colocada, guarda su peso actual. Desde ese momento la página muestra cuánto ha ganado o perdido la colmena y le avisa si el peso cambia de golpe. El aviso de exceso de peso funciona siempre, con o sin referencia.
 
 ## La luz de los sensores
 
 | Luz | Qué significa |
 | --- | --- |
-| Verde o ámbar fija | Todo bien, conectado |
+| Verde fija | Todo bien, conectado |
 | Roja tenue fija | Buscando la red: espere o acerque el sensor al equipo |
-| **Roja parpadeando** | **Hay un aviso**: abra la página para ver cuál |
+| **Roja parpadeando** | **Hay un aviso** de ese sensor: abra la página para ver cuál |
 | Apagada | Sin energía |
+
+La luz azul dentro del equipo ApiSens indica que su radio está encendida.
 
 ## Si algo falla
 

@@ -4,6 +4,9 @@
 #include <zephyr/net/coap_service.h>
 #include <zephyr/net/tls_credentials.h>
 #include <zephyr/app_version.h>
+#include <zephyr/shell/shell.h>
+#include <stdlib.h>
+#include <string.h>
 #include <openthread.h>
 #include <openthread/thread.h>
 #include <openthread/dataset.h>
@@ -21,27 +24,30 @@ BUILD_ASSERT(sizeof(CONFIG_LAB_PSK) > 1,
 static uint16_t coaps_port = 5684;
 static const sec_tag_t sec_tags[] = { PSK_TAG };
 
-/* Started from main() once the PSK is registered. On the board where you run
- * "ot coaps start", OpenThread binds port 5684 itself and keeps the traffic,
- * so that board acts as the client and this server stays silent.
- */
-COAPS_SERVICE_DEFINE(soilsense, NULL, &coaps_port, 0, sec_tags, sizeof(sec_tags));
+/* Started from main() once the PSK is registered */
+COAPS_SERVICE_DEFINE(apisens, NULL, &coaps_port, 0, sec_tags, sizeof(sec_tags));
 
 static const struct device *const strip = DEVICE_DT_GET(DT_ALIAS(led_strip));
 
-/* Thread role → LED colour, indexed by otDeviceRole */
+/* Thread role → LED colour, indexed by otDeviceRole. Lowest brightness the
+ * WS2812 shows steadily (team decision, 2 Dec): it only has to be seen up close.
+ * Connected is green whatever the node's role in the mesh (child, router or leader).
+ */
 static const struct led_rgb role_colors[] = {
 	[OT_DEVICE_ROLE_DISABLED] = { .r = 0x00, .g = 0x00, .b = 0x00 },
-	[OT_DEVICE_ROLE_DETACHED] = { .r = 0x20, .g = 0x00, .b = 0x00 },
-	[OT_DEVICE_ROLE_CHILD]    = { .r = 0x20, .g = 0x18, .b = 0x00 },
-	[OT_DEVICE_ROLE_ROUTER]   = { .r = 0x00, .g = 0x20, .b = 0x00 },
-	[OT_DEVICE_ROLE_LEADER]   = { .r = 0x00, .g = 0x00, .b = 0x20 },
+	[OT_DEVICE_ROLE_DETACHED] = { .r = 0x02, .g = 0x00, .b = 0x00 },
+	[OT_DEVICE_ROLE_CHILD]    = { .r = 0x00, .g = 0x02, .b = 0x00 },
+	[OT_DEVICE_ROLE_ROUTER]   = { .r = 0x00, .g = 0x02, .b = 0x00 },
+	[OT_DEVICE_ROLE_LEADER]   = { .r = 0x00, .g = 0x02, .b = 0x00 },
 };
-/* Alert from apisensd (alert.c): bright red, blinking at 1 Hz, over the role colour */
-static const struct led_rgb alert_color = { .r = 0x60, .g = 0x00, .b = 0x00 };
+/* Alert from apisensd (alert.c): red, a little brighter than the role colour, blinking at 1 Hz */
+static const struct led_rgb alert_color = { .r = 0x06, .g = 0x00, .b = 0x00 };
 static const struct led_rgb led_off = { 0 };
 
 static atomic_t role = ATOMIC_INIT(OT_DEVICE_ROLE_DISABLED);
+/* "led <r> <g> <b>" (factory LED test) shows a fixed colour until "led auto" */
+static bool led_manual;
+static struct led_rgb led_manual_px;
 
 /* The OpenThread callback runs with the stack locked; drive the LED from the system workqueue */
 static void led_work_handler(struct k_work *work)
@@ -50,6 +56,9 @@ static void led_work_handler(struct k_work *work)
 
 	if (alert_is_active()) {
 		pixel = alert_blink_phase() ? alert_color : led_off;
+	}
+	if (led_manual) {
+		pixel = led_manual_px;
 	}
 	if (led_strip_update_rgb(strip, &pixel, 1) != 0) {
 		LOG_ERR("Failed to drive LED");
@@ -62,6 +71,29 @@ void led_refresh(void)
 {
 	k_work_submit(&led_work);
 }
+
+static int cmd_led(const struct shell *sh, size_t argc, char **argv)
+{
+	if (argc == 2 && strcmp(argv[1], "auto") == 0) {
+		led_manual = false;
+		led_refresh();
+		shell_print(sh, "LED: network state again");
+		return 0;
+	}
+	if (argc != 4) {
+		shell_error(sh, "Usage: led <r> <g> <b> (0-255) | led auto");
+		return -EINVAL;
+	}
+	led_manual_px.r = (uint8_t)strtoul(argv[1], NULL, 0);
+	led_manual_px.g = (uint8_t)strtoul(argv[2], NULL, 0);
+	led_manual_px.b = (uint8_t)strtoul(argv[3], NULL, 0);
+	led_manual = true;
+	led_refresh();
+	shell_print(sh, "LED: r=%u g=%u b=%u until \"led auto\"", led_manual_px.r, led_manual_px.g,
+		    led_manual_px.b);
+	return 0;
+}
+SHELL_CMD_ARG_REGISTER(led, NULL, "Factory LED test: led <r> <g> <b> | led auto", cmd_led, 2, 2);
 
 static void ot_state_changed(otChangedFlags flags, void *user_data)
 {
@@ -138,7 +170,7 @@ int main(void)
 	r = psk_register();
 
 	if (r == 0) {
-		r = coap_service_start(&soilsense);
+		r = coap_service_start(&apisens);
 	}
 	if (r < 0) {
 		LOG_ERR("CoAPS server not started (%d)", r);

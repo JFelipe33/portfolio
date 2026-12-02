@@ -1257,12 +1257,10 @@ static void scale_on_weight(struct ap_store *db, struct node *n, bool ok, double
 				event(db, "weight", "placed", d);
 			}
 		}
-		/* without a reference the hive is being installed: no weight alerts yet */
-		int e = sc.ref.have_ref ? ap_wmon_step(&sc.wm, &wp, now_s, v) : AP_WM_NONE;
-
-		if (!sc.ref.have_ref) {
-			ap_wmon_reset_history(&sc.wm);
-		}
+		/* «Exceso de peso» is a fixed limit and always on; without a reference the
+		 * hive is being installed, so «Cambio brusco» waits for it */
+		wp.step_off = !sc.ref.have_ref;
+		int e = ap_wmon_step(&sc.wm, &wp, now_s, v);
 
 		if (e & AP_WM_OVER_RAISED) { /* first: it is shown before a sudden change */
 			snprintf(d, sizeof(d), "%s: %.3f kg (limite %.2f kg)", n->rule_name[0], v, wp.max_kg);
@@ -1542,9 +1540,9 @@ int main(int argc, char **argv)
 			nodes[1].rules[0].limit = cfg.weight_max_kg;
 			nodes[1].rules[1].limit = cfg.weight_rate_kg;
 			nodes[1].rules[1].window_s = cfg.weight_window_s;
-			snprintf(d, sizeof(d), "ajustes desde la web: %s / %s, temp %.1f-%.1f C, peso %.2f kg en %.0f s",
-				 cfg.apiary, cfg.hive, cfg.temp_min_c, cfg.temp_max_c, cfg.weight_rate_kg,
-				 cfg.weight_window_s);
+			snprintf(d, sizeof(d), "ajustes desde la web: %s / %s, temp %.1f-%.1f C, peso: brusco %.2f kg en %.0f s, "
+				 "exceso %.2f kg", cfg.apiary, cfg.hive, cfg.temp_min_c, cfg.temp_max_c, cfg.weight_rate_kg,
+				 cfg.weight_window_s, cfg.weight_max_kg);
 			event(db, "apisensd", "config", d);
 		}
 

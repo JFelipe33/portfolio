@@ -40,7 +40,7 @@ int watchdog_start(void);
 void watchdog_feed_sampler(void);
 
 /* ApiSens: alert from apisensd shown on the LED (alert.c, ADR-013) */
-#define APP_COAP_SERVICE soilsense
+#define APP_COAP_SERVICE apisens
 bool alert_is_active(void);
 bool alert_blink_phase(void);
 void led_refresh(void); /* main.c: redraw the LED (role colour, or the alert blink) */

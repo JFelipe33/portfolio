@@ -28,6 +28,7 @@ La Raspberry Pi (SBC) se comunica con tres microcontroladores ESP32-C6 en dos ni
 
 - **Raspberry ↔ RCP:** UART a 460800 baudios (GPIO14/15 de la Raspberry, GPIO4/5 de la ESP32-C6) con el protocolo Spinel. Este enlace lo usa el OpenThread Border Router (`otbr-agent`), que corre en la Raspberry.
 - **Raspberry ↔ nodos:** red Thread (IPv6 sobre IEEE 802.15.4) a través del RCP. Los datos viajan como mensajes CoAP con carga CBOR, cifrados con DTLS-PSK.
+- **Malla de varios saltos:** los nodos actúan como routers. Cada uno mide la calidad de los enlaces con sus vecinos y elige la ruta de menor costo hasta la Raspberry. Si un nodo no alcanza la Raspberry, sus datos llegan a través de otro nodo; en la prueba, la red encontró la ruta nueva en menos de 2 minutos.
 
 ### 2. Sensado de variables físicas
 
@@ -79,9 +80,12 @@ No se borran el sistema operativo, el firmware ni el emparejamiento de los nodos
 
 | Patrón | Significado |
 |---|---|
-| Verde o ámbar fijo | Nodo conectado a la red: verde si actúa como router de la malla Thread, ámbar si está conectado como nodo hijo |
+| Verde fijo | Nodo conectado a la red |
 | Rojo tenue fijo | Nodo buscando la red |
-| Rojo intermitente | Hay un aviso activo, enviado por la Raspberry |
+| Rojo intermitente | Hay un aviso activo de ese sensor, enviado por la Raspberry |
+| Azul fijo, en la placa de radio (RCP) | La radio Thread de la Raspberry está encendida y su firmware arrancó |
+
+Los LED usan el brillo mínimo: basta con verlos de cerca.
 
 **Página web de seguimiento.** La sirve `apisensd` en la red propia del equipo y funciona sin Internet. Tiene dos vistas:
 

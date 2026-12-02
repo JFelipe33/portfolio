@@ -371,15 +371,17 @@ function renderRef(s) {
   const busy = s.mode && !s.done;
   $("#ref-btn").disabled = !!busy;
   const line = $("#ref-line");
+  // in the beekeeper's words: what is saved and when we warn
+  const hold = r.hold_s >= 60 ? `${f1(r.hold_s / 60, 0)} min` : `${f1(r.hold_s, 0)} s`;
   if (r.have) {
-    const diff = r.diff_kg == null ? "falta un dato válido" : `${r.diff_kg >= 0 ? "+" : ""}${r.diff_kg.toFixed(2)} kg`;
-    $("#ref-text").textContent = `Referencia: ${r.kg.toFixed(2)} kg (desde ${fmtDay(r.wall_ms)}). Ganancia o pérdida desde entonces: ${diff} ` +
-      `(se ve en la gráfica de peso). Avisos: cambio brusco de más de ${f1(r.dev_kg, 2)} kg en menos de ${f1(r.jump_s, 0)} s ` +
-      `que se mantenga ${f1(r.hold_s, 0)} s; exceso por encima de ${f1(r.max_kg, 2)} kg (valores provisionales).`;
+    const diff = r.diff_kg == null ? "falta una medición" : `${r.diff_kg >= 0 ? "+" : ""}${r.diff_kg.toFixed(2)} kg`;
+    $("#ref-text").textContent = `Peso de referencia: ${r.kg.toFixed(2)} kg (${fmtDay(r.wall_ms)}). Cambio desde entonces: ${diff}. ` +
+      `Le avisamos si el peso pasa de ${f1(r.max_kg, 2)} kg o si cambia de golpe más de ${f1(r.dev_kg, 2)} kg y se mantiene ${hold}.`;
     line.hidden = false;
-    line.textContent = `Referencia ${r.kg.toFixed(2)} kg · diferencia ${diff}`;
+    line.textContent = `Referencia ${r.kg.toFixed(2)} kg · cambio ${diff}`;
   } else {
-    $("#ref-text").textContent = `Todavía no hay una referencia. Avisos activos: cambio brusco de más de ${f1(r.dev_kg, 2)} kg y exceso por encima de ${f1(r.max_kg, 2)} kg.`;
+    $("#ref-text").textContent = `Le avisamos si el peso pasa de ${f1(r.max_kg, 2)} kg. Cuando la colmena esté en su lugar, ` +
+      `pulse «Establecer nueva referencia» para guardar su peso como referencia: así también le avisamos si cambia de golpe.`;
     line.hidden = true;
   }
 }

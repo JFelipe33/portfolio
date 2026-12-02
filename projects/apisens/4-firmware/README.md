@@ -53,6 +53,8 @@ west build -p always -b native_sim/native/64 -d build . && ./build/zephyr/zephyr
 
 El nodo de peso se calibra una vez desde su consola USB (`apisens tare` con la plataforma vacía y `apisens cal <kg>` con una masa conocida) o desde la página web. La calibración queda guardada en la flash del nodo.
 
+**LED:** los nodos muestran verde (conectado), rojo tenue (buscando la red) y rojo intermitente (aviso), con el brillo mínimo. En su consola, `led <r> <g> <b>` fija un color para probar el LED en fábrica y `led auto` vuelve al estado de la red. El RCP enciende su LED en azul tenue al arrancar.
+
 ## Servicio de la Raspberry (`apisensd`)
 
 **Sistema:** Raspberry Pi OS / Debian 13 (aarch64). Dependencias:

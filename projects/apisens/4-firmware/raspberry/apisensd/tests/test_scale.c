@@ -242,6 +242,32 @@ TEST(excess_and_sudden_together)
 	CHECK(m.over_alert && m.step_alert);
 }
 
+/* Without a reference (new kit or after a factory reset): «Exceso de peso» works,
+ * «Cambio brusco» stays off; with the reference it works again
+ */
+TEST(no_reference_only_excess)
+{
+	struct ap_wmon m;
+	struct ap_wmon_params p = W;
+	int ev;
+
+	p.step_off = true;
+	p.max_kg = 1.0;
+	ap_wmon_init(&m);
+	ev = feed(&m, &p, 0, 120, 0.2);
+	ev |= feed(&m, &p, 125, 300, 1.4);              /* +1.2 kg at once, above the 1.0 kg limit */
+	CHECK(ev & AP_WM_OVER_RAISED);
+	CHECK_EQ_INT(ev & AP_WM_STEP_RAISED, 0);
+	CHECK(m.over_alert && !m.step_alert);
+	CHECK(feed(&m, &p, 305, 320, 0.2) & AP_WM_OVER_CLEARED);
+	p.step_off = false;                             /* reference set */
+	ap_wmon_ack_step(&m);
+	ev = feed(&m, &p, 325, 450, 0.2);
+	ev |= feed(&m, &p, 455, 600, 0.9);              /* +0.7 kg at once, under the limit */
+	CHECK(ev & AP_WM_STEP_RAISED);
+	CHECK_EQ_INT(ev & AP_WM_OVER_RAISED, 0);
+}
+
 int main(void)
 {
 	printf("U-12 scale (calibracion y referencia)\n");
@@ -258,5 +284,6 @@ int main(void)
 	RUN(short_peaks_ignored);
 	RUN(lost_readings_no_false_alert);
 	RUN(excess_and_sudden_together);
+	RUN(no_reference_only_excess);
 	return MT_REPORT("U-12");
 }

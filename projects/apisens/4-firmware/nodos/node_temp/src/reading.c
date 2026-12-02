@@ -1,6 +1,6 @@
 /* The sensor side of /env/temp. A thread reads the sensor every SAMPLE_MS,
  * rejects values that can't be real, and keeps the last good reading plus the
- * counters printed by "soilsense stats". The sensor is whatever the devicetree
+ * counters printed by "apisens stats". The sensor is whatever the devicetree
  * alias temp-sensor points at (an overlay from sensors/); without one, the
  * Lab 3 simulation runs instead.
  */
@@ -250,7 +250,7 @@ static int cmd_log(const struct shell *sh, size_t argc, char **argv)
 	} else if (strcmp(argv[1], "off") == 0) {
 		log_samples = false;
 	} else {
-		shell_error(sh, "Usage: soilsense log on|off");
+		shell_error(sh, "Usage: apisens log on|off");
 		return -EINVAL;
 	}
 
@@ -263,7 +263,7 @@ static int cmd_inject(const struct shell *sh, size_t argc, char **argv)
 	float t = strtof(argv[1], &end);
 
 	if (end == argv[1] || *end != '\0') {
-		shell_error(sh, "Usage: soilsense inject <degrees C>");
+		shell_error(sh, "Usage: apisens inject <degrees C>");
 		return -EINVAL;
 	}
 
@@ -271,7 +271,7 @@ static int cmd_inject(const struct shell *sh, size_t argc, char **argv)
 	return 0;
 }
 
-SHELL_STATIC_SUBCMD_SET_CREATE(soilsense_cmds,
+SHELL_STATIC_SUBCMD_SET_CREATE(apisens_cmds,
 	SHELL_CMD_ARG(stats, NULL, "Last reading, failure counts and read time", cmd_stats, 1, 0),
 	SHELL_CMD_ARG(reset, NULL, "Zero the counters", cmd_reset, 1, 0),
 	SHELL_CMD_ARG(log, NULL, "Print every reading: log on|off", cmd_log, 2, 0),
@@ -279,4 +279,4 @@ SHELL_STATIC_SUBCMD_SET_CREATE(soilsense_cmds,
 		      cmd_inject, 2, 0),
 	SHELL_SUBCMD_SET_END);
 
-SHELL_CMD_REGISTER(soilsense, &soilsense_cmds, "SoilSense sensor tools", NULL);
+SHELL_CMD_REGISTER(apisens, &apisens_cmds, "ApiSens sensor tools", NULL);

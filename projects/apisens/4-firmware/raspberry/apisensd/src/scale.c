@@ -173,7 +173,11 @@ int ap_wmon_step(struct ap_wmon *m, const struct ap_wmon_params *p, double now, 
 		}
 	}
 
-	/* Cambio brusco */
+	/* Cambio brusco: off until the hive has a reference (placing it is a sudden change) */
+	if (p->step_off) {
+		m->step_pending = false;
+		return ev;
+	}
 	if (m->step_alert) {
 		if (fabs(w - m->step_alert_base) <= p->step_kg / 2) {
 			m->step_alert = false;

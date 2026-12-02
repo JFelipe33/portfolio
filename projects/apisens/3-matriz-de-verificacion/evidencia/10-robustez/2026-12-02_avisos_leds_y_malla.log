@@ -1,0 +1,60 @@
+# 2 dic 2026 (tarde) — Revisión tras reconectar todo: LED, avisos de punta a punta y enrutamiento en malla
+
+## 1. LED azul del nodo de peso (reportado por el equipo)
+Consola del nodo de peso: "ot state" = leader; vecinos: la Pi (0xf400) y el nodo de temperatura (0xe400);
+la Pi le pedía /env/weight cada 5 s (2.05). Causa: al reconectar todo, el nodo arrancó antes que la Pi,
+formó la red y quedó como líder; la Pi se unió a esa misma partición. No es una falla, pero el color no
+estaba documentado. Cambio: verde = conectado sea cual sea el papel (hijo, router o líder).
+El nodo de temperatura no respondía por su consola USB tras reconectarlo (sí por radio); respondió de
+nuevo después de flashearlo (estado temporal de la consola, ya visto en F4).
+
+## 2. «Exceso de peso» no avisaba (reportado por el equipo)
+Registro: 13:52:34 "Colmena colocada: aumento sostenido de 1.25 kg", límite weight_max_kg = 1, sin aviso.
+Causa: sin referencia de la colmena (kit recién preparado) no se evaluaba ningún aviso de peso.
+Corrección (apisensd.c, scale.c): el exceso es un límite fijo y funciona siempre; el cambio brusco espera
+a la referencia (al colocar la colmena el peso cambia de golpe). Prueba nueva U-12 no_reference_only_excess
+(U-12 14/14, 79 comprobaciones; también con ASan y Valgrind en la Pi). Texto de la página corregido: antes
+decía "Avisos activos" aunque no lo estuvieran.
+
+### Prueba con la báscula (persona; monitor en la Pi cada 1 s, límite 1.00 kg)
+14:09:11 peso -0.004 kg exceso=False LED=False
+14:10:34 peso  1.208 kg exceso=False LED=False      <- masa puesta
+14:10:44 peso  2.136 kg exceso=True  LED=True       <- aviso a los 10 s (confirmación de 10 s)
+14:10:54 peso -0.004 kg exceso=False LED=False      <- masa quitada: se normaliza
+14:11:09 peso  1.254 kg exceso=False LED=False
+14:11:23 peso  1.971 kg exceso=True  LED=True       <- aviso a los 14 s
+14:11:33 peso -0.004 kg exceso=False LED=False
+EVENTO weight alert_raised: exceso de peso: 2.136 kg (limite 1.00 kg)
+EVENTO weight led: LED del nodo en alerta (rojo intermitente)
+EVENTO weight alert_cleared: exceso de peso: -0.004 kg (bajo 0.95 kg)
+EVENTO weight led: LED del nodo sin alerta
+(el equipo confirmó en la página y en el LED que avisa)
+
+## 3. Avisos de temperatura de punta a punta (límites cambiados por la API web, como desde Ajustes)
+inicio: 21.38 C, avisos activos=0, LED=False
+temp_max_c = 20 -> 14:08:39 (4 s) alta=True,  LED=True  (EVENTO temp alert_raised: temperatura alta: 21.438 C (limite 20.000))
+temp_max_c = 38 -> 14:08:43 (4 s) alta=False, LED=False
+temp_min_c = 25 -> 14:08:49 (5 s) baja=True,  LED=True  (EVENTO temp alert_raised: temperatura baja: 21.375 C (limite 25.000))
+temp_min_c = 10 -> 14:08:53 (4 s) baja=False, LED=False
+Cada aviso enciende el LED del nodo que lo produce (el nodo confirma el PUT /act/alert); /api/alerts lo lista.
+
+## 4. LED a brillo mínimo y LED del RCP (pedido del equipo)
+Nodos: conectado {0,2,0} verde; buscando red {2,0,0} rojo tenue; aviso {6,0,0} rojo intermitente.
+Comando nuevo de fábrica en la consola de los nodos: "led <r> <g> <b>" y "led auto".
+RCP: LED azul tenue fijo {0,0,2} cuando su firmware arranca (antes apagado).
+Compilados sin advertencias: node_temp 17.13 %, node_weight 17.20 %, rcp 8.11 %; los tres "Hash of data verified".
+Tras flashear el RCP: ot-ctl rcp version = OPENTHREAD/e4d97681c; Zephyr; Dec  2 2026 14:16:40; nodos ok en 3 s.
+Además: el nodo de temperatura usaba aún el nombre del laboratorio "soilsense" en su servicio CoAP y su
+comando de consola; ahora "apisens" en los dos nodos.
+
+## 5. Enrutamiento en malla de varios saltos (Thread, recuperación por otro nodo)
+Pi = router 61 (0xf400); peso = router 39 (0x9c00); temperatura = router 57 (0xe400).
+14:20:35 tabla de la Pi: 39 alcanzable con enlace directo (Link 1, LQ 3/3)
+14:20:45 en el nodo de peso: "ot macfilter addr add <extaddr de la Pi>" + "ot macfilter addr denylist"
+         (el nodo deja de oír a la Pi, como si estuviera fuera de su alcance)
+14:20:57 EVENTO weight node_state: unreachable (timeout)
+14:22:29 EVENTO weight node_state: ok (dato valido)   -> 1 min 44 s para cambiar de ruta
+14:22:48 tabla de la Pi: | 39 | 0x9c00 | Next Hop 57 | ... | LQ In 3 | LQ Out 0 |  -> el peso llega por el nodo de temperatura
+         vecinos del nodo de peso: solo 0xe400 (temperatura)
+14:23:23 filtro quitado ("ot macfilter addr clear", "ot macfilter addr disable"); la ruta vuelve a ser directa
+Al final: los dos nodos "state":"ok".

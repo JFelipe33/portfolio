@@ -205,7 +205,7 @@ static void env_temp_notify(struct coap_resource *res, struct coap_observer *obs
 }
 
 static const char *const env_temp_path[] = { "env", "temp", NULL };
-COAP_RESOURCE_DEFINE(env_temp, soilsense, {
+COAP_RESOURCE_DEFINE(env_temp, apisens, {
 	.get = env_temp_get,
 	.path = env_temp_path,
 	.notify = env_temp_notify,

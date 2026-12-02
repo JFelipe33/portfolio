@@ -48,7 +48,7 @@ rc=0
 serie,fecha,red_wifi
 AS-20261202-7EA4,2026-12-02T12:03:45-05:00,ApiSens-BBBC
 
-## Tercera corrida (12:18), versión final del script: kit AS-20261202-D0A1 (el que queda)
+## Tercera corrida (12:18), versión final del script: kit AS-20261202-D0A1 (retirado a las 14:26)
 == 12:18:17 Número de serie y clave DTLS -> Serie: AS-20261202-D0A1
 == 12:18:17 Compilar node_temp con la PSK del kit -> FLASH 17.13%
 == 12:19:11 Flashear node_temp -> Hash of data verified
@@ -62,3 +62,14 @@ AS-20261202-7EA4,2026-12-02T12:03:45-05:00,ApiSens-BBBC
 == 12:21:45 Los dos nodos entregan datos; el equipo está en modo instalación.
 == 12:21:50 Registro: AS-20261202-D0A1,2026-12-02T12:21:50-05:00,ApiSens-BBBC
 Kit AS-20261202-D0A1 listo. rc=0
+
+## Cuarta corrida (14:26), tras las correcciones de la tarde (LED, exceso de peso): kit AS-20261202-140B (vigente)
+== 14:26:12 Serie: AS-20261202-140B
+== node_temp FLASH 17.13 % / node_weight FLASH 17.20 %; los dos "Hash of data verified"
+== 14:27:58 Red Thread nueva: leader; canal 24
+== 14:28:27 Nodo de temp: child, fdaa:aaa0:850f:2543:d25d:af48:a054:a798
+== 14:28:59 Nodo de peso: child, fdaa:aaa0:850f:2543:ac08:dcf0:c656:2513
+== 14:29:54 Datos de usuario borrados; apiary = Apiario, hive = Colmena; clave Wi-Fi y PIN nuevos
+== 14:30:03 Los dos nodos entregan datos; el equipo está en modo instalación.
+== 14:30:09 Registro: AS-20261202-140B,2026-12-02T14:30:09-05:00,ApiSens-BBBC
+Kit AS-20261202-140B listo. rc=0
