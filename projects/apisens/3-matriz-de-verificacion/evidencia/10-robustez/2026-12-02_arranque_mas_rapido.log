@@ -1,0 +1,31 @@
+# 2 dic 2026 — Arranque más rápido de la Raspberry (pedido del equipo: «se demora la reconexión»)
+# Tiempos desde el arranque del kernel (journalctl -o short-monotonic, systemd-analyze). Sin sudo para medir.
+
+## Antes (arranque de las 15:26, tras desconectar y reconectar todo)
+Startup finished in 7.000s (kernel) + 28.175s (userspace) = 35.176s
+critical-chain otbr-agent: ... cloud-init-main +4.590s, cloud-init-local +997ms, NetworkManager +6.334s -> network.target @21.665s
+[28.69] Started otbr-agent
+[33.15] otbr-agent: Platform Init() at spinel_driver.cpp:87: Failure  (primer contacto con el RCP)
+[38.19] Started otbr-agent (reintento, RestartSec=5)
+[38.50] Attempting to restore prev role: router
+[56.96] Role detached -> child              (18 s para unirse a la red)
+[59.00] EVENTO weight node_state: ok
+[60.50] EVENTO temp node_state: ok
+
+## Cambios (aplicados por una persona con tools/agente/acelerar_arranque.sh)
+- otbr-agent.service: After=dev-ttyAMA0.device (sin network.target: solo necesita la UART); RestartSec=2.
+- cloud-init desactivado: /etc/cloud/cloud-init.disabled (configura imágenes nuevas; aquí solo retrasaba ~6 s).
+Volver atrás: comando al inicio de acelerar_arranque.sh.
+
+## Después (arranque de las 15:32)
+Startup finished in 5.521s (kernel) + 23.545s (userspace) = 29.066s
+critical-chain otbr-agent: otbr-agent.service @9.950s (ya no espera a NetworkManager ni a cloud-init)
+[15.47] Started otbr-agent (primer intento correcto)
+[16.63] Attempting to restore prev role: router
+[17.06] Role detached -> router
+[17.42] EVENTO temp node_state: ok      -> datos de temperatura a los 17 s (antes 60 s)
+[20.11] EVENTO weight node_state: ok    -> datos de peso a los 20 s (antes 59 s)
+[24.67] wlan0 con dirección en el hotspot (la red Thread ya no lo espera)
+
+Nota: aquí la Pi recuperó su papel de router en 0,4 s. Después de un corte de energía largo puede tardar
+más (hasta ~18 s en el arranque anterior), según cómo haya quedado la red Thread mientras la Pi estaba apagada.

@@ -84,6 +84,7 @@ sudo install -D -m 600 <archivo con la clave del kit> /etc/apisens/psk
 sudo install -d /usr/share/apisens/web && sudo install -m 644 web/* /usr/share/apisens/web/
 sudo install -m 644 systemd/apisensd.service systemd/otbr-agent.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now otbr-agent apisensd
+sudo touch /etc/cloud/cloud-init.disabled   # cloud-init solo retrasa el arranque del equipo
 ```
 
 El Border Router (`otbr-agent`) se compila desde `ot-br-posix` en la propia Raspberry. Se usa la versión compatible con el RCP, sin enrutamiento a `wlan0`, NAT64, firewall ni mDNS, porque el sistema solo necesita la red Thread local. El script `herramientas/otbr_run_build.sh` compila con un solo proceso y registra el uso de RAM, ya que la Raspberry tiene 415 MiB.

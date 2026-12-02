@@ -10,15 +10,18 @@
 # Revert:  sudo systemctl disable --now otbr-agent
 #          sudo rm /etc/systemd/system/otbr-agent.service /usr/local/sbin/otbr-agent /usr/local/sbin/ot-ctl
 #          sudo systemctl daemon-reload
+# Boot time (2 Dec): it only needs the UART, so it no longer waits for
+# network.target (NetworkManager, ~7 s); the first Spinel contact sometimes
+# fails while the RCP settles, so the retry comes after 2 s instead of 5.
 [Unit]
 Description=OpenThread Border Router agent (ApiSens)
-After=network.target dev-ttyAMA0.device
+After=dev-ttyAMA0.device
 Wants=dev-ttyAMA0.device
 
 [Service]
 ExecStart=/usr/local/sbin/otbr-agent --vendor-name ApiSens --model-name Gateway -I wpan0 -d 6 --auto-attach=1 "spinel+hdlc+uart:///dev/ttyAMA0?uart-baudrate=460800"
 Restart=on-failure
-RestartSec=5
+RestartSec=2
 
 [Install]
 WantedBy=multi-user.target
