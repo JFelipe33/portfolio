@@ -1,0 +1,36 @@
+# 2 dic 2026 — Aviso de nodo caído en la página y tiempos de las transiciones
+# Método: el nodo de peso se detiene 60 s en modo bootloader desde WSL
+#   (esptool --before default-reset --after no-reset chip-id) y se libera con --after hard-reset.
+#   No es un desenchufe: la placa sigue alimentada, pero el firmware deja de correr y la radio se apaga.
+# La Pi consulta /api/status cada 1 s (mismo dato que lee la página). Hora de WSL (detener/liberar)
+# y hora de la Pi (estados); ambas sincronizadas por la red de la laptop, diferencia no medida.
+# apisensd: poll_s = 5, timeout_limit = 3.
+
+## Prueba 1
+11:16:52.482 nodo de peso detenido
+11:16:44.291 "state":"ok" "problem":""
+11:17:00.333 "state":"ok" "problem":"timeout"
+11:17:11.063 "state":"unreachable" "problem":"timeout"        -> sin conexión a los 18,6 s
+11:17:53.155 nodo de peso liberado (hard reset)
+11:18:03.464 "state":"ok" "problem":""                         -> de nuevo ok a los 10,3 s
+
+## Prueba 2
+11:20:26.964 nodo de peso detenido
+11:20:21.893 "state":"ok" "problem":""
+11:20:35.798 "state":"ok" "problem":"timeout"
+11:20:46.474 "state":"unreachable" "problem":"timeout"        -> sin conexión a los 19,5 s
+11:21:27.560 nodo de peso liberado (hard reset)
+11:21:39.991 "state":"ok" "problem":""                         -> de nuevo ok a los 12,4 s
+
+## Lo que muestra la página (texto leído del navegador, vista del apicultor)
+Durante la caída: resumen «No llega el peso — Revise que el sensor esté enchufado y cerca del equipo.»;
+tarjeta de peso «El sensor no contesta.»; captura 2026-12-02_S-05_web_nodo_peso_caido.jpg
+Avisos recientes después de la prueba 1:
+  hoy 11:18 a. m. Sensor de peso de nuevo conectado
+  hoy 11:17 a. m. Sensor de peso sin conexión
+  hoy 10:55 a. m. Sensor de peso de nuevo conectado   (reinicio del nodo al flashearlo)
+  hoy 10:55 a. m. Sensor de peso sin conexión
+La temperatura siguió llegando durante toda la prueba (otro nodo).
+
+## Pendiente
+Soltar el DATA del DS18B20 1 min (sensor sin medición, «Sensor de temperatura sin medición»).

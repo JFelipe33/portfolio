@@ -1,0 +1,31 @@
+### 2026-12-02T11:23:34-05:00 S-03a: kill -9 de apisensd (TBD-02: vuelve en <= 5 s)
+antes: PID 2356, NRestarts 0, "uptime_s":659
+web de nuevo en 2.667529436 s
+peso ok en 3.270800984 s; temperatura ok en 3.324724685 s
+despues: PID 7625, NRestarts 1, active
+Dec 02 11:23:34 raspberry systemd[1]: apisensd.service: Main process exited, code=killed, status=9/KILL
+Dec 02 11:23:34 raspberry systemd[1]: apisensd.service: Failed with result 'signal'.
+Dec 02 11:23:34 raspberry systemd[1]: apisensd.service: Consumed 3.708s CPU time.
+Dec 02 11:23:36 raspberry systemd[1]: apisensd.service: Scheduled restart job, restart counter is at 1.
+Dec 02 11:23:36 raspberry systemd[1]: Starting apisensd.service - ApiSens hive monitoring service...
+Dec 02 11:23:37 raspberry apisensd[7625]: Referencia de la colmena recuperada: 0.814 kg (/var/lib/apisens/reference.conf)
+Dec 02 11:23:37 raspberry apisensd[7625]: apisensd iniciado: Apiario de prueba / Maqueta, cada 5 s, nodos temp=[...] peso=[...], web :8080 (/usr/share/apisens/web), configurado
+Dec 02 11:23:37 raspberry apisensd[7625]: EVENTO apisensd service: iniciado
+Dec 02 11:23:37 raspberry systemd[1]: Started apisensd.service - ApiSens hive monitoring service.
+filas en la base (siguen): 120 puntos de temperatura en /api/readings
+### 2026-12-02T11:24:08-05:00 S-03b: reinicio de la Pi (sudo reboot); todo debe volver solo
+antes: 120
+2026-12-02 10:42:08
+reboot pedido 11:24:10
+ssh de nuevo a los 56 s
+dos nodos ok en la web a los 58 s desde el reboot
+arranque: 2026-12-02 11:24:12
+active active active active active 
+Startup finished in 5.511s (kernel) + 36.741s (userspace) = 42.252s 
+               Local time: Wed 2026-12-02 11:24:56 -05
+System clock synchronized: no
+puntos de temperatura en /api/readings: 120
+"configured":true
+"state":"ok"
+"state":"ok"
+Wed 2026-12-02 15:08:06 -05 3h 43min -                                - apisens-agente-sudo-off.timer apisens-agente-sudo-off.service

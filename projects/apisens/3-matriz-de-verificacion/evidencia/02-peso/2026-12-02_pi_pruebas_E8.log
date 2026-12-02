@@ -1,0 +1,33 @@
+### 2026-12-02T10:52:22-05:00 Pi raspberry: apisensd con F2 hasta E8 integrado
+mkdir -p build
+-rwxrwxr-x 1 usuario usuario 437320 Dec  2 10:52 build/apisensd
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05: 9 pruebas, 71 comprobaciones, 0 fallidas -> OK
+U-07: 7 pruebas, 108 comprobaciones, 0 fallidas -> OK
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-09: 5 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-11: 4 pruebas, 17 comprobaciones, 0 fallidas -> OK
+U-12: 13 pruebas, 73 comprobaciones, 0 fallidas -> OK
+U-06: 6 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-10: 8 pruebas, 78 comprobaciones, 0 fallidas -> OK
+### valgrind
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05: 9 pruebas, 71 comprobaciones, 0 fallidas -> OK
+U-07: 7 pruebas, 108 comprobaciones, 0 fallidas -> OK
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-09: 5 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-11: 4 pruebas, 17 comprobaciones, 0 fallidas -> OK
+U-12: 13 pruebas, 73 comprobaciones, 0 fallidas -> OK
+valgrind rc=0
+U-10: 8 pruebas, 78 comprobaciones, 0 fallidas -> OK
+valgrind U-10 rc=0
+### nodos tras flashear el firmware del repo (journal de apisensd, version instalada del 1 dic)
+Dec 02 10:55:11 raspberry apisensd[820]: EVENTO weight node_state: unreachable (error)
+Dec 02 10:55:14 raspberry apisensd[820]: EVENTO temp node_reboot: el nodo se reinicio (uptime 20 s)
+Dec 02 10:55:32 raspberry apisensd[820]: EVENTO weight node_state: ok (dato valido)
+Dec 02 10:55:32 raspberry apisensd[820]: EVENTO weight led: LED del nodo sin alerta
+Dec 02 10:55:32 raspberry apisensd[820]: EVENTO weight node_reboot: el nodo se reinicio (uptime 31 s)

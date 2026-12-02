@@ -46,6 +46,7 @@ async function load() {
   $("#temp_min_c").value = j.temp_min_c;
   $("#weight_rate_kg").value = j.weight_rate_kg;
   $("#weight_window_min").value = Math.round(j.weight_window_s / 60);
+  $("#weight_max_kg").value = j.weight_max_kg;
   // RF-14: the phone's clock, if the device has no better source
   const t = await api("api/time", { ms: String(Date.now()) });
   const why = t.j && t.j.reason ? t.j.reason.charAt(0).toUpperCase() + t.j.reason.slice(1) : "";
@@ -78,6 +79,7 @@ $("#save").addEventListener("click", async () => {
     temp_max_c: $("#temp_max_c").value, temp_min_c: $("#temp_min_c").value,
     weight_rate_kg: $("#weight_rate_kg").value,
     weight_window_s: String(Math.max(1, Number($("#weight_window_min").value)) * 60),
+    weight_max_kg: $("#weight_max_kg").value,
   };
   $("#save").disabled = true;
   try {

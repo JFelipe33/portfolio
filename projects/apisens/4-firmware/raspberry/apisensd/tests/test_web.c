@@ -163,6 +163,38 @@ TEST(alerts_only)
 	ap_buf_free(&r.body);
 }
 
+/* Plan tema 4: a node that fails, and its return, reach «Avisos recientes» */
+TEST(node_alerts)
+{
+	struct ap_http_resp r;
+	struct ap_store *s = NULL;
+	struct ap_event_row e = { 0 };
+	const char *nodes[] = { "weight", "weight", "weight", "temp", "temp", "temp" };
+	const char *details[] = { "ok (dato valido)", "unreachable (timeout)", "ok (dato valido)",
+				  "ok (dato valido)", "no_data (5.03)", "ok (dato valido)" };
+
+	CHECK_EQ_INT(ap_store_open(db, &s), 0);
+	for (int i = 0; i < 6; i++) {
+		snprintf(e.node, sizeof(e.node), "%s", nodes[i]);
+		snprintf(e.kind, sizeof(e.kind), "node_state");
+		snprintf(e.detail, sizeof(e.detail), "%s", details[i]);
+		e.wall_ms = 2000 + i;
+		CHECK_EQ_INT(ap_store_add_event(s, &e), 0);
+	}
+	ap_store_close(s);
+	CHECK_EQ_INT(call("GET /api/alerts HTTP/1.1\r\n\r\n", &r), 200);
+	CHECK(strstr(r.body.data, "{\"t\":2001,\"node\":\"weight\",\"raised\":true,"
+				  "\"what\":\"sensor de peso sin conexión\",\"node_event\":true}") != NULL);
+	CHECK(strstr(r.body.data, "{\"t\":2002,\"node\":\"weight\",\"raised\":false,"
+				  "\"what\":\"sensor de peso de nuevo conectado\",\"node_event\":true}") != NULL);
+	CHECK(strstr(r.body.data, "\"t\":2004,\"node\":\"temp\",\"raised\":true,"
+				  "\"what\":\"sensor de temperatura sin medición\"") != NULL);
+	CHECK(strstr(r.body.data, "\"what\":\"sensor de temperatura de nuevo con medición\"") != NULL);
+	/* an "ok" after another "ok" (service start) is not shown */
+	CHECK(strstr(r.body.data, "\"t\":2000,") == NULL && strstr(r.body.data, "\"t\":2003,") == NULL);
+	ap_buf_free(&r.body);
+}
+
 TEST(wifi_key_request)
 {
 	struct ap_http_resp r;
@@ -287,6 +319,7 @@ int main(void)
 	RUN(captive_redirect);
 	RUN(technician_routes);
 	RUN(alerts_only);
+	RUN(node_alerts);
 	RUN(wifi_key_request);
 	RUN(factory_reset_request);
 	RUN(tare_request);

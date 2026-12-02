@@ -87,7 +87,7 @@ No se borran el sistema operativo, el firmware ni el emparejamiento de los nodos
 
 | Vista | Para quién | Contenido |
 |---|---|---|
-| Apicultor | Usuario final | Estado general en lenguaje sencillo, temperatura, peso, gráficas del historial, avisos recientes, ajustes y calibración de la báscula |
+| Apicultor | Usuario final | Estado general en lenguaje sencillo, temperatura, peso, gráficas del historial, avisos recientes (también cuando un sensor pierde la conexión y cuando vuelve), ajustes y calibración de la báscula |
 | Técnico | Mantenimiento, con PIN | Instrumentación, registro completo de eventos y detalle de la autoprueba |
 
 <p align="center">

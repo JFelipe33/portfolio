@@ -155,3 +155,5 @@ button.primary.bad { background: var(--bad); border-color: var(--bad); }
 .grid-table th, .grid-table td { border-bottom: 1px solid var(--line, #ddd); padding: 4px 6px; text-align: right; }
 .grid-table th:first-child, .grid-table td:first-child { text-align: left; }
 #wiz-prog { width: 100%; height: 10px; }
+/* E8: referencia en la gráfica de peso */
+#chart .refline { stroke: var(--accent, #b7791f); stroke-dasharray: 6 4; stroke-width: 1.5; }

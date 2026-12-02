@@ -521,6 +521,14 @@ static void tare_step(struct ap_acq *acq, struct ap_store *db, const struct node
 #define REF_PLACE_KG        0.5
 #define REF_PLACE_HOLD_S    20.0
 #define REF_REARM           0.8
+/* E8 weight alerts (provisional): the jump must happen within WMON_JUMP_S
+ * (against the mean of the WMON_BASE_S before it) and then hold weight_window_s;
+ * «Exceso de peso» after WMON_MAX_HOLD_S above weight_max_kg */
+#define WMON_JUMP_S         30.0
+#define WMON_BASE_S         20.0
+#define WMON_MAX_HOLD_S     10.0
+#define WMON_MAX_HYST_KG    0.05
+#define WMON_GAP_S          20.0
 
 enum sc_phase {
 	SC_IDLE = 0,
@@ -536,6 +544,7 @@ static struct {
 	struct ap_live_scale s;     /* what the web sees (published under live.mu) */
 	struct ap_stab stab;
 	struct ap_refmon ref;
+	struct ap_wmon wm;          /* E8: exceso and cambio brusco */
 	struct ap_scale_row cur;    /* row being measured */
 	double last_fresh_s;        /* last fresh weight reading (monotonic s) */
 	double measure_since_s;
@@ -1155,6 +1164,7 @@ static void sc_command(struct ap_acq *acq, struct ap_store *db, const struct nod
 		char d[160];
 
 		ap_refmon_set_ref(&sc.ref, sc.s.ref_cand_kg);
+		ap_wmon_ack_step(&sc.wm); /* a new reference also closes a «cambio brusco» */
 		sc.s.ref_wall_ms = wall_ms();
 		ref_save();
 		snprintf(d, sizeof(d), "Referencia guardada: %.3f kg. La tara y el factor no cambiaron.", sc.s.ref_cand_kg);
@@ -1168,6 +1178,13 @@ static void sc_command(struct ap_acq *acq, struct ap_store *db, const struct nod
 		sc.s.mode = 0;
 		sc_go(SC_IDLE);
 		sc.s.title[0] = sc.s.prompt[0] = sc.s.note[0] = '\0';
+	} else if (strcmp(cmd, "sin_referencia") == 0 && idle) {
+		/* E8 (technician/test): forget the reference, so «Colmena colocada» can show again */
+		ap_refmon_init(&sc.ref);
+		sc.s.ref_wall_ms = 0;
+		sc.s.placed_hint = false;
+		ref_save();
+		event(db, "weight", "scale", "referencia quitada (sin referencia activa)");
 	} else if (strcmp(cmd, "dismiss") == 0) {
 		sc.s.placed_hint = false;
 	}
@@ -1202,46 +1219,81 @@ static void scale_on_weight(struct ap_store *db, struct node *n, bool ok, double
 		}
 	}
 
-	/* reference and its alert, only while no wizard runs and no zero adjustment */
+	/* E8: «Colmena colocada» (no reference yet), «Exceso de peso» and «Cambio
+	 * brusco de peso». The reference is kept by hand and only shown (gradual
+	 * gain); nothing is evaluated while a wizard or «Ajustar cero» runs, and a
+	 * missing reading never compares across the gap.
+	 */
 	bool tare_busy;
 
 	pthread_mutex_lock(&live.mu);
 	tare_busy = live.tare.following;
+	struct ap_wmon_params wp = { .step_kg = live.cfg.weight_rate_kg, .jump_s = WMON_JUMP_S,
+				     .base_s = WMON_BASE_S, .hold_s = live.cfg.weight_window_s,
+				     .max_kg = live.cfg.weight_max_kg, .max_hold_s = WMON_MAX_HOLD_S,
+				     .max_hyst_kg = WMON_MAX_HYST_KG, .gap_s = WMON_GAP_S };
 	pthread_mutex_unlock(&live.mu);
-	if (sc.s.mode != 0 && sc.s.phase != SC_DONE) {
+	sc.s.dev_kg = wp.step_kg;
+	sc.s.hold_s = wp.hold_s;
+	sc.s.max_kg = wp.max_kg;
+	sc.s.jump_s = wp.jump_s;
+	if ((sc.s.mode != 0 && sc.s.phase != SC_DONE) || tare_busy) {
 		ap_refmon_reset_timers(&sc.ref);
-	} else if (tare_busy || !fresh) {
+		ap_wmon_reset_history(&sc.wm);
+	} else if (!fresh) {
 		ap_refmon_reset_timers(&sc.ref);
 	} else {
-		pthread_mutex_lock(&live.mu);
-		struct ap_ref_params p = { .dev_kg = live.cfg.weight_rate_kg, .hold_s = live.cfg.weight_window_s,
-					   .rearm = REF_REARM, .place_kg = REF_PLACE_KG,
-					   .place_hold_s = REF_PLACE_HOLD_S };
-		pthread_mutex_unlock(&live.mu);
-		enum ap_ref_event e = ap_refmon_step(&sc.ref, &p, now_s, v);
-		char d[160];
+		char d[180];
 
-		sc.s.dev_kg = p.dev_kg;
-		sc.s.hold_s = p.hold_s;
-		if (e == AP_REF_PLACED) {
-			sc.s.placed_hint = true;
-			ref_save();
-			snprintf(d, sizeof(d), "Colmena colocada: aumento sostenido de %.2f kg; use «Establecer nueva "
-					       "referencia»", v - sc.ref.base_kg);
-			event(db, "weight", "placed", d);
-		} else if (e == AP_REF_RAISED || e == AP_REF_CLEARED) {
-			snprintf(d, sizeof(d), "%s: %+.3f kg respecto a la referencia %.3f kg (limite %.2f kg durante %.0f s)",
-				 n->rule_name[0], sc.ref.last_diff, sc.ref.ref_kg, p.dev_kg, p.hold_s);
-			event(db, "weight", e == AP_REF_RAISED ? "alert_raised" : "alert_cleared", d);
+		if (!sc.ref.have_ref) {
+			struct ap_ref_params p = { .dev_kg = 1e9, .hold_s = 1e9, .rearm = REF_REARM,
+						   .place_kg = REF_PLACE_KG, .place_hold_s = REF_PLACE_HOLD_S };
+
+			if (ap_refmon_step(&sc.ref, &p, now_s, v) == AP_REF_PLACED) {
+				sc.s.placed_hint = true;
+				ref_save();
+				snprintf(d, sizeof(d), "Colmena colocada: aumento sostenido de %.2f kg; use «Establecer nueva "
+						       "referencia»", v - sc.ref.base_kg);
+				event(db, "weight", "placed", d);
+			}
+		}
+		/* without a reference the hive is being installed: no weight alerts yet */
+		int e = sc.ref.have_ref ? ap_wmon_step(&sc.wm, &wp, now_s, v) : AP_WM_NONE;
+
+		if (!sc.ref.have_ref) {
+			ap_wmon_reset_history(&sc.wm);
+		}
+
+		if (e & AP_WM_OVER_RAISED) { /* first: it is shown before a sudden change */
+			snprintf(d, sizeof(d), "%s: %.3f kg (limite %.2f kg)", n->rule_name[0], v, wp.max_kg);
+			event(db, "weight", "alert_raised", d);
+		}
+		if (e & AP_WM_OVER_CLEARED) {
+			snprintf(d, sizeof(d), "%s: %.3f kg (bajo %.2f kg)", n->rule_name[0], v, wp.max_kg - wp.max_hyst_kg);
+			event(db, "weight", "alert_cleared", d);
+		}
+		if (e & AP_WM_STEP_RAISED) {
+			snprintf(d, sizeof(d), "%s: %+.3f kg desde %.3f kg en menos de %.0f s, mantenido %.0f s (limite %.2f kg)",
+				 n->rule_name[1], sc.wm.step_delta, sc.wm.step_alert_base, wp.jump_s, wp.hold_s, wp.step_kg);
+			event(db, "weight", "alert_raised", d);
+		}
+		if (e & AP_WM_STEP_CLEARED) {
+			snprintf(d, sizeof(d), "%s: volvio a %.3f kg (cerca de %.3f kg)", n->rule_name[1], v,
+				 sc.wm.step_alert_base);
+			event(db, "weight", "alert_cleared", d);
 		}
 	}
-	n->rstate[0].active = sc.ref.have_ref && sc.ref.alert;
+	sc.ref.alert = false;
+	n->rstate[0].active = sc.wm.over_alert;
+	n->rstate[1].active = sc.wm.step_alert;
+	sc.s.over_alert = sc.wm.over_alert;
+	sc.s.step_alert = sc.wm.step_alert;
+	sc.s.step_delta_kg = sc.wm.step_alert ? sc.wm.step_delta : NAN;
 	sc.s.ref_have = sc.ref.have_ref;
 	sc.s.ref_kg = sc.ref.ref_kg;
-	sc.s.ref_alert = sc.ref.alert;
+	sc.s.ref_alert = sc.wm.over_alert || sc.wm.step_alert;
 	sc.s.ref_diff_kg = sc.ref.have_ref && ok ? v - sc.ref.ref_kg : NAN;
 }
-
 /* Every loop tick (1 s): commands, saving, lost readings; then publish */
 static void scale_tick(struct ap_acq *acq, struct ap_store *db, const struct node *wn)
 {
@@ -1272,6 +1324,7 @@ static void scale_init(const char *dbpath)
 	snprintf(sc.ref_path, sizeof(sc.ref_path), "%s/reference.conf", dir);
 	snprintf(sc.csv_path, sizeof(sc.csv_path), "%s/precision.csv", dir);
 	ap_refmon_init(&sc.ref);
+	ap_wmon_init(&sc.wm);
 	sc.s.sd_g = sc.s.trend_g = sc.s.live_g = sc.s.ref_diff_kg = NAN;
 	ref_load();
 	sc.s.ref_have = sc.ref.have_ref;
@@ -1394,9 +1447,10 @@ int main(int argc, char **argv)
 			     { .type = AP_RULE_BELOW, .limit = cfg.temp_min_c, .hysteresis = cfg.temp_hyst_c } },
 		  .rule_name = { "temperatura alta", "temperatura baja" } },
 		{ .kind = "weight", .path = "env/weight", .key = "w", .unit = "kg", .addr = cfg.node_weight,
-		  .range = AP_RANGE_WEIGHT, .n_rules = 1,
-		  .rules = { { .type = AP_RULE_RATE, .limit = cfg.weight_rate_kg, .window_s = cfg.weight_window_s } },
-		  .rule_name = { "cambio de peso" } },
+		  .range = AP_RANGE_WEIGHT, .n_rules = 2, /* E8: evaluated by the scale (ap_wmon), not ap_rule */
+		  .rules = { { .type = AP_RULE_ABOVE, .limit = cfg.weight_max_kg },
+			     { .type = AP_RULE_RATE, .limit = cfg.weight_rate_kg, .window_s = cfg.weight_window_s } },
+		  .rule_name = { "exceso de peso", "cambio brusco de peso" } },
 	};
 
 	/* live state the web reads */
@@ -1471,6 +1525,7 @@ int main(int argc, char **argv)
 			cfg.temp_hyst_c = live.cfg.temp_hyst_c;
 			cfg.weight_rate_kg = live.cfg.weight_rate_kg;
 			cfg.weight_window_s = live.cfg.weight_window_s;
+			cfg.weight_max_kg = live.cfg.weight_max_kg;
 		}
 		pthread_mutex_unlock(&live.mu);
 		if (do_reset) {
@@ -1484,8 +1539,9 @@ int main(int argc, char **argv)
 			nodes[0].rules[0].hysteresis = cfg.temp_hyst_c;
 			nodes[0].rules[1].limit = cfg.temp_min_c;
 			nodes[0].rules[1].hysteresis = cfg.temp_hyst_c;
-			nodes[1].rules[0].limit = cfg.weight_rate_kg;
-			nodes[1].rules[0].window_s = cfg.weight_window_s;
+			nodes[1].rules[0].limit = cfg.weight_max_kg;
+			nodes[1].rules[1].limit = cfg.weight_rate_kg;
+			nodes[1].rules[1].window_s = cfg.weight_window_s;
 			snprintf(d, sizeof(d), "ajustes desde la web: %s / %s, temp %.1f-%.1f C, peso %.2f kg en %.0f s",
 				 cfg.apiary, cfg.hive, cfg.temp_min_c, cfg.temp_max_c, cfg.weight_rate_kg,
 				 cfg.weight_window_s);

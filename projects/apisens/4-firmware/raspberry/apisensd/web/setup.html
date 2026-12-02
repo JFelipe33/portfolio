@@ -46,8 +46,9 @@
     <p class="muted">Puede dejar los valores sugeridos y cambiarlos después en «Ajustes».</p>
     <label>Avisar si la temperatura sube de (°C)<input id="temp_max_c" type="number" step="0.5" inputmode="decimal"></label>
     <label>Avisar si la temperatura baja de (°C)<input id="temp_min_c" type="number" step="0.5" inputmode="decimal"></label>
-    <label>Avisar si el peso cambia más de (kg)<input id="weight_rate_kg" type="number" step="0.1" min="0.1" inputmode="decimal"></label>
-    <label>…en (minutos)<input id="weight_window_min" type="number" step="1" min="1" inputmode="numeric"></label>
+    <label>Avisar si el peso cambia de golpe más de (kg)<input id="weight_rate_kg" type="number" step="0.1" min="0.1" inputmode="decimal"></label>
+    <label>…y se mantiene (minutos)<input id="weight_window_min" type="number" step="1" min="1" inputmode="numeric"></label>
+    <label>Avisar si el peso pasa de (kg)<input id="weight_max_kg" type="number" step="0.1" min="0.1" max="12" inputmode="decimal"></label>
     <p class="error" id="e3"></p>
     <div class="actions"><button data-prev="s2">Atrás</button><button class="primary" id="save">Guardar y probar</button></div>
   </section>

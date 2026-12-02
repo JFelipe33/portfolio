@@ -1,0 +1,36 @@
+# 2 dic 2026: compilacion y flasheo del firmware tal como esta en el repositorio (commit 30bfa4e, git archive de projects/apisens/4-firmware)
+# Zephyr bf226c622b16; placa esp32c6_devkitc/esp32c6/hpcore; secrets.conf local (no se muestra)
+## build node_temp
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      718388 B    4194048 B     17.13%
+## build node_weight
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      721140 B    4194048 B     17.19%
+## build rcp
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      273460 B    4194048 B      6.52%
+## U-04 (ztest, native_sim/native/64)
+Running TESTSUITE weight
+TESTSUITE weight succeeded
+------ TESTSUITE SUMMARY START ------
+SUITE PASS - 100.00% [weight]: pass = 16, fail = 0, skip = 0, total = 16 duration = 0.000 seconds
+------ TESTSUITE SUMMARY END ------
+PROJECT EXECUTION SUCCESSFUL
+## flash node_temp
+2901698da019068a55a92ae4548ae6cd1903b6f7772c1eb61a74e60443fb31d8  nodos/node_temp/build/zephyr/zephyr.bin
+Chip type:          ESP32-C6 (QFN40) (revision v0.2)
+BASE MAC:           e8:f6:0a:fb:dc:b8
+Wrote 679824 bytes at 0x00000000 in 4.3 seconds (1276.8 kbit/s).
+Hash of data verified.
+## flash node_weight
+0807d94bab608b91f0e266c8628dc62d3de8c5e173360bf5101f5d08af38fd08  nodos/node_weight/build/zephyr/zephyr.bin
+Chip type:          ESP32-C6 (QFN40) (revision v0.1)
+BASE MAC:           f0:f5:bd:0e:e3:08
+Wrote 754800 bytes at 0x00000000 in 3.8 seconds (1597.7 kbit/s).
+Hash of data verified.
+## flash rcp
+17c5720bcfd4a771b6d8b2af4279d99685e43d0a383c79ec202499ea5c4356cd  nodos/rcp/build/zephyr/zephyr.bin
+Chip type:          ESP32-C6 (QFN40) (revision v0.2)
+BASE MAC:           e8:f6:0a:fb:7f:f4
+Wrote 327616 bytes at 0x00000000 in 1.5 seconds (1762.1 kbit/s).
+Hash of data verified.

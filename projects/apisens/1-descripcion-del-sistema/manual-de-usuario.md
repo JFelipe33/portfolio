@@ -29,7 +29,7 @@ En la página, en la sección **Calibración de la báscula**:
 
 - **Ajustar cero:** si la báscula vacía no marca 0, retire todo de la plataforma y pulse este botón. No toque la plataforma hasta que termine.
 - **Modo Usuario:** sirve para calibrar la báscula con un objeto de peso conocido. Siga los pasos de la pantalla.
-- **Establecer nueva referencia:** con la colmena ya colocada, guarda su peso actual. Los avisos de peso se calculan a partir de ese valor.
+- **Establecer nueva referencia:** con la colmena ya colocada, guarda su peso actual. Desde ese momento la página muestra cuánto ha ganado o perdido la colmena y se activan los avisos de cambio brusco y de exceso de peso.
 
 ## La luz de los sensores
 

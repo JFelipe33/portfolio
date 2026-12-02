@@ -1,0 +1,35 @@
+# 2 dic 2026 — «Sensor sin conexión» y «de nuevo conectado» en «Avisos recientes»
+# Cambio: web_api.c (alerts) incluye los eventos node_state de falla (unreachable, no_data) y el «ok»
+# que les sigue; app.js los muestra como frase propia. Prueba nueva en U-10: node_alerts.
+
+### WSL (make test-web)
+U-10 web (apicultor, tecnico, portal, clave Wi-Fi)
+  ok    host_names
+  ok    wifi_key_rules
+  ok    captive_redirect
+  ok    technician_routes
+  ok    alerts_only
+  ok    node_alerts
+  ok    wifi_key_request
+  ok    factory_reset_request
+  ok    tare_request
+U-10: 9 pruebas, 91 comprobaciones, 0 fallidas -> OK
+
+### Pi (2026-12-02T11:11:38-05:00): apisensd compila sin advertencias (-Wall -Wextra -Werror)
+U-01: 7 pruebas, 68 comprobaciones, 0 fallidas -> OK
+U-02: 5 pruebas, 45 comprobaciones, 0 fallidas -> OK
+U-03: 8 pruebas, 387 comprobaciones, 0 fallidas -> OK
+U-05: 9 pruebas, 71 comprobaciones, 0 fallidas -> OK
+U-07: 7 pruebas, 108 comprobaciones, 0 fallidas -> OK
+U-08: 6 pruebas, 55 comprobaciones, 0 fallidas -> OK
+U-09: 5 pruebas, 48 comprobaciones, 0 fallidas -> OK
+U-11: 4 pruebas, 17 comprobaciones, 0 fallidas -> OK
+U-12: 13 pruebas, 73 comprobaciones, 0 fallidas -> OK
+U-06: 6 pruebas, 48 comprobaciones, 0 fallidas -> OK
+### Pi: U-10 bajo Valgrind
+valgrind U-10 rc=0
+U-10: 9 pruebas, 91 comprobaciones, 0 fallidas -> OK
+
+### Pi: instalado y GET /api/alerts con los datos reales (11:12)
+active
+{"alerts":[{"t":1796226932737,"node":"weight","raised":false,"what":"sensor de peso de nuevo conectado","node_event":true},{"t":1796226911876,"node":"weight","raised":true,"what":"sensor de peso sin conexión","node_event":true}, ...]}

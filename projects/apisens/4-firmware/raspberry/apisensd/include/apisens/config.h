@@ -21,7 +21,8 @@ struct ap_config {
 	double temp_min_c;          /* BELOW rule on /env/temp */
 	double temp_hyst_c;
 	double weight_rate_kg;      /* RATE rule on /env/weight: change that raises */
-	double weight_window_s;
+	double weight_window_s;     /* E8: also the hold time of «cambio brusco» */
+	double weight_max_kg;       /* E8: «Exceso de peso» above this (0 < max <= 12) */
 	unsigned poll_s;            /* seconds between GETs to each node, >= 1 */
 	unsigned timeout_limit;     /* timeouts in a row -> node unreachable, >= 1 */
 	char node_temp[46];         /* IPv6 (ML-EID) of the temperature node; "" = none */

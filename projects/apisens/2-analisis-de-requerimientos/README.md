@@ -52,7 +52,7 @@ El sistema debe:
 | RF-10 | Ofrecer un factory reset | Una acción web confirmada borra los datos y la configuración del usuario y devuelve el equipo al bring-up | A |
 | RF-11 | Instrumentar los recursos y la red | CPU, RAM, disco, estado de los periféricos, tráfico de entrada y salida y puertos en uso, visibles en la web | A |
 | RF-12 | Detectar fallas sin bloquearse | Distingue un dato inválido, un dato obsoleto, un sensor desconectado y un nodo inalcanzable; la web sigue respondiendo | M |
-| RF-13 | Generar avisos con reglas configurables | Avisos de temperatura por umbral y de peso respecto a una referencia de la colmena, con límites configurables; cada aviso queda registrado y visible | M |
+| RF-13 | Generar avisos con reglas configurables | Avisos de temperatura por umbral y de peso por cambio brusco o exceso, con límites configurables; cada aviso queda registrado y visible | M |
 | RF-14 | Mantener la hora sin Internet | Después de reiniciar sin red, las mediciones nuevas no quedan con una fecha anterior a las ya guardadas | A |
 | RF-15 | Proteger el hardware en una carcasa | Los componentes quedan dentro de una caja con acceso a los conectores USB y a la vista del LED | M |
 | RF-16 | Calibrar la báscula desde la web | Ajuste de cero y calibración con masa conocida; solo se guardan lecturas estables y, si el proceso se interrumpe, se conserva la calibración anterior | M |

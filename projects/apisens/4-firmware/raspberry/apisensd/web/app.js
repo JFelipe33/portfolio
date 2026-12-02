@@ -103,7 +103,8 @@ function renderAlerts(list) {
     t.textContent = fmtDay(a.t);
     const what = document.createElement("span");
     what.className = a.raised ? "k-alert_raised" : "k-alert_cleared";
-    what.textContent = a.raised ? cap(a.what) : `Se normalizó: ${a.what}`;
+    // a node that stops answering comes as its own phrase (plan, tema 4)
+    what.textContent = a.raised || a.node_event ? cap(a.what) : `Se normalizó: ${a.what}`;
     li.append(t, what);
     ol.append(li);
   }
@@ -121,7 +122,9 @@ function renderChart(points) {
   }
   const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
   const x0 = xs[0], x1 = xs[xs.length - 1];
-  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // E8: in the weight tab the hive's reference (set by hand) is drawn too, to see the gain
+  const ref = kind === "weight" && lastScale && lastScale.ref && lastScale.ref.have ? lastScale.ref.kg : null;
+  let y0 = Math.min(...ys, ...(ref != null ? [ref] : [])), y1 = Math.max(...ys, ...(ref != null ? [ref] : []));
   if (y1 - y0 < (kind === "temp" ? 1 : 0.2)) { const m = (y0 + y1) / 2, h = kind === "temp" ? 0.5 : 0.1; y0 = m - h; y1 = m + h; }
   const sx = (x) => L + ((x - x0) / Math.max(1, x1 - x0)) * (W - L - R);
   const sy = (y) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
@@ -145,8 +148,14 @@ function renderChart(points) {
   const d = points.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("");
   el("path", { class: "area", d: `${d}L${sx(x1).toFixed(1)},${H - B}L${sx(x0).toFixed(1)},${H - B}Z` });
   el("path", { class: "line", d });
+  if (ref != null) {
+    el("line", { class: "refline", x1: L, x2: W - R, y1: sy(ref), y2: sy(ref) });
+    el("text", { class: "axis", x: W - R, y: sy(ref) - 4, "text-anchor": "end" }, `referencia ${ref.toFixed(2)} kg`);
+  }
   const unit = kind === "temp" ? "°C" : "kg", dg = kind === "temp" ? 1 : 2;
-  note.textContent = `Entre ${Math.min(...ys).toFixed(dg)} y ${Math.max(...ys).toFixed(dg)} ${unit} desde ${fmtDay(x0)}`;
+  const gain = ref != null ? ys[ys.length - 1] - ref : null;
+  note.textContent = `Entre ${Math.min(...ys).toFixed(dg)} y ${Math.max(...ys).toFixed(dg)} ${unit} desde ${fmtDay(x0)}` +
+    (gain != null ? `. Ganancia desde la referencia: ${gain >= 0 ? "+" : ""}${gain.toFixed(2)} kg` : "");
 }
 
 // Every 5 s only the small status (~0.7 KB); the history (~17 KB) and the
@@ -364,12 +373,13 @@ function renderRef(s) {
   const line = $("#ref-line");
   if (r.have) {
     const diff = r.diff_kg == null ? "falta un dato válido" : `${r.diff_kg >= 0 ? "+" : ""}${r.diff_kg.toFixed(2)} kg`;
-    $("#ref-text").textContent = `Referencia: ${r.kg.toFixed(2)} kg (desde ${fmtDay(r.wall_ms)}). Diferencia actual: ${diff}. ` +
-      `Aviso si cambia más de ${f1(r.dev_kg, 2)} kg durante ${f1(r.hold_s, 0)} s (umbral provisional).`;
+    $("#ref-text").textContent = `Referencia: ${r.kg.toFixed(2)} kg (desde ${fmtDay(r.wall_ms)}). Ganancia o pérdida desde entonces: ${diff} ` +
+      `(se ve en la gráfica de peso). Avisos: cambio brusco de más de ${f1(r.dev_kg, 2)} kg en menos de ${f1(r.jump_s, 0)} s ` +
+      `que se mantenga ${f1(r.hold_s, 0)} s; exceso por encima de ${f1(r.max_kg, 2)} kg (valores provisionales).`;
     line.hidden = false;
     line.textContent = `Referencia ${r.kg.toFixed(2)} kg · diferencia ${diff}`;
   } else {
-    $("#ref-text").textContent = "Todavía no hay una referencia: las alertas de peso empiezan cuando la establezca.";
+    $("#ref-text").textContent = `Todavía no hay una referencia. Avisos activos: cambio brusco de más de ${f1(r.dev_kg, 2)} kg y exceso por encima de ${f1(r.max_kg, 2)} kg.`;
     line.hidden = true;
   }
 }

@@ -78,4 +78,55 @@ void ap_refmon_set_ref(struct ap_refmon *m, double ref_kg);
 enum ap_ref_event ap_refmon_step(struct ap_refmon *m, const struct ap_ref_params *p, double now_s,
 				 double w_kg);
 
+/* Weight alerts (E8): «Cambio brusco de peso» and «Exceso de peso».
+ *  - Cambio brusco: the reading differs from the recent level by more than
+ *    step_kg. The recent level is the mean of the readings taken between
+ *    jump_s + base_s and jump_s seconds ago, so only a change that happens
+ *    within jump_s counts (a gradual gain never does). The change must then hold
+ *    for hold_s (same side, still beyond step_kg from that level); a shorter
+ *    excursion is a peak and is forgotten. Re-armed when the reading comes back
+ *    within step_kg / 2 of the level before the jump (or on a new reference).
+ *  - Exceso de peso: the reading stays above max_kg for max_hold_s, however it
+ *    got there; re-armed below max_kg - max_hyst_kg.
+ *  - A gap longer than gap_s without readings forgets the recent history and
+ *    any pending change (no alert across missing data); raised alerts stay.
+ */
+#define AP_WMON_N 64
+
+struct ap_wmon_params {
+	double step_kg, jump_s, base_s, hold_s;
+	double max_kg, max_hold_s, max_hyst_kg;
+	double gap_s;
+};
+
+struct ap_wmon {
+	double t[AP_WMON_N], w[AP_WMON_N];
+	int n, head;               /* ring of the last readings */
+	double last_t;             /* < 0: none yet */
+	bool step_pending;
+	double step_since, step_base;
+	int step_sign;
+	bool step_alert;
+	double step_alert_base, step_delta;
+	bool over_pending;
+	double over_since;
+	bool over_alert;
+};
+
+enum ap_wmon_event {
+	AP_WM_NONE = 0,
+	AP_WM_OVER_RAISED = 1,
+	AP_WM_OVER_CLEARED = 2,
+	AP_WM_STEP_RAISED = 4,
+	AP_WM_STEP_CLEARED = 8,
+};
+
+void ap_wmon_init(struct ap_wmon *m);
+/* Forget history and pending changes (missing data, wizard); alerts stay */
+void ap_wmon_reset_history(struct ap_wmon *m);
+/* New reference set by the user: clear the «cambio brusco» alert too */
+void ap_wmon_ack_step(struct ap_wmon *m);
+/* One fresh reading; returns a bitmask of ap_wmon_event (exceso first) */
+int ap_wmon_step(struct ap_wmon *m, const struct ap_wmon_params *p, double now_s, double w_kg);
+
 #endif

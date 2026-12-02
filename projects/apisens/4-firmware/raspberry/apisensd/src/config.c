@@ -21,6 +21,7 @@ void ap_config_defaults(struct ap_config *c)
 	c->temp_hyst_c = 0.5;
 	c->weight_rate_kg = 0.5;
 	c->weight_window_s = 60;
+	c->weight_max_kg = 9.0; /* E8: «Exceso de peso», provisional (celda de 10 kg) */
 	c->poll_s = 5;
 	c->timeout_limit = 3;
 }
@@ -63,6 +64,7 @@ int ap_config_check(const struct ap_config *c)
 	    !isfinite(c->temp_hyst_c) || c->temp_hyst_c < 0 ||
 	    !isfinite(c->weight_rate_kg) || c->weight_rate_kg <= 0 ||
 	    !isfinite(c->weight_window_s) || c->weight_window_s <= 0 ||
+	    !isfinite(c->weight_max_kg) || c->weight_max_kg <= 0 || c->weight_max_kg > 12 ||
 	    c->poll_s < 1 || c->poll_s > 3600 || c->timeout_limit < 1 || c->timeout_limit > 100 ||
 	    !addr_ok(c->node_temp) || !addr_ok(c->node_weight)) {
 		return -2;
@@ -117,6 +119,7 @@ static int set_key(struct ap_config *c, const char *k, const char *v)
 	if (strcmp(k, "temp_hyst_c") == 0) return parse_double(v, &c->temp_hyst_c);
 	if (strcmp(k, "weight_rate_kg") == 0) return parse_double(v, &c->weight_rate_kg);
 	if (strcmp(k, "weight_window_s") == 0) return parse_double(v, &c->weight_window_s);
+	if (strcmp(k, "weight_max_kg") == 0) return parse_double(v, &c->weight_max_kg);
 	if (strcmp(k, "node_temp") == 0 || strcmp(k, "node_weight") == 0) {
 		char *dst = k[5] == 't' ? c->node_temp : c->node_weight;
 
@@ -135,7 +138,8 @@ static int set_key(struct ap_config *c, const char *k, const char *v)
 static bool user_key(const char *k)
 {
 	static const char *const keys[] = { "apiary", "hive", "temp_max_c", "temp_min_c",
-					    "temp_hyst_c", "weight_rate_kg", "weight_window_s" };
+					    "temp_hyst_c", "weight_rate_kg", "weight_window_s",
+						    "weight_max_kg" };
 
 	for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
 		if (strcmp(k, keys[i]) == 0) {
@@ -259,9 +263,9 @@ static int save_impl(const char *path, const struct ap_config *c, bool user_only
 		     "# ApiSens %s configuration (written by apisensd)\n"
 		     "apiary = %s\nhive = %s\n"
 		     "temp_max_c = %.17g\ntemp_min_c = %.17g\ntemp_hyst_c = %.17g\n"
-		     "weight_rate_kg = %.17g\nweight_window_s = %.17g\n",
+		     "weight_rate_kg = %.17g\nweight_window_s = %.17g\nweight_max_kg = %.17g\n",
 		     user_only ? "user" : "kit", c->apiary, c->hive, c->temp_max_c, c->temp_min_c,
-		     c->temp_hyst_c, c->weight_rate_kg, c->weight_window_s) > 0;
+		     c->temp_hyst_c, c->weight_rate_kg, c->weight_window_s, c->weight_max_kg) > 0;
 	if (ok && !user_only) {
 		ok = fprintf(f, "poll_s = %u\ntimeout_limit = %u\nnode_temp = %s\nnode_weight = %s\n",
 			     c->poll_s, c->timeout_limit, c->node_temp, c->node_weight) > 0;

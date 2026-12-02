@@ -95,6 +95,128 @@ bool ap_scale_mass(double r0, double k, double r, double *kg)
 	return true;
 }
 
+void ap_wmon_init(struct ap_wmon *m)
+{
+	memset(m, 0, sizeof(*m));
+	m->last_t = -1;
+}
+
+void ap_wmon_reset_history(struct ap_wmon *m)
+{
+	m->n = 0;
+	m->head = 0;
+	m->step_pending = false;
+	m->over_pending = false;
+}
+
+void ap_wmon_ack_step(struct ap_wmon *m)
+{
+	m->step_alert = false;
+	ap_wmon_reset_history(m);
+}
+
+/* Mean of the readings with t in [from, to]; false if fewer than 2 */
+static bool wmon_level(const struct ap_wmon *m, double from, double to, double *mean)
+{
+	double sum = 0;
+	int k = 0;
+
+	for (int i = 0; i < m->n; i++) {
+		int j = (m->head - 1 - i + AP_WMON_N) % AP_WMON_N;
+
+		if (m->t[j] >= from && m->t[j] <= to) {
+			sum += m->w[j];
+			k++;
+		}
+	}
+	if (k < 2) {
+		return false;
+	}
+	*mean = sum / k;
+	return true;
+}
+
+int ap_wmon_step(struct ap_wmon *m, const struct ap_wmon_params *p, double now, double w)
+{
+	int ev = AP_WM_NONE;
+	double base = 0;
+
+	if (!isfinite(w)) {
+		return ev;
+	}
+	if (m->last_t >= 0 && now - m->last_t > p->gap_s) {
+		ap_wmon_reset_history(m); /* no comparison across missing readings */
+	}
+	m->last_t = now;
+	m->t[m->head] = now;
+	m->w[m->head] = w;
+	m->head = (m->head + 1) % AP_WMON_N;
+	if (m->n < AP_WMON_N) {
+		m->n++;
+	}
+
+	/* Exceso de peso first: it is shown before a sudden change */
+	if (w > p->max_kg) {
+		if (!m->over_pending) {
+			m->over_pending = true;
+			m->over_since = now;
+		}
+		if (!m->over_alert && now - m->over_since >= p->max_hold_s) {
+			m->over_alert = true;
+			ev |= AP_WM_OVER_RAISED;
+		}
+	} else {
+		m->over_pending = false;
+		if (m->over_alert && w <= p->max_kg - p->max_hyst_kg) {
+			m->over_alert = false;
+			ev |= AP_WM_OVER_CLEARED;
+		}
+	}
+
+	/* Cambio brusco */
+	if (m->step_alert) {
+		if (fabs(w - m->step_alert_base) <= p->step_kg / 2) {
+			m->step_alert = false;
+			ev |= AP_WM_STEP_CLEARED;
+			/* start over: coming back is not a new sudden change */
+			m->n = 1;
+			m->head = 1;
+			m->t[0] = now;
+			m->w[0] = w;
+			m->step_pending = false;
+		}
+		return ev;
+	}
+	if (!m->step_pending) {
+		if (wmon_level(m, now - p->jump_s - p->base_s, now - p->jump_s, &base) &&
+		    fabs(w - base) > p->step_kg) {
+			m->step_pending = true;
+			m->step_since = now;
+			m->step_base = base;
+			m->step_sign = w > base ? 1 : -1;
+		}
+		return ev;
+	}
+	if (m->step_sign * (w - m->step_base) > p->step_kg) {
+		if (now - m->step_since >= p->hold_s) {
+			m->step_pending = false;
+			m->step_alert = true;
+			m->step_alert_base = m->step_base;
+			m->step_delta = w - m->step_base;
+			ev |= AP_WM_STEP_RAISED;
+		}
+	} else {
+		/* a short peak: forgotten, and so are its readings, or the way back
+		 * would look like a sudden change against them */
+		m->step_pending = false;
+		m->n = 1;
+		m->head = 1;
+		m->t[0] = now;
+		m->w[0] = w;
+	}
+	return ev;
+}
+
 void ap_refmon_init(struct ap_refmon *m)
 {
 	memset(m, 0, sizeof(*m));

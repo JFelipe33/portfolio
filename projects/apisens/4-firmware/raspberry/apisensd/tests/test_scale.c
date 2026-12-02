@@ -110,6 +110,138 @@ TEST(alert_add_and_remove_with_rearm)
 	CHECK_EQ_INT(ap_refmon_step(&m, &P, 205, 0.5), AP_REF_CLEARED); /* 0.306 <= 0.4 */
 }
 
+/* E8: provisional values (salto > 0.5 kg en 30 s, mantenido 60 s) */
+static const struct ap_wmon_params W = { .step_kg = 0.5, .jump_s = 30, .base_s = 20, .hold_s = 60,
+					 .max_kg = 9.0, .max_hold_s = 10, .max_hyst_kg = 0.05,
+					 .gap_s = 20 };
+
+/* feed a reading every 5 s from t0 to t1 (inclusive) at a constant value; returns OR of events */
+static int feed(struct ap_wmon *m, const struct ap_wmon_params *p, double t0, double t1, double w)
+{
+	int ev = 0;
+
+	for (double t = t0; t <= t1; t += 5) {
+		ev |= ap_wmon_step(m, p, t, w);
+	}
+	return ev;
+}
+
+TEST(gradual_gain_never_sudden)
+{
+	struct ap_wmon m;
+	int ev = 0;
+
+	ap_wmon_init(&m);
+	/* +3 kg over 2 h, a reading every 5 s: 2 g per reading */
+	for (int i = 0; i <= 1440; i++) {
+		ev |= ap_wmon_step(&m, &W, i * 5.0, 3.0 + i * 3.0 / 1440); /* 3 -> 6 kg, under the maximum */
+	}
+	CHECK_EQ_INT(ev & (AP_WM_STEP_RAISED | AP_WM_OVER_RAISED), 0);
+	CHECK(!m.step_alert);
+}
+
+TEST(gradual_gain_reaches_excess)
+{
+	struct ap_wmon m;
+	int ev = 0, first_over = -1;
+
+	ap_wmon_init(&m);
+	for (int i = 0; i <= 1440; i++) { /* 8.5 -> 9.5 kg slowly */
+		int e = ap_wmon_step(&m, &W, i * 5.0, 8.5 + i * 1.0 / 1440);
+
+		if ((e & AP_WM_OVER_RAISED) && first_over < 0) {
+			first_over = i;
+		}
+		ev |= e;
+	}
+	CHECK(ev & AP_WM_OVER_RAISED);
+	CHECK_EQ_INT(ev & AP_WM_STEP_RAISED, 0);       /* gradual: no «cambio brusco» */
+	CHECK(first_over > 720);                       /* only after crossing 9.0 kg */
+	CHECK(m.over_alert);
+	CHECK_EQ_INT(ap_wmon_step(&m, &W, 1441 * 5.0, 8.97) & AP_WM_OVER_CLEARED, 0); /* hysteresis */
+	CHECK(ap_wmon_step(&m, &W, 1442 * 5.0, 8.9) & AP_WM_OVER_CLEARED);
+}
+
+TEST(sudden_rise_once_and_rearm)
+{
+	struct ap_wmon m;
+
+	ap_wmon_init(&m);
+	CHECK_EQ_INT(feed(&m, &W, 0, 120, 0.80), 0);
+	CHECK_EQ_INT(feed(&m, &W, 125, 180, 1.35) & AP_WM_STEP_RAISED, 0); /* held 55 s: not yet */
+	CHECK(ap_wmon_step(&m, &W, 185, 1.35) & AP_WM_STEP_RAISED);          /* 60 s */
+	CHECK_EQ_INT(feed(&m, &W, 190, 400, 1.35) & AP_WM_STEP_RAISED, 0);  /* one alert per event */
+	CHECK_NEAR(m.step_delta, 0.55, 1e-9);
+	CHECK(ap_wmon_step(&m, &W, 405, 0.81) & AP_WM_STEP_CLEARED);         /* back in range */
+	CHECK_EQ_INT(feed(&m, &W, 410, 600, 0.81) & AP_WM_STEP_RAISED, 0);  /* coming back is not a new event */
+}
+
+/* The reference is 0.8 kg; the hive gained slowly to 1.6 kg, then lost 0.6 kg at once
+ * (a swarm): it is still above the reference, but the change is sudden
+ */
+TEST(sudden_drop_ending_above_reference)
+{
+	struct ap_wmon m;
+	int ev = 0;
+
+	ap_wmon_init(&m);
+	for (int i = 0; i <= 720; i++) {
+		ev |= ap_wmon_step(&m, &W, i * 5.0, 0.8 + i * 0.8 / 720);
+	}
+	CHECK_EQ_INT(ev, 0);
+	ev = feed(&m, &W, 3605, 3700, 1.0);
+	CHECK(ev & AP_WM_STEP_RAISED);
+	CHECK(m.step_delta < -0.5);
+	CHECK(1.0 > 0.8); /* ends above the reference: the band around the reference would not see it */
+}
+
+TEST(short_peaks_ignored)
+{
+	struct ap_wmon m;
+	int ev;
+
+	ap_wmon_init(&m);
+	ev = feed(&m, &W, 0, 120, 0.8);
+	ev |= feed(&m, &W, 125, 150, 1.6);   /* someone leans on it for 30 s */
+	ev |= feed(&m, &W, 155, 400, 0.8);
+	ev |= feed(&m, &W, 405, 425, 0.1);   /* lifted for 25 s */
+	ev |= feed(&m, &W, 430, 700, 0.8);
+	CHECK_EQ_INT(ev, 0);
+	CHECK(!m.step_alert);
+}
+
+TEST(lost_readings_no_false_alert)
+{
+	struct ap_wmon m;
+	int ev;
+
+	ap_wmon_init(&m);
+	ev = feed(&m, &W, 0, 120, 0.8);
+	ev |= feed(&m, &W, 125, 150, 1.6);     /* jump starts... */
+	/* ...then no readings for 2 minutes (sensor lost) */
+	ev |= feed(&m, &W, 275, 400, 1.6);     /* back at another level: no comparison across the gap */
+	CHECK_EQ_INT(ev & AP_WM_STEP_RAISED, 0);
+	CHECK(!m.step_pending);
+	/* after the gap, the history rebuilds and real changes are seen again */
+	ev = feed(&m, &W, 405, 500, 0.9);
+	CHECK(ev & AP_WM_STEP_RAISED);
+}
+
+TEST(excess_and_sudden_together)
+{
+	struct ap_wmon m;
+	struct ap_wmon_params p = W;
+	int ev;
+
+	p.max_kg = 1.0; /* temporary limit, as in the bench test */
+	ap_wmon_init(&m);
+	CHECK_EQ_INT(feed(&m, &W, 0, 120, 0.8), 0);
+	ev = feed(&m, &p, 125, 190, 1.35);
+	CHECK(ev & AP_WM_OVER_RAISED);
+	CHECK(ev & AP_WM_STEP_RAISED);
+	CHECK(m.over_alert && m.step_alert);
+}
+
 int main(void)
 {
 	printf("U-12 scale (calibracion y referencia)\n");
@@ -119,5 +251,12 @@ int main(void)
 	RUN(calibration_round_trip);
 	RUN(placed_hint_once);
 	RUN(alert_add_and_remove_with_rearm);
+	RUN(gradual_gain_never_sudden);
+	RUN(gradual_gain_reaches_excess);
+	RUN(sudden_rise_once_and_rearm);
+	RUN(sudden_drop_ending_above_reference);
+	RUN(short_peaks_ignored);
+	RUN(lost_readings_no_false_alert);
+	RUN(excess_and_sudden_together);
 	return MT_REPORT("U-12");
 }

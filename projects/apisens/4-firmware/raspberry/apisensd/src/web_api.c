@@ -339,9 +339,9 @@ static void setup_get(struct ap_web *w, struct ap_http_resp *resp)
 	ap_buf_printf(b, ",\"hive\":");
 	ap_buf_json_str(b, l->cfg.hive);
 	ap_buf_printf(b, ",\"temp_max_c\":%g,\"temp_min_c\":%g,\"temp_hyst_c\":%g,"
-			 "\"weight_rate_kg\":%g,\"weight_window_s\":%g",
+			 "\"weight_rate_kg\":%g,\"weight_window_s\":%g,\"weight_max_kg\":%g",
 		      l->cfg.temp_max_c, l->cfg.temp_min_c, l->cfg.temp_hyst_c, l->cfg.weight_rate_kg,
-		      l->cfg.weight_window_s);
+		      l->cfg.weight_window_s, l->cfg.weight_max_kg);
 	pthread_mutex_unlock(&l->mu);
 	ap_buf_printf(b, ",\"clock_synced\":%s,\"now_ms\":%lld}", clock_synced() ? "true" : "false",
 		      (long long)now_wall_ms());
@@ -383,7 +383,8 @@ static void setup_post(struct ap_web *w, const struct ap_http_req *req, struct a
 	if (form_double(req->body, "temp_max_c", &c.temp_max_c) || form_double(req->body, "temp_min_c", &c.temp_min_c) ||
 	    form_double(req->body, "temp_hyst_c", &c.temp_hyst_c) ||
 	    form_double(req->body, "weight_rate_kg", &c.weight_rate_kg) ||
-	    form_double(req->body, "weight_window_s", &c.weight_window_s)) {
+	    form_double(req->body, "weight_window_s", &c.weight_window_s) ||
+	    form_double(req->body, "weight_max_kg", &c.weight_max_kg)) {
 		json_error(resp, 400, "Algún número no es válido.");
 		return;
 	}
@@ -614,6 +615,53 @@ static void selftest(struct ap_web *w, const struct ap_http_req *req, struct ap_
 
 /* ---------- beekeeper's alerts (F8, S-01) ---------- */
 
+/* node_state detail = "<state> (<why>)"; true if it is a failure the beekeeper sees */
+static bool node_failure(const char *detail, const char **text)
+{
+	if (strncmp(detail, "unreachable", 11) == 0) {
+		*text = "sin conexión";
+		return true;
+	}
+	if (strncmp(detail, "no_data", 7) == 0) {
+		*text = "sin medición";
+		return true;
+	}
+	return false;
+}
+
+/* rows are newest first. A failure is shown as raised; an "ok" only when the
+ * node's previous state (the next older node_state row) was a failure, so a
+ * service start does not show a false «de nuevo conectado».
+ */
+static bool node_alert_text(const struct ap_event_row *rows, int n, int i, char *what, size_t cap,
+			    bool *raised)
+{
+	const char *sensor = strcmp(rows[i].node, "temp") == 0 ? "temperatura" : "peso";
+	const char *fail;
+
+	if (node_failure(rows[i].detail, &fail)) {
+		snprintf(what, cap, "sensor de %s %s", sensor, fail);
+		*raised = true;
+		return true;
+	}
+	if (strncmp(rows[i].detail, "ok", 2) != 0) {
+		return false;
+	}
+	for (int k = i + 1; k < n; k++) {
+		if (strcmp(rows[k].kind, "node_state") != 0 || strcmp(rows[k].node, rows[i].node) != 0) {
+			continue;
+		}
+		if (!node_failure(rows[k].detail, &fail)) {
+			return false;
+		}
+		snprintf(what, cap, "sensor de %s de nuevo %s", sensor,
+			 strcmp(fail, "sin conexión") == 0 ? "conectado" : "con medición");
+		*raised = false;
+		return true;
+	}
+	return false;
+}
+
 static void alerts(struct ap_web *w, struct ap_http_resp *resp)
 {
 	struct ap_event_row rows[200];
@@ -631,20 +679,29 @@ static void alerts(struct ap_web *w, struct ap_http_resp *resp)
 	ap_buf_printf(&resp->body, "{\"alerts\":[");
 	for (int i = 0; i < n && shown < 10; i++) {
 		bool raised = strcmp(rows[i].kind, "alert_raised") == 0;
-		char what[64];
+		bool node_ev = false;
+		char what[80];
 
-		if (!raised && strcmp(rows[i].kind, "alert_cleared") != 0) {
+		if (strcmp(rows[i].kind, "node_state") == 0) {
+			/* Plan tema 4: a node that stops answering (or answers without a
+			 * measurement) is shown to the beekeeper too, and so is its return */
+			if (!node_alert_text(rows, n, i, what, sizeof(what), &raised)) {
+				continue;
+			}
+			node_ev = true;
+		} else if (!raised && strcmp(rows[i].kind, "alert_cleared") != 0) {
 			continue;
+		} else {
+			/* detail = "<rule name>: <value> ..."; the page only needs the rule */
+			snprintf(what, sizeof(what), "%s", rows[i].detail);
+			what[strcspn(what, ":")] = '\0';
 		}
-		/* detail = "<rule name>: <value> ..."; the page only needs the rule */
-		snprintf(what, sizeof(what), "%s", rows[i].detail);
-		what[strcspn(what, ":")] = '\0';
 		ap_buf_printf(&resp->body, "%s{\"t\":%lld,\"node\":", shown ? "," : "",
 			      (long long)rows[i].wall_ms);
 		ap_buf_json_str(&resp->body, rows[i].node);
 		ap_buf_printf(&resp->body, ",\"raised\":%s,\"what\":", raised ? "true" : "false");
 		ap_buf_json_str(&resp->body, what);
-		ap_buf_printf(&resp->body, "}");
+		ap_buf_printf(&resp->body, "%s}", node_ev ? ",\"node_event\":true" : "");
 		shown++;
 	}
 	ap_buf_printf(&resp->body, "]}");
@@ -938,6 +995,11 @@ static void scale_get(struct ap_web *w, struct ap_http_resp *resp)
 		      s->placed_hint ? "true" : "false");
 	json_num(b, "dev_kg", s->dev_kg, "%.2f", true);
 	json_num(b, "hold_s", s->hold_s, "%.0f", true);
+	json_num(b, "jump_s", s->jump_s, "%.0f", true);
+	json_num(b, "max_kg", s->max_kg, "%.2f", true);
+	json_num(b, "step_delta_kg", s->step_delta_kg, "%.3f", true);
+	ap_buf_printf(b, ",\"over_alert\":%s,\"step_alert\":%s", s->over_alert ? "true" : "false",
+		      s->step_alert ? "true" : "false");
 	ap_buf_printf(b, ",\"provisional\":true}");
 	ap_buf_printf(b, ",\"pending\":%s,\"weight_installed\":%s}", s->cmd[0] ? "true" : "false",
 		      l->n_nodes > 1 && l->nodes[1].addr[0] ? "true" : "false");
@@ -948,7 +1010,8 @@ static void scale_get(struct ap_web *w, struct ap_http_resp *resp)
 static void scale_post(struct ap_web *w, const struct ap_http_req *req, struct ap_http_resp *resp)
 {
 	static const char *const ok_actions[] = { "usuario", "desarrollador", "referencia", "next", "verify",
-						  "finish", "save", "retry", "cancel", "close", "dismiss" };
+						  "finish", "save", "retry", "cancel", "close", "dismiss",
+						  "sin_referencia" };
 	struct ap_live *l = w->live;
 	char act[16] = "", num[24] = "", cal[24] = "", list[64] = "";
 	bool known = false, busy;

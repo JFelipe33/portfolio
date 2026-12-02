@@ -10,7 +10,8 @@
  *   POST /api/time        ms=<phone clock>: set the Pi's clock if it has no better source
  *   GET  /api/selftest    checks with a hint for each failure
  *   POST /api/setup/finish  create the "configured" flag if the self-test passes
- *   GET  /api/alerts      recent alerts only, for the beekeeper's page (F8, S-01)
+ *   GET  /api/alerts      recent alerts only, for the beekeeper's page (F8, S-01);
+ *                         also a sensor that loses connection or measurement, and its return
  *   GET  /api/wifi        name of the device's own Wi-Fi network
  *   POST /api/wifi/key    key=<new key>: ask the root helper to change the AP key
  *   GET  /api/tech        is the technician area open, is this browser logged in
@@ -24,7 +25,7 @@
  *   POST /api/tare/cancel cancel it before the node saves
  *   GET  /api/scale       «Calibración de la báscula» (E6): wizard state, rows, reference
  *   POST /api/scale       action=usuario|desarrollador|referencia|next|verify|finish|save|
- *                         retry|cancel|close|dismiss [mass_g=] [masses=546,687,806] [cal_g=806]
+ *                         retry|cancel|close|dismiss|quitar_referencia [mass_g=] [masses=546,687,806] [cal_g=806]
  *   GET  /api/scale/report.csv  the last Modo Desarrollador run as CSV
  * Technician only (cookie): /api/events, /api/metrics and the "raw" detail of
  * the self-test. Captive portal: a request whose Host is a name (a phone's
@@ -144,7 +145,10 @@ struct ap_live_scale {
 	bool placed_hint;         /* «Colmena colocada» to show (once) */
 	bool ref_alert;
 	double ref_diff_kg;
-	double dev_kg, hold_s;    /* alert band and time in force (provisional) */
+	double dev_kg, hold_s;    /* «cambio brusco»: jump (kg) and hold time (s), provisional */
+	double jump_s, max_kg;    /* E8: time the jump must happen in; «exceso de peso» limit */
+	bool over_alert, step_alert;
+	double step_delta_kg;
 	/* web -> poll loop */
 	char cmd[16];
 	double cmd_mass_g, cmd_cal_g;
