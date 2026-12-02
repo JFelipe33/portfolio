@@ -125,6 +125,37 @@ TEST(clock_behind_never_dates_new_rows_earlier)
 	ap_store_close(s);
 }
 
+/* RF-14: the clock is corrected while running (phone or network time): the rows
+ * of this boot get their true time back from the monotonic clock; other boots stay
+ */
+TEST(redate_this_boot_after_clock_fix)
+{
+	struct ap_store *s = NULL;
+	struct ap_reading_row r, out[16];
+	int n;
+
+	CHECK_EQ_INT(ap_store_open(db, &s), 0);
+	r = reading("redate", 1.0, 50000, 10000); /* an earlier boot: must not change */
+	snprintf(r.boot_id, sizeof(r.boot_id), "boot-old");
+	CHECK_EQ_INT(ap_store_add_reading(s, &r), 0);
+	/* this boot, clock 9 min behind: rows at mono 20 s and 25 s dated 60000/65000 */
+	r = reading("redate", 2.0, 60000, 20000);
+	snprintf(r.boot_id, sizeof(r.boot_id), "boot-now");
+	CHECK_EQ_INT(ap_store_add_reading(s, &r), 0);
+	r = reading("redate", 2.1, 65000, 25000);
+	snprintf(r.boot_id, sizeof(r.boot_id), "boot-now");
+	CHECK_EQ_INT(ap_store_add_reading(s, &r), 0);
+	/* at mono 30 s the true time is 600000 ms */
+	CHECK_EQ_INT(ap_store_redate_boot(s, "boot-now", 600000, 30000), 2);
+	n = ap_store_last_readings(s, "redate", out, 16);
+	CHECK_EQ_INT(n, 3);
+	CHECK_EQ_INT(out[0].wall_ms, 595000); /* 600000 - (30000 - 25000) */
+	CHECK_EQ_INT(out[1].wall_ms, 590000);
+	CHECK_EQ_INT(out[2].wall_ms, 50000);  /* earlier boot untouched */
+	CHECK_EQ_INT(ap_store_redate_boot(NULL, "boot-now", 1, 1), -1);
+	ap_store_close(s);
+}
+
 TEST(rejects_bad_input)
 {
 	struct ap_store *s = NULL;
@@ -137,7 +168,7 @@ TEST(rejects_bad_input)
 	r.kind[0] = '\0';
 	CHECK_EQ_INT(ap_store_add_reading(s, &r), -1);
 	CHECK_EQ_INT(ap_store_add_reading(NULL, &r), -1);
-	CHECK_EQ_INT(ap_store_count(s, "readings"), 4); /* nothing half-written */
+	CHECK_EQ_INT(ap_store_count(s, "readings"), 7); /* the 7 of the tests above: nothing half-written */
 	ap_store_close(s);
 	ap_store_close(NULL);
 }
@@ -158,6 +189,7 @@ int main(void)
 	RUN(insert_and_query_newest_first);
 	RUN(data_survives_reopen);
 	RUN(clock_behind_never_dates_new_rows_earlier);
+	RUN(redate_this_boot_after_clock_fix);
 	RUN(rejects_bad_input);
 	rc = MT_REPORT("U-06");
 	unlink(db);

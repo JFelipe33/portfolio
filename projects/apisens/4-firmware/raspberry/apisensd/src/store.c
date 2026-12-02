@@ -164,6 +164,38 @@ int ap_store_add_event(struct ap_store *s, const struct ap_event_row *e)
 	return run_insert(s, st);
 }
 
+int ap_store_redate_boot(struct ap_store *s, const char *boot_id, int64_t now_wall_ms, int64_t now_mono_ms)
+{
+	static const char *const sql[] = {
+		"UPDATE readings SET wall_ms = ?1 - (?2 - mono_ms) WHERE boot_id = ?3",
+		"UPDATE events SET wall_ms = ?1 - (?2 - mono_ms) WHERE boot_id = ?3",
+	};
+	int changed = 0;
+
+	if (s == NULL || boot_id == NULL || exec(s->db, "BEGIN") != 0) {
+		return -1;
+	}
+	for (size_t i = 0; i < sizeof(sql) / sizeof(sql[0]); i++) {
+		sqlite3_stmt *st;
+
+		if (sqlite3_prepare_v2(s->db, sql[i], -1, &st, NULL) != SQLITE_OK) {
+			exec(s->db, "ROLLBACK");
+			return -1;
+		}
+		sqlite3_bind_int64(st, 1, now_wall_ms);
+		sqlite3_bind_int64(st, 2, now_mono_ms);
+		sqlite3_bind_text(st, 3, boot_id, -1, SQLITE_TRANSIENT);
+		if (sqlite3_step(st) != SQLITE_DONE) {
+			sqlite3_finalize(st);
+			exec(s->db, "ROLLBACK");
+			return -1;
+		}
+		changed += sqlite3_changes(s->db);
+		sqlite3_finalize(st);
+	}
+	return exec(s->db, "COMMIT") == 0 ? changed : -1;
+}
+
 int64_t ap_store_next_wall_ms(struct ap_store *s, int64_t now_ms)
 {
 	int64_t newest = 0;

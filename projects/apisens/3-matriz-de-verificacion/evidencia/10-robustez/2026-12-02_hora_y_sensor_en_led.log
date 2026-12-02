@@ -1,0 +1,29 @@
+# 2 dic 2026 (cierre) — Hora sin Internet y LED cuando el sensor no mide (pedidos del equipo)
+
+## LED del nodo con el sensor desconectado (reportado por el equipo)
+Al soltar el DT del HX711 el LED parpadeaba, pero «por ratos volvía a verde». Causa: el nodo solo contaba
+como «la Pi me consultó» las respuestas con dato (2.05); con el sensor fuera responde 5.03, así que a los
+30 s creía que la Pi se había caído (rojo rápido) y volvía a verde con la consulta de salud de cada 60 s.
+Corrección (firmware común): cualquier consulta de la Pi cuenta; además el nodo vigila su propio sensor:
+si lleva 10 s sin una medición aceptada, el LED parpadea en rojo hasta que vuelva (common/src/gateway.c).
+node_temp 17.14 %, node_weight 17.20 %, 0 advertencias, flasheados ("Hash of data verified"); los dos en la
+red y leídos por la web. Pendiente: confirmación a la vista con el DT suelto.
+
+## Hora sin Internet
+En esta red la Pi no sincroniza la hora (System clock synchronized: no).
+Cambios en apisensd:
+- Al arrancar, si el reloj quedó antes de la última medición guardada, lo adelanta hasta ella
+  (clock_floor): tras un corte, el error se limita al tiempo que estuvo apagada.
+- Si la hora cambia mientras corre (celular o red), re-fecha las mediciones y eventos de este arranque con
+  el reloj monotónico (ap_store_redate_boot). Prueba nueva U-06 redate_this_boot_after_clock_fix.
+Pruebas: WSL y Pi U-06 7/7 (58 comprobaciones), U-01…U-12 y U-10 en verde, Valgrind sin errores.
+
+### Prueba en el equipo (apisensd instalado por una persona, 16:02)
+### 2026-12-02T16:03:31-05:00 (hora de la Pi)
+System clock synchronized: no
+Pi atrasada 78 s respecto al PC
+última lectura antes:  1796245408230 (16:03:28)
+POST /api/time (hora del PC, como lo hace la página del celular):
+{"ok":true,"set":true,"diff_s":81,"reason":"hora tomada del celular"}
+última lectura después: 1796245498842 (16:04:58); ahora en la Pi 16:05:00
+EVENTO apisensd clock: reloj corregido +81 s; 392 registros de este arranque re-fechados

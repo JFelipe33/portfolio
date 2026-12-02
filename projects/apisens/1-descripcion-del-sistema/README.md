@@ -82,7 +82,7 @@ No se borran el sistema operativo, el firmware ni el emparejamiento de los nodos
 |---|---|
 | Verde fijo | Nodo conectado a la red |
 | Rojo tenue fijo | Nodo buscando la red |
-| Rojo intermitente | Hay un aviso activo de ese sensor, enviado por la Raspberry |
+| Rojo intermitente | Hay un aviso activo de ese sensor, enviado por la Raspberry, o el sensor del nodo lleva 10 s sin entregar mediciones (desconectado o dañado) |
 | Rojo intermitente rápido | El nodo lleva 30 s sin recibir consultas de la Raspberry: la Raspberry, su radio o el servicio no están funcionando |
 | Azul fijo, en la placa de radio (RCP) | La Raspberry está usando la radio y llegan datos de los nodos |
 | Rojo intermitente, en el RCP | Durante 30 s la Raspberry no ha usado la radio (apagada o sin servicio de red) o no ha llegado ningún dato de los nodos |
@@ -134,4 +134,5 @@ Como recomienda el enunciado, el equipo prefirió herramientas nativas, con poca
 ## Consideraciones para un prototipo más avanzado
 
 - **Periodos de medición y envío.** En este prototipo, los nodos leen sus sensores cada 1 a 2 s y la Raspberry consulta cada nodo cada 5 s. Así el funcionamiento se puede ver en pocos minutos durante una demostración. La temperatura y el peso de una colmena cambian en minutos u horas, así que en un producto convendría medir cada 30 s y enviar cada 5 min, o de inmediato ante un cambio grande. Eso reduce el tráfico de radio, las escrituras en la base de datos y el consumo de energía.
+- **Reloj con pila.** La Raspberry no tiene reloj propio: sin Internet, al arrancar toma la hora de la última medición guardada y la corrige cuando un celular abre la página; al corregirla, vuelve a fechar las mediciones de ese arranque con su reloj interno. Un módulo RTC con pila (por ejemplo, DS3231 por I2C) daría la hora exacta incluso después de un corte largo.
 - **Consumo de energía.** Los periodos más largos abren la posibilidad de nodos con batería, que duermen entre envíos. La estimación del consumo de cada parte, hecha con las hojas de datos de los componentes, está en el [análisis de consumo](analisis-de-consumo.md).

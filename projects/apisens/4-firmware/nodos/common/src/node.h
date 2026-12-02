@@ -40,9 +40,12 @@ bool alert_is_active(void);
 bool alert_blink_phase(void);
 void led_refresh(void); /* main.c: redraw the LED */
 
-/* No request from the Raspberry for a while -> fast red blink (gateway.c) */
+/* gateway.c: no request from the Raspberry for a while -> fast red blink;
+ * the node's sensor gives no reading -> red blink until it comes back
+ */
 void gateway_seen(void);
 bool gateway_lost(void);
+bool sensor_fault(void);
 bool gateway_blink_phase(void);
 
 #endif

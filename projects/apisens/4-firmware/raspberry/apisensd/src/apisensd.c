@@ -97,6 +97,40 @@ static int64_t wall_ms(void)
 	return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
+/* RF-14 without a battery clock (RTC). At start, the Pi's clock may be behind the
+ * data already stored (power cut: systemd restores an old saved time); it is
+ * moved up to the newest row, so the error is at most the time it was off.
+ * While running, a correction of the clock (phone or network time) re-dates the
+ * rows of this boot from the monotonic clock (ap_store_redate_boot).
+ */
+#define CLOCK_JUMP_MS 2000
+
+static void event(struct ap_store *db, const char *node, const char *kind, const char *detail);
+
+static bool clock_synced(void)
+{
+	return access("/run/systemd/timesync/synchronized", F_OK) == 0;
+}
+
+static void clock_floor(struct ap_store *db)
+{
+	int64_t now = wall_ms(), newest = ap_store_next_wall_ms(db, now);
+	struct timespec ts = { .tv_sec = (time_t)(newest / 1000), .tv_nsec = (long)(newest % 1000) * 1000000 };
+	char d[128];
+
+	if (clock_synced() || newest <= now + 1000) {
+		return;
+	}
+	if (clock_settime(CLOCK_REALTIME, &ts) != 0) {
+		printf("AVISO reloj %.0f s detras del ultimo dato y sin permiso para ajustarlo\n",
+		       (newest - now) / 1000.0);
+		return;
+	}
+	snprintf(d, sizeof(d), "reloj adelantado %.0f s hasta el ultimo dato guardado (sin hora de red)",
+		 (newest - now) / 1000.0);
+	event(db, "apisensd", "clock", d);
+}
+
 static void read_boot_id(void)
 {
 	FILE *f = fopen("/proc/sys/kernel/random/boot_id", "r");
@@ -1491,7 +1525,9 @@ int main(int argc, char **argv)
 	printf("apisensd iniciado: %s / %s, cada %u s, nodos temp=[%s] peso=[%s], web :%u (%s), %s, boot %s\n",
 	       cfg.apiary, cfg.hive, cfg.poll_s, cfg.node_temp, cfg.node_weight, port, webdir,
 	       live.configured ? "configurado" : "MODO INSTALACION (sin configurar)", boot_id);
+	clock_floor(db);
 	event(db, "apisensd", "service", "iniciado");
+	int64_t clock_off = wall_ms() - mono_ms();
 	/* F10: tell systemd we run (Type=notify); then WATCHDOG=1 every cycle */
 	(void)ap_notify(live.configured ? "READY=1\nSTATUS=Leyendo los sensores"
 					: "READY=1\nSTATUS=Modo instalacion: esperando el asistente");
@@ -1504,6 +1540,17 @@ int main(int argc, char **argv)
 	while (!stop && cycles != 0) {
 		double c0 = ap_web_now_mono_s(), cms;
 		bool reload;
+		int64_t off = wall_ms() - mono_ms();
+
+		if (llabs(off - clock_off) > CLOCK_JUMP_MS) { /* the clock was corrected */
+			char d[128];
+			int n = ap_store_redate_boot(db, boot_id, wall_ms(), mono_ms());
+
+			snprintf(d, sizeof(d), "reloj corregido %+.0f s; %d registros de este arranque re-fechados",
+				 (off - clock_off) / 1000.0, n);
+			event(db, "apisensd", "clock", d);
+		}
+		clock_off = off;
 
 		/* settings saved from the web: new names and thresholds take effect now */
 		pthread_mutex_lock(&live.mu);

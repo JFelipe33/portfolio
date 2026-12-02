@@ -37,7 +37,7 @@ En la página, en la sección **Calibración de la báscula**:
 | --- | --- |
 | Verde fija | Todo bien, conectado |
 | Roja tenue fija | Buscando la red: espere o acerque el sensor al equipo |
-| **Roja parpadeando** | **Hay un aviso** de ese sensor: abra la página para ver cuál |
+| **Roja parpadeando** | **Hay un aviso** de ese sensor, o el sensor no está midiendo: abra la página para ver cuál |
 | **Roja parpadeando rápido** | **El sensor no se comunica con el equipo ApiSens**: revise que el equipo esté encendido |
 | Apagada | Sin energía |
 

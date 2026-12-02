@@ -130,6 +130,7 @@ static int env_temp_get(struct coap_resource *res, struct coap_packet *req,
 	if (r != 0) {
 		return r < 0 ? r : 0;
 	}
+	gateway_seen(); /* any request from the Raspberry counts, with or without a reading */
 	peer_str(addr, peer, sizeof(peer));
 
 	if (max_age == 0) {
@@ -163,7 +164,6 @@ static int env_temp_get(struct coap_resource *res, struct coap_packet *req,
 	}
 
 	bin2hex(cbor, n, hex, sizeof(hex));
-	gateway_seen();
 	LOG_INF("GET /env/temp from %s%s: 2.05, %.2f C, %llds old, Max-Age %u (CBOR %s)", peer,
 		obs == 0 ? " (observe)" : obs == 1 ? " (cancel)" : "", (double)reading.t,
 		(now - reading.at_ms) / MSEC_PER_SEC, max_age, hex);

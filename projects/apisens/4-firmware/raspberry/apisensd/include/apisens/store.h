@@ -47,6 +47,13 @@ int ap_store_add_event(struct ap_store *s, const struct ap_event_row *e);
  */
 int64_t ap_store_next_wall_ms(struct ap_store *s, int64_t now_ms);
 
+/* The wall clock was corrected (phone or network time): re-date the rows of
+ * this boot from their monotonic time, which the correction does not touch:
+ * wall = now_wall_ms - (now_mono_ms - mono_ms). Rows of earlier boots stay.
+ * Returns the number of rows changed, or -1.
+ */
+int ap_store_redate_boot(struct ap_store *s, const char *boot_id, int64_t now_wall_ms, int64_t now_mono_ms);
+
 /* Newest readings of one kind (newest first), up to cap; returns how many, or -1 */
 int ap_store_last_readings(struct ap_store *s, const char *kind, struct ap_reading_row *out,
 			   size_t cap);
