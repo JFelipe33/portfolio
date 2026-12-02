@@ -124,3 +124,8 @@ Como recomienda el enunciado, el equipo prefirió herramientas nativas, con poca
 - **Arranque y supervisión:** systemd inicia `otbr-agent`, `apisensd` y la red Wi-Fi propia. Si `apisensd` falla o deja de responder, su watchdog lo reinicia.
 - **Nodos:** firmware en C sobre Zephyr RTOS, adaptado de los laboratorios del curso de IoT.
 - **Pruebas:** un framework mínimo de pruebas en C para `apisensd`, ztest para el firmware de Zephyr, Valgrind y `strace`. El detalle está en la [matriz de verificación](../3-matriz-de-verificacion/).
+
+## Consideraciones para un prototipo más avanzado
+
+- **Periodos de medición y envío.** En este prototipo, los nodos leen sus sensores cada 1 a 2 s y la Raspberry consulta cada nodo cada 5 s. Así el funcionamiento se puede ver en pocos minutos durante una demostración. La temperatura y el peso de una colmena cambian en minutos u horas, así que en un producto convendría medir cada 30 s y enviar cada 5 min, o de inmediato ante un cambio grande. Eso reduce el tráfico de radio, las escrituras en la base de datos y el consumo de energía.
+- **Consumo de energía.** Los periodos más largos abren la posibilidad de nodos con batería, que duermen entre envíos. La estimación del consumo de cada parte se basa en las hojas de datos de los componentes.
