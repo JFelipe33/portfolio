@@ -39,7 +39,7 @@ struct vec_mensaje {
 	uint16_t seq;
 	const struct vec_campo *campos;
 	size_t n_campos;
-	const int16_t *muestras; /* solo AUDIO */
+	const int32_t *muestras; /* solo AUDIO: PCM de 24 bits */
 	size_t n_muestras;
 	const uint8_t *carga;
 	size_t n_carga;

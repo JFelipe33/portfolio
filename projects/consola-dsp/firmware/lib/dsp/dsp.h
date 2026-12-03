@@ -2,7 +2,7 @@
  * Procesamiento de un bloque de audio (la ruta dura del APPCPU).
  *
  * Cadena por bloque (diseno.md §6):
- *   16 bits → Q31 → preamplificación (con rampa) → 5 biquads DF-I en serie, estados
+ *   24 bits → Q31 → preamplificación (con rampa) → 5 biquads DF-I en serie, estados
  *   por canal → volumen (con rampa) × rampa de silencio → saturación → 32 bits (I2S).
  *
  * Por qué así:
@@ -35,6 +35,7 @@
 #ifndef CONSOLA_DSP_H_
 #define CONSOLA_DSP_H_
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "config/consola_config.h"
@@ -112,7 +113,8 @@ void dsp_iniciar(struct dsp_estado *st);
 
 /*
  * Procesa un bloque de CONSOLA_MUESTRAS_POR_BLOQUE tramas de CONSOLA_CANALES canales,
- * intercaladas. `entrada` en PCM de 16 bits, o NULL si el búfer está vacío.
+ * intercaladas. `entrada` en PCM de 24 bits empaquetado (3 bytes little endian por
+ * muestra, el formato del enlace y del búfer), o NULL si el búfer está vacío.
  * `salida` en 32 bits con signo, justificados a la izquierda (el formato del I2S).
  * Ruta dura: sin double, divisiones, libm ni malloc.
  *
@@ -122,7 +124,7 @@ void dsp_iniciar(struct dsp_estado *st);
  * bloque podría mezclar coeficientes viejos y nuevos.
  */
 void dsp_procesar_bloque(struct dsp_estado *st, const struct dsp_banco *banco,
-			 const int16_t *entrada, int32_t *salida);
+			 const uint8_t *entrada, int32_t *salida);
 
 /*
  * Igual, con `n_bandas` biquads por muestra (0..DSP_BANDAS_MAX; se limita): las
@@ -130,9 +132,33 @@ void dsp_procesar_bloque(struct dsp_estado *st, const struct dsp_banco *banco,
  * dsp_procesar_bloque equivale a n_bandas = CONSOLA_NUM_BANDAS.
  */
 void dsp_procesar_bloque_n(struct dsp_estado *st, const struct dsp_banco *banco,
-			   const int16_t *entrada, int32_t *salida, uint32_t n_bandas);
+			   const uint8_t *entrada, int32_t *salida, uint32_t n_bandas);
 
-/* ---- Conversiones (16 bits ↔ Q31 ↔ 32 bits) ---------------------------------------- */
+/* ---- Conversiones (16 / 24 bits ↔ Q31 ↔ 32 bits) ----------------------------------- */
+
+/* Una muestra de 24 bits empaquetada (3 bytes little endian) a Q31 (justificada a la izquierda). */
+static inline int32_t dsp_s24_a_q31(const uint8_t *p)
+{
+	return (int32_t)(((uint32_t)p[0] << 8) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 24));
+}
+
+/* Q31 a 24 bits empaquetados (se descartan los 8 bits bajos, sin redondeo). */
+static inline void dsp_q31_a_s24(int32_t x, uint8_t *p)
+{
+	const uint32_t u = (uint32_t)x;
+
+	p[0] = (uint8_t)(u >> 8);
+	p[1] = (uint8_t)(u >> 16);
+	p[2] = (uint8_t)(u >> 24);
+}
+
+/* `n` muestras de 16 bits a 24 bits empaquetados (x · 2^8): el tono de prueba y las pruebas. */
+static inline void dsp_s16_a_s24(const int16_t *x, size_t n, uint8_t *salida)
+{
+	for (size_t i = 0; i < n; i++) {
+		dsp_q31_a_s24((int32_t)((uint32_t)(int32_t)x[i] << 16), &salida[3u * i]);
+	}
+}
 
 static inline int32_t dsp_s16_a_q31(int16_t x)
 {

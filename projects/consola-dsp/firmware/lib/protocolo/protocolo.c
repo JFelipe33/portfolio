@@ -52,17 +52,25 @@ static int16_t leer_i16(const uint8_t *p)
 	return (u >= 0x8000u) ? (int16_t)((int32_t)u - 0x10000) : (int16_t)u;
 }
 
-void proto_pcm_a_bytes(const int16_t *muestras, size_t n, uint8_t *bytes)
+void proto_pcm_a_bytes(const int32_t *muestras, size_t n, uint8_t *bytes)
 {
 	for (size_t i = 0; i < n; i++) {
-		poner_i16(&bytes[2u * i], muestras[i]);
+		const uint32_t u = (uint32_t)muestras[i];
+
+		bytes[3u * i] = (uint8_t)u;
+		bytes[3u * i + 1u] = (uint8_t)(u >> 8);
+		bytes[3u * i + 2u] = (uint8_t)(u >> 16);
 	}
 }
 
-void proto_bytes_a_pcm(const uint8_t *bytes, size_t n, int16_t *muestras)
+void proto_bytes_a_pcm(const uint8_t *bytes, size_t n, int32_t *muestras)
 {
 	for (size_t i = 0; i < n; i++) {
-		muestras[i] = leer_i16(&bytes[2u * i]);
+		const uint32_t u = (uint32_t)bytes[3u * i] | ((uint32_t)bytes[3u * i + 1u] << 8) |
+				   ((uint32_t)bytes[3u * i + 2u] << 16);
+
+		/* Extensión de signo desde el bit 23. */
+		muestras[i] = (int32_t)(u ^ 0x800000u) - 0x800000;
 	}
 }
 

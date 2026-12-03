@@ -32,7 +32,7 @@ SUITE(protocolo_vectores);
 
 static uint8_t buf_trama[PROTO_TRAMA_MAX];
 static uint8_t salida[PROTO_LINEA_MAX + 64];
-static int16_t muestras[CONSOLA_MUESTRAS_POR_BLOQUE * CONSOLA_CANALES];
+static int32_t muestras[CONSOLA_MUESTRAS_POR_BLOQUE * CONSOLA_CANALES];
 
 /* ---- Campos por nombre ------------------------------------------------------------ */
 
@@ -219,7 +219,7 @@ PRUEBA(protocolo_vectores, crc16)
 
 PRUEBA(protocolo_vectores, cobs)
 {
-	static uint8_t dec[2048];
+	static uint8_t dec[4096];
 
 	VERIFICAR(N_ELEM(vec_cobs_casos) > 0u);
 	for (size_t i = 0; i < N_ELEM(vec_cobs_casos); i++) {

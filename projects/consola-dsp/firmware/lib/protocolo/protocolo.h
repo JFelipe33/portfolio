@@ -29,18 +29,18 @@
 
 /* ---- Constantes de la trama (protocolo.md §3) ------------------------------------- */
 
-#define PROTO_VERSION 1u
+#define PROTO_VERSION 2u /* 2: AUDIO en PCM de 24 bits */
 
 #define PROTO_DELIMITADOR 0x00u
 #define PROTO_CABECERA_BYTES 5u /* tipo (1) + secuencia (2) + longitud (2) */
 #define PROTO_CRC_BYTES 2u
 #define PROTO_SOBRECARGA_BYTES (PROTO_CABECERA_BYTES + PROTO_CRC_BYTES)
 
-/* Carga más grande: un bloque de audio (1764 B con los valores del diseño). */
+/* Carga más grande: un bloque de audio (2646 B con los valores del diseño). */
 #define PROTO_CARGA_MAX CONSOLA_BYTES_POR_BLOQUE
-/* Trama sin COBS más grande (cabecera + carga + CRC): 1771 B. */
+/* Trama sin COBS más grande (cabecera + carga + CRC): 2653 B. */
 #define PROTO_TRAMA_MAX (PROTO_SOBRECARGA_BYTES + PROTO_CARGA_MAX)
-/* Bytes en el enlace para la trama más grande, con COBS y el 0x00 final: 1779 B. */
+/* Bytes en el enlace para la trama más grande, con COBS y el 0x00 final: 2665 B. */
 #define PROTO_LINEA_MAX (PROTO_COBS_MAX(PROTO_TRAMA_MAX) + 1u)
 
 /* Cargas de los mensajes de control (protocolo.md §4). */
@@ -196,7 +196,7 @@ struct proto_ack {
 struct proto_audio {
 	/*
 	 * CONSOLA_BYTES_POR_BLOQUE bytes: CONSOLA_MUESTRAS_POR_BLOQUE pares (izquierda,
-	 * derecha) de int16 little endian. Al decodificar apunta dentro del búfer de la
+	 * derecha) de PCM de 24 bits con signo, 3 bytes little endian cada muestra. Al decodificar apunta dentro del búfer de la
 	 * trama (sin copia): vale hasta la próxima llamada al decodificador.
 	 */
 	const uint8_t *pcm;
@@ -235,9 +235,9 @@ size_t proto_codificar(const struct proto_msg *m, uint8_t *salida, size_t cap);
 size_t proto_trama_codificar(uint8_t tipo, uint16_t seq, const uint8_t *carga, size_t n,
 			     uint8_t *salida, size_t cap);
 
-/* Muestras int16 intercaladas (izq., der.) a bytes little endian, y al revés. */
-void proto_pcm_a_bytes(const int16_t *muestras, size_t n, uint8_t *bytes);
-void proto_bytes_a_pcm(const uint8_t *bytes, size_t n, int16_t *muestras);
+/* Muestras de 24 bits (int32 en −2^23 … 2^23 − 1) intercaladas a 3 bytes little endian, y al revés. */
+void proto_pcm_a_bytes(const int32_t *muestras, size_t n, uint8_t *bytes);
+void proto_bytes_a_pcm(const uint8_t *bytes, size_t n, int32_t *muestras);
 
 /* ---- Decodificación por flujo de bytes ----------------------------------------- */
 

@@ -2,7 +2,7 @@
  * Batería de consola_config.h: que los valores derivados salgan de los primarios y que
  * la tabla de bandas sea coherente.
  *
- * No se comparan las cifras del diseño (1764 B, 10 ms) como constantes: cambiar la
+ * No se comparan las cifras del diseño (2646 B, 10 ms) como constantes: cambiar la
  * configuración no debe obligar a tocar las pruebas. Lo que se comprueba son las
  * relaciones, que valen para cualquier configuración válida.
  */
@@ -20,7 +20,7 @@ PRUEBA(config, bloque_derivado_de_primarios)
 	VERIFICAR_IGUAL(CONSOLA_BYTES_POR_BLOQUE,
 			CONSOLA_MUESTRAS_POR_BLOQUE * CONSOLA_CANALES * CONSOLA_BYTES_POR_MUESTRA);
 	VERIFICAR_IGUAL(CONSOLA_BUFER_BYTES, CONSOLA_BUFER_BLOQUES * CONSOLA_BYTES_POR_BLOQUE);
-	/* Un bloque es un número entero de tramas estéreo de 16 bits. */
+	/* Un bloque es un número entero de tramas estéreo de 24 bits. */
 	VERIFICAR_IGUAL(CONSOLA_BYTES_POR_BLOQUE % (CONSOLA_CANALES * CONSOLA_BYTES_POR_MUESTRA),
 			0);
 }

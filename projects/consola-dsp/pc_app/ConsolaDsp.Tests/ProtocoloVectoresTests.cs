@@ -160,7 +160,7 @@ public class ProtocoloVectoresTests
             (ushort)b.GetProperty("q_mil").GetInt32());
         return (TipoMensaje)codigo switch
         {
-            TipoMensaje.Audio => new MensajeAudio(c.GetProperty("muestras").EnumerateArray().Select(x => (short)x.GetInt32()).ToArray()),
+            TipoMensaje.Audio => new MensajeAudio(c.GetProperty("muestras").EnumerateArray().Select(x => x.GetInt32()).ToArray()),
             TipoMensaje.SetBanda => new MensajeSetBanda((byte)I("banda"), Banda(c)),
             TipoMensaje.SetVolumen => new MensajeSetVolumen((byte)I("volumen_pct"), (byte)I("bypass")),
             TipoMensaje.Silencio => new MensajeSilencio((byte)I("activo")),
@@ -186,7 +186,7 @@ public class ProtocoloVectoresTests
 
     private static Dictionary<string, object> Campos(Mensaje m) => m switch
     {
-        MensajeAudio a => new() { ["muestras"] = a.Muestras.Select(x => (int)x).ToArray() },
+        MensajeAudio a => new() { ["muestras"] = a.Muestras.ToArray() },
         MensajeSetBanda s => new(Banda(s.Ajuste)) { ["banda"] = (int)s.Banda },
         MensajeSetVolumen v => new() { ["volumen_pct"] = (int)v.VolumenPct, ["bypass"] = (int)v.Bypass },
         MensajeSilencio s => new() { ["activo"] = (int)s.Activo },

@@ -32,7 +32,7 @@
 #include "ringbuf/ringbuf.h"
 
 #define CONSOLA_SHM_FIRMA 0x434F4E53u /* "CONS" */
-#define CONSOLA_SHM_VERSION 4u /* 3: tres bancos (S6); 4: diagnóstico de arranque del APPCPU */
+#define CONSOLA_SHM_VERSION 5u /* 3: tres bancos; 4: diagnóstico de arranque; 5: PCM de 24 bits */
 
 /*
  * Tres bancos: coef escribe siempre uno que no es ni el activo ni el último que el
@@ -105,7 +105,7 @@ struct consola_compartida {
 	_Atomic int32_t appcpu_arranque;
 	_Atomic int32_t appcpu_error;   /* código de error de Zephyr del paso que falló */
 
-	/* Muestras del búfer circular (int16 intercaladas), las ranuras de `rb`. */
+	/* Muestras del búfer circular (PCM de 24 bits empaquetado, como en el enlace), las ranuras de `rb`. */
 	uint8_t datos[CONSOLA_BUFER_BYTES] __aligned(4);
 };
 

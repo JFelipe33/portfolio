@@ -40,7 +40,7 @@ public class EnlaceTests
 
     private sealed class Silencio : IFuenteBloques
     {
-        public bool Siguiente(short[] destino)
+        public bool Siguiente(int[] destino)
         {
             Array.Clear(destino);
             return true;
@@ -60,8 +60,8 @@ public class EnlaceTests
 
     private void Placa(Mensaje m) => _s.AlRecibir(Trama.Enlace(m, _seqPlaca++));
 
-    private static MensajeEstado Estado(uint sesion) => new(1, 0, 50, 0, sesion, Config.FsHz, Config.BytesAudio,
-        44100, 22932, Config.NumBandas, Enumerable.Range(0, Config.NumBandas).Select(AjusteBanda.PorOmision).ToArray());
+    private static MensajeEstado Estado(uint sesion) => new(MensajeEstado.VersionProtocolo, 0, 50, 0, sesion, Config.FsHz, Config.BytesAudio,
+        25 * Config.BytesAudio, 13 * Config.BytesAudio, Config.NumBandas, Enumerable.Range(0, Config.NumBandas).Select(AjusteBanda.PorOmision).ToArray());
 
     /// <summary>Conecta y devuelve el seq del CONECTAR aceptado.</summary>
     private ushort Conectar()
@@ -133,7 +133,7 @@ public class EnlaceTests
 
     private sealed class FuenteDanada : IFuenteBloques
     {
-        public bool Siguiente(short[] destino) => throw new EndOfStreamException("WAV truncado");
+        public bool Siguiente(int[] destino) => throw new EndOfStreamException("WAV truncado");
     }
 
     [Fact]

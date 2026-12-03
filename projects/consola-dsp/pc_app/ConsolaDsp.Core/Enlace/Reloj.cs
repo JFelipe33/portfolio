@@ -15,9 +15,9 @@ public sealed class RelojSistema : IReloj
     public long AhoraMs => _sw.ElapsedMilliseconds;
 }
 
-/// <summary>Fuente de bloques de audio ya convertidos: 882 muestras (441 estéreo) por bloque.</summary>
+/// <summary>Fuente de bloques de audio ya convertidos: 882 muestras de 24 bits (441 estéreo) por bloque.</summary>
 public interface IFuenteBloques
 {
     /// <summary>Llena <paramref name="destino"/> con el bloque siguiente; false al terminar.</summary>
-    bool Siguiente(short[] destino);
+    bool Siguiente(int[] destino);
 }

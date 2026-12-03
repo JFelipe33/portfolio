@@ -17,19 +17,20 @@ from dataclasses import dataclass, field
 FS_HZ = 44100
 MUESTRAS_POR_BLOQUE = 441
 CANALES = 2
-BYTES_AUDIO = MUESTRAS_POR_BLOQUE * CANALES * 2  # 1764
+BYTES_POR_MUESTRA = 3  # PCM de 24 bits, little endian (protocolo v2)
+BYTES_AUDIO = MUESTRAS_POR_BLOQUE * CANALES * BYTES_POR_MUESTRA  # 2646
 BUFER_BLOQUES = 25
 ARRANQUE_BLOQUES = 13
 NUM_BANDAS = 5
 PRESETS_FABRICA = 4
 PRESETS_USUARIO = 4
-VERSION = 1
+VERSION = 2
 PRESET_NINGUNO = 0xFF  # en ESTADO: ningún preset sin cambios
 
 CABECERA = 5
 CRC = 2
 SOBRECARGA = CABECERA + CRC
-TRAMA_MAX = SOBRECARGA + BYTES_AUDIO  # 1771
+TRAMA_MAX = SOBRECARGA + BYTES_AUDIO  # 2653
 
 SHELF_BAJO, PICO, SHELF_ALTO = 0, 1, 2
 # (tipo, f0 mínima, f0 máxima, q mínima, q máxima), de graves a agudos.
@@ -165,7 +166,7 @@ def largo_carga(nombre: str) -> int:
 def empaquetar(nombre: str, campos: dict) -> bytes:
     """Carga de un mensaje a partir de sus campos (nombres de protocolo.md §4)."""
     if nombre == "AUDIO":
-        return struct.pack(f"<{len(campos['muestras'])}h", *campos["muestras"])
+        return b"".join((int(v) & 0xFFFFFF).to_bytes(3, "little") for v in campos["muestras"])
     if nombre == "ESTADO":
         banderas = (1 if campos["silencio"] else 0) | (2 if campos["bypass"] else 0)
         valores = dict(campos, banderas=banderas)
@@ -193,7 +194,8 @@ def interpretar(tipo: int, carga: bytes) -> tuple[int, dict]:
     if len(carga) != largo_carga(nombre):
         return RES_LONGITUD, {}
     if nombre == "AUDIO":
-        return RES_OK, {"muestras": list(struct.unpack(f"<{BYTES_AUDIO // 2}h", carga))}
+        return RES_OK, {"muestras": [int.from_bytes(carga[i:i + 3], "little", signed=True)
+                                     for i in range(0, BYTES_AUDIO, 3)]}
     if nombre == "ESTADO":
         n = struct.calcsize(FORMATO_ESTADO)
         v = dict(zip(CAMPOS_ESTADO, struct.unpack(FORMATO_ESTADO, carga[:n])))

@@ -8,7 +8,7 @@
  * hay ahora (protocolo.md §7: el límite puede ser más nuevo, nunca más viejo).
  *
  * Es el único que escribe en la UART: una trama a la vez por sondeo (uart_poll_out);
- * las tramas de la placa son cortas (≤ 70 B, < 0,25 ms a 3 Mbaud).
+ * las tramas de la placa son cortas (≤ 70 B, < 0,18 ms a 4 Mbaud).
  */
 
 #include <string.h>

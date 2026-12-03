@@ -61,7 +61,7 @@ def mensajes(lista: list, prefijo: str) -> tuple[str, str]:
         muestras, n_muestras = "NULL", 0
         if "muestras" in m.get("campos", {}):
             valores = m["campos"]["muestras"]
-            aux.append(f"static const int16_t {nom}_muestras[] = {{" +
+            aux.append(f"static const int32_t {nom}_muestras[] = {{" +
                        ", ".join(str(v) for v in valores) + "};\n")
             muestras, n_muestras = f"{nom}_muestras", len(valores)
         resultado = cadena(m["resultado"]) if "resultado" in m else "NULL"

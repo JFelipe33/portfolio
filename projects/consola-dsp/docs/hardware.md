@@ -18,7 +18,7 @@
 | I2S LRCK / WS (reloj de palabra, 44,1 kHz) | 13 | `LCK` (o `LRCK`) del PCM5102A |
 | I2S DATA | 14 | `DIN` del PCM5102A |
 | XSMT (alto = sonando, bajo = silencio) | 21 | `XSMT` del PCM5102A, con 10 kΩ a GND |
-| UART0 TX / RX (enlace con el PC a 3 Mbaud) | 43 / 44 | puente CH343 de la placa (ya cableado) |
+| UART0 TX / RX (enlace con el PC a 4 Mbaud) | 43 / 44 | puente CH343 de la placa (ya cableado) |
 | USB D− / D+ (consola y grabación) | 19 / 20 | conector USB de la placa (ya cableado) |
 
 No usar: GPIO 26–37 (flash y PSRAM de la N16R8) ni 0, 3, 45 y 46 (pines de arranque). Los pines están definidos en `firmware/boards/esp32s3_devkitc_appcpu.overlay` (I2S y XSMT) y `firmware/boards/esp32s3_devkitc_procpu.overlay` (UART0 y consola).
@@ -46,7 +46,7 @@ ESP32-S3                PCM5102A
 
 - 44,1 kHz, estéreo, palabras de 32 bits en formato I2S (Philips), BCK = 64 × fs.
 - La placa es maestra de los dos relojes; no hay MCLK.
-- 32 bits es la máxima resolución que acepta el PCM5102A. El audio llega del PC en 16 bits (calidad CD) y se procesa en 32 bits (ver `diseno.md` §11).
+- 32 bits es la máxima resolución que acepta el PCM5102A. El audio llega del PC en 24 bits y se procesa en 32 bits (ver `diseno.md` §11).
 
 ## Estado seguro
 

@@ -3,8 +3,8 @@
  *
  * Las tramas pasan por el camino real: se codifican con COBS y CRC y se entregan al
  * decodificador por flujo, que llama al despacho. Lo esperado se calcula aparte, con
- * la definición de protocolo.md §5 y §7 (R = bloques aceptados × 1764, L = (leídos +
- * capacidad) × 1764, ACK solo para órdenes y tipos desconocidos, AUDIO en cualquier
+ * la definición de protocolo.md §5 y §7 (R = bloques aceptados × 2646, L = (leídos +
+ * capacidad) × 2646, ACK solo para órdenes y tipos desconocidos, AUDIO en cualquier
  * sesión).
  */
 
@@ -63,7 +63,7 @@ static const struct despacho_ops ops_falso = {falso_orden, falso_responder};
 static uint8_t linea[PROTO_LINEA_MAX];
 static uint8_t trama_dec[PROTO_TRAMA_MAX];
 static uint8_t memoria_rb[CAP * BLQ];
-static int16_t pcm[N_MUESTRAS];
+static int32_t pcm[N_MUESTRAS];
 static uint8_t pcm_bytes[BLQ];
 
 static void entregar(struct despacho *d, size_t n)
@@ -98,12 +98,12 @@ static void pasar_crudo(struct despacho *d, uint8_t tipo, uint16_t seq, const ui
 	entregar(d, proto_trama_codificar(tipo, seq, carga, n, linea, sizeof(linea)));
 }
 
-static void pasar_audio(struct despacho *d, uint16_t seq, int16_t base)
+static void pasar_audio(struct despacho *d, uint16_t seq, int32_t base)
 {
 	struct proto_msg m;
 
 	for (unsigned int i = 0; i < N_MUESTRAS; i++) {
-		pcm[i] = (int16_t)(base + (int16_t)i);
+		pcm[i] = base + (int32_t)i * 9001 - 4000000; /* usa los 24 bits */
 	}
 	proto_pcm_a_bytes(pcm, N_MUESTRAS, pcm_bytes);
 	memset(&m, 0, sizeof(m));
@@ -137,18 +137,22 @@ PRUEBA(despacho, audio_y_credito_coherente)
 	despacho_iniciar(&d, &rb, &ops_falso, &f);
 
 	for (unsigned int k = 0; k < CAP + 2; k++) {
-		pasar_audio(&d, (uint16_t)(0xFFF0u + k), (int16_t)(100 * k));
+		pasar_audio(&d, (uint16_t)(0xFFF0u + k), (int32_t)(100 * k));
 	}
 	VERIFICAR_IGUAL(d.cont.audio_aceptado, CAP);
 	VERIFICAR_IGUAL(d.cont.audio_lleno, 2);
 	VERIFICAR_IGUAL(f.n_resp, 0); /* AUDIO no se confirma */
 
-	/* El primer bloque llegó en int16 nativo, idéntico al enviado. */
-	const int16_t *primero = consola_rb_mirar(&rb);
+	/* El primer bloque llegó en el mismo PCM de 24 bits, idéntico al enviado. */
+	const uint8_t *primero = consola_rb_mirar(&rb);
+	static int32_t leido[N_MUESTRAS];
 
 	VERIFICAR(primero != NULL);
-	VERIFICAR_IGUAL(primero[0], 0);
-	VERIFICAR_IGUAL((uint16_t)primero[N_MUESTRAS - 1], (uint16_t)(N_MUESTRAS - 1));
+	if (primero != NULL) {
+		proto_bytes_a_pcm(primero, N_MUESTRAS, leido);
+		VERIFICAR_IGUAL(leido[0], -4000000);
+		VERIFICAR_IGUAL(leido[N_MUESTRAS - 1], (int32_t)(N_MUESTRAS - 1) * 9001 - 4000000);
+	}
 
 	credito(&d, &c);
 	VERIFICAR_IGUAL(c.sesion, 0);

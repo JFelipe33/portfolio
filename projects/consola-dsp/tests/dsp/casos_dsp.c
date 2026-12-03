@@ -14,6 +14,7 @@
 #include "comun/prueba.h"
 #include "config/consola_config.h"
 #include "dsp/dsp.h"
+#include "pcm24.h"
 #include "eq_coef/eq_coef.h"
 
 #include <math.h>
@@ -88,7 +89,7 @@ static void llenar_seno(double f_hz, double amp, uint32_t *n0, int con_derecho)
 static void procesar(void)
 {
 	memcpy(anterior, salida, sizeof(salida));
-	dsp_procesar_bloque(&st, &banco, entrada, salida);
+	dsp_bloque16(&st, &banco, entrada, salida);
 }
 
 static int64_t dif(int64_t a, int64_t b)
@@ -138,6 +139,37 @@ PRUEBA(dsp, plano_a_volumen_maximo_es_transparente)
 	/* Pasado el primer bloque (rampa desde 0), la salida es la entrada · 2^16 · margen. */
 	for (unsigned int i = 0; i < N * C; i++) {
 		VERIFICAR(dif(salida[i], identidad_esperada(entrada[i])) <= TOL_IDENTIDAD);
+	}
+	VERIFICAR_IGUAL(st.saturaciones, 0u);
+}
+
+PRUEBA(dsp, entrada_de_24_bits)
+{
+	static uint8_t e24[N * C * CONSOLA_BYTES_POR_MUESTRA];
+	uint8_t m[3];
+
+	/* Ida y vuelta exacta y extensión de signo. */
+	for (int32_t v = -(1 << 23); v < (1 << 23); v += 4099) {
+		dsp_q31_a_s24((int32_t)((uint32_t)v << 8), m);
+		VERIFICAR_IGUAL(dsp_s24_a_q31(m), (int32_t)((uint32_t)v << 8));
+	}
+	/* Los 8 bits bajos de la entrada llegan a la salida: plano, volumen 100 %. */
+	ajustes_preset(0u, 100u);
+	dsp_iniciar(&st);
+	for (int b = 0; b < 3; b++) {
+		for (unsigned int i = 0; i < N * C; i++) {
+			const int32_t v = (int32_t)(i * 2654435761u % 16000000u) - 8000000;
+
+			dsp_q31_a_s24((int32_t)((uint32_t)v << 8), &e24[3u * i]);
+		}
+		dsp_procesar_bloque(&st, &banco, e24, salida);
+	}
+	for (unsigned int i = 0; i < N * C; i++) {
+		const double esperado = (double)dsp_s24_a_q31(&e24[3u * i]) *
+					((double)banco.preamp / (double)UNO_BANCO);
+
+		/* Dos productos Q31 cerca de la escala completa: hasta ±2 LSB cada uno. */
+		VERIFICAR(fabs((double)salida[i] - esperado) <= 2 * TOL_IDENTIDAD);
 	}
 	VERIFICAR_IGUAL(st.saturaciones, 0u);
 }
@@ -263,7 +295,7 @@ PRUEBA(dsp, bufer_vacio_baja_en_104_muestras_y_vuelve)
 
 	/* Búfer vacío: baja en R muestras, sin escalón, y queda en cero exacto. */
 	memcpy(anterior, salida, sizeof(salida));
-	dsp_procesar_bloque(&st, &banco, NULL, salida);
+	dsp_bloque16(&st, &banco, NULL, salida);
 	VERIFICAR_IGUAL(st.bloques_vacios, 1u);
 	int64_t previo = estable;
 
@@ -282,7 +314,7 @@ PRUEBA(dsp, bufer_vacio_baja_en_104_muestras_y_vuelve)
 		previo = salida[n * C];
 	}
 	/* Sigue vacío: todo el bloque en cero. */
-	dsp_procesar_bloque(&st, &banco, NULL, salida);
+	dsp_bloque16(&st, &banco, NULL, salida);
 	for (unsigned int i = 0; i < N * C; i++) {
 		VERIFICAR_IGUAL(salida[i], 0);
 	}
@@ -463,7 +495,7 @@ PRUEBA(dsp, cambio_de_banco_conserva_los_estados)
 	dsp_iniciar(&limpio);
 	limpio.preamp_actual = copia.preamp_actual;
 	limpio.volumen_actual = copia.volumen_actual;
-	dsp_procesar_bloque(&limpio, &banco_b, entrada, reiniciado);
+	dsp_bloque16(&limpio, &banco_b, entrada, reiniciado);
 	VERIFICAR(dif(reiniciado[0], salida[0]) > 1000);
 	VERIFICAR_IGUAL(st.saturaciones, 0u);
 }

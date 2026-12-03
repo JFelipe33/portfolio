@@ -33,14 +33,14 @@ Formato EARS: *cuando/mientras `<condición>`, el sistema deberá `<respuesta>` 
 | REQ-03 | Mientras se cambian coeficientes, el APPCPU no deberá procesar ningún bloque con una mezcla de coeficientes viejos y nuevos. | Firme | Un bloque mezclado produce un chasquido puntual; el siguiente bloque ya es correcto |
 | REQ-04 | Cuando llegue la orden SILENCIO, el sistema deberá bajar el pin XSMT en ≤ 5 ms. | Duro | Es la orden de seguridad del usuario: si no se cumple, la salida sigue sonando cuando se pidió silencio |
 | REQ-05 | Si el audio deja de alimentar el watchdog durante 30 ms, el hardware deberá llevar la salida al silencio sin depender del software. | Duro | Es el estado seguro ante un software colgado; no puede depender del software que falló |
-| REQ-06 | Mientras llegue audio por la UART, el PROCPU deberá vaciar el búfer circular de recepción de 8192 B antes de que se llene, de modo que nunca se desborde (≤ 27 ms a la velocidad máxima de la línea). | Firme | Si no se cumple se pierden bytes; el CRC descarta la trama y los créditos la recuperan, pero ese bloque falta |
+| REQ-06 | Mientras llegue audio por la UART, el PROCPU deberá vaciar el búfer circular de recepción de 8192 B antes de que se llene, de modo que nunca se desborde (≤ 20 ms a la velocidad máxima de la línea). | Firme | Si no se cumple se pierden bytes; el CRC descarta la trama y los créditos la recuperan, pero ese bloque falta |
 | REQ-07 | Mientras se reproduce con el PC en uso normal, el búfer de audio no deberá vaciarse (0 vacíos en 10 min). | Blando | Un vacío baja la salida a silencio con rampa: se oye un hueco, pero el sistema sigue cumpliendo REQ-01 |
 | REQ-08 | Cuando el audio deje de llegar (cable desconectado o aplicación cerrada), la salida deberá bajar a silencio en un bloque, sin ruido. | Firme | Lo que importa es que no haya ruido; unos milisegundos más no dañan nada |
 | REQ-09 | Cuando el usuario mueva un control, la aplicación deberá recibir la confirmación en ≤ 100 ms. | Blando | Interacción con una persona; además el tramo del PC (Windows) no es de tiempo real |
 
-El plazo de 27 ms de REQ-06 sale de llenar los 8192 B del búfer circular que llena la ISR de la UART (ADR-38) a la velocidad de la línea (8 bits de datos más arranque y parada):
+El plazo de 20 ms de REQ-06 sale de llenar los 8192 B del búfer circular que llena la ISR de la UART (ADR-38) a la velocidad de la línea (8 bits de datos más arranque y parada):
 
-$$t_{lleno} = \frac{8192 \times 10\ \text{bit}}{3 \times 10^{6}\ \text{bit/s}} = 27{,}3\ \text{ms}$$
+$$t_{lleno} = \frac{8192 \times 10\ \text{bit}}{4 \times 10^{6}\ \text{bit/s}} = 20{,}5\ \text{ms}$$
 
 La ISR, a su vez, debe vaciar la FIFO de 128 B de la UART antes de que se llene: salta con 64 B (umbral) y le quedan otros 64 B, $64 \times 10 / (3 \times 10^6) = 0{,}213$ ms.
 
@@ -50,10 +50,10 @@ Prioridad en Zephyr: número menor = más prioridad; "isr" está por encima de t
 
 | Tarea | Núcleo | Prio. | $T$ (ms) | $D$ (ms) | $C$ (ms) | $B$ (ms) | Origen de $C$ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `isr_uart` | PROCPU | isr | 0,213 | 0,213 | 0,021 | 0,005 | estimado: 64 B × 30 ciclos (FIFO por APB) + 3000 ciclos (ISR, `ring_buf_put`, `k_sem_give`) |
+| `isr_uart` | PROCPU | isr | 0,160 | 0,160 | 0,021 | 0,005 | estimado: 64 B × 30 ciclos (FIFO por APB) + 3000 ciclos (ISR, `ring_buf_put`, `k_sem_give`) |
 | `isr_temporizador` | PROCPU | isr | 1,000 | 10,000 | 0,005 | 0,005 | estimado |
 | `isr_ipm` | PROCPU | isr | 10,000 | 10,000 | 0,005 | 0,003 | estimado |
-| `enlace_rx` | PROCPU | 2 | 27,307 | 27,000 | 2,255 | 0,003 | estimado: 8192 B × 60 ciclos + 32 lotes de 256 B × 300 + 8 tramas × 5000 ciclos (búfer lleno, el peor caso) |
+| `enlace_rx` | PROCPU | 2 | 20,480 | 20,000 | 2,255 | 0,003 | estimado: 8192 B × 60 ciclos + 32 lotes de 256 B × 300 + 8 tramas × 5000 ciclos (búfer lleno, el peor caso) |
 | `coef` | PROCPU | 4 | 3,333 | 8,000 | 1,962 | 0,003 | estimado: `eq_banco_construir` (cookbook en double emulado, preamplificación en float) |
 | `enlace_tx` | PROCPU | 5 | 10,000 | 10,000 | 0,320 | 0,003 | estimado: 185 B × 60 ciclos + 57 B de espera en `uart_poll_out` × 800 + 20 000 ciclos |
 | `supervisor` | PROCPU | 6 | 50,000 | 50,000 | 0,020 | 0,003 | estimado |
@@ -83,7 +83,7 @@ con $U_{PROCPU} = 0{,}816$. La columna $C_{máx}$ es el mayor $C_i$ con el que t
 
 | Tarea | Núcleo | $R$ (ms) | $D$ (ms) | Holgura (ms) | $C_{máx}$ (ms) | Cumple |
 | --- | --- | --- | --- | --- | --- | --- |
-| `isr_uart` | PROCPU | 0,025 | 0,213 | 0,188 | 0,030 | sí |
+| `isr_uart` | PROCPU | 0,025 | 0,160 | 0,135 | 0,023 | sí |
 | `enlace_rx` | PROCPU | 2,524 | 27,000 | 24,476 | 2,770 | sí |
 | `coef` | PROCPU | 4,722 | 8,000 | 3,278 | 2,133 | sí |
 | `enlace_tx` | PROCPU | 9,442 | 10,000 | 0,558 | 0,834 | sí |
@@ -95,7 +95,7 @@ con $U_{PROCPU} = 0{,}816$. La columna $C_{máx}$ es el mayor $C_i$ con el que t
 
 Origen: `tests/salidas/rta.md` (generado por `tools/rta.py`; `tools/prueba_rta.py` lo valida con 6 casos). Las demás interrupciones también cumplen (holgura ≥ 4,98 ms); su detalle está en `rta.md`. La ISR de la UART tiene poco margen de cómputo: su $C_{máx}$ (0,030 ms) está un 43 % por encima del estimado.
 
-**Lectura.** El punto débil es `coef`: con la ISR de la UART saltando cada 0,213 ms y `enlace_rx` procesando hasta 8192 B por lote, su $C_{máx}$ (2,133 ms) está solo un 9 % por encima del estimado (1,962 ms), y si se pasara, la primera en caer sería `enlace_tx` (los créditos, holgura 0,56 ms). En la placa, `coef` midió 0,59–1,31 ms (§6.1), por debajo del estimado. `enlace_tx` transmite ahora por sondeo (`uart_poll_out`) y espera a la línea por lo que no cabe en la FIFO de TX; su modelo cuenta las respuestas que pueden salir en 10 ms (3 ACK, un ESTADO y el CREDITO, 185 B): con las 16 que caben en su cola (505 B), $R = 12{,}9$ ms > 10 ms. El máximo medido entre CREDITO fue 12,9 ms (§6.1).
+**Lectura.** El punto débil es `coef`: con la ISR de la UART saltando cada 0,160 ms (4 Mbaud) y `enlace_rx` procesando hasta 8192 B por lote, su $C_{máx}$ (2,133 ms) está solo un 9 % por encima del estimado (1,962 ms), y si se pasara, la primera en caer sería `enlace_tx` (los créditos, holgura 0,56 ms). En la placa, `coef` midió 0,59–1,31 ms (§6.1), por debajo del estimado. `enlace_tx` transmite ahora por sondeo (`uart_poll_out`) y espera a la línea por lo que no cabe en la FIFO de TX; su modelo cuenta las respuestas que pueden salir en 10 ms (3 ACK, un ESTADO y el CREDITO, 185 B): con las 16 que caben en su cola (505 B), $R = 12{,}9$ ms > 10 ms. El máximo medido entre CREDITO fue 12,9 ms (§6.1).
 
 **Presupuestos de extremo a extremo** (`rta.md`, sección de presupuestos):
 
@@ -132,7 +132,7 @@ Formato: contexto → decisión → alternativa descartada → consecuencias →
 - **Consecuencias:** hace falta escalar los numeradores (ADR-16) y saturar.
 - **Número:** SNR mínima 96,1 dB en Q31 frente a 55,8 dB en float, peor caso graves a 20 Hz y +12 dB (`tests/salidas/resumen_dsp.json`).
 
-### ADR-04 — Audio por la UART a 3 Mbaud
+### ADR-04 — Audio por la UART a 3 Mbaud (hoy 4 Mbaud, ADR-42)
 - **Contexto:** el audio estéreo de 16 bits a 44,1 kHz pide 176,4 kB/s.
 - **Decisión:** UART0 por el puente USB-serie a 3 Mbaud (la placa trae un CH343, no el CP2102N previsto), con DMA en la recepción; reemplazado por interrupciones en ADR-38.
 - **Alternativa:** el USB nativo del S3 (USB Serial/JTAG).
@@ -251,7 +251,7 @@ Formato: contexto → decisión → alternativa descartada → consecuencias →
 - **Consecuencias:** tolera créditos o tramas perdidas, vuelta de contadores y reinicios (`protocolo.md` §7).
 - **Número:** 0 desbordes en el modelo y en la simulación; 5148 en el control negativo.
 
-### ADR-21 — Región compartida de 48 KiB en `0x3fcb9000`
+### ADR-21 — Región compartida de 48 KiB en `0x3fcb9000` (hoy 80 KiB en `0x3fcb1000`, ADR-42)
 - **Contexto:** el nodo `shm0` de 16 KiB no alcanza para 25 bloques y tres bancos.
 - **Decisión:** reservar 48 KiB justo debajo de la memoria del APPCPU, con `BUILD_ASSERT` y `ASSERT` del enlazador en las dos imágenes; el PROCPU la inicia en PRE_KERNEL_1.
 - **Alternativa:** PSRAM o `shm0`.
@@ -326,7 +326,7 @@ Formato: contexto → decisión → alternativa descartada → consecuencias →
 - **Decisión:** con audio sonando, guardar responde ACK OCUPADO y la aplicación pide pausar.
 - **Alternativa:** guardar siempre y aceptar el riesgo de vacíos.
 - **Consecuencias:** queda una ventana pequeña: si el audio empieza durante una escritura ya iniciada pueden perderse tramas al arrancar.
-- **Número:** 400,6 ms de bloqueo frente a 6,8 ms de plazo (`rta.md`; con la recepción por interrupciones, 402,5 ms frente a 27 ms, ADR-38).
+- **Número:** 400,6 ms de bloqueo frente a 6,8 ms de plazo (`rta.md`; con la recepción por interrupciones, 402,6 ms frente a 20 ms, ADR-38 y ADR-42).
 
 ### ADR-32 — Búfer de 250 ms con poco margen
 - **Contexto:** la simulación de créditos muestra cuánto búfer hace falta según las pausas del PC.
@@ -398,6 +398,13 @@ Formato: contexto → decisión → alternativa descartada → consecuencias →
 - **Consecuencias:** la ventana crece a 1440 × 760 (mínimo 1240 × 640).
 - **Número:** —
 
+### ADR-42 — Audio de 24 bits a 4 Mbaud
+- **Contexto:** el DAC recibía 32 bits, pero el enlace llevaba 16 bits (calidad CD) y estaba al 61 % de 3 Mbaud.
+- **Decisión:** enlace a 4 Mbaud y AUDIO en PCM de 24 bits empaquetado (3 bytes por muestra, protocolo v2); 44,1 kHz se mantiene. El búfer compartido guarda el mismo formato del enlace (el PROCPU copia la trama sin convertir) y el APPCPU la desempaqueta a Q31 al procesar. Región compartida de 80 KiB (25 bloques de 2646 B). El búfer de recepción de la UART sigue en 8192 B (tres tramas; se llena en 20,5 ms).
+- **Alternativa:** 24 bits a 48 kHz (cabe en 4 Mbaud, pero remuestrearía la música de 44,1 kHz) o 96 kHz (no cabe: haría falta más de 5 Mbaud).
+- **Consecuencias:** REQ-06 pasa a ≤ 20 ms; el audio ocupa el 67 % de la línea; la aplicación convierte a 24 bits con *dither* de 24 bits; la versión 1 del protocolo queda incompatible (la aplicación rechaza la placa si `bytes_por_bloque` no coincide).
+- **Número:** en placa, 5 y 6 Mbaud fallan del lado de Windows; a 4 Mbaud, 60 s de audio de 24 bits con 1874 cambios de banda sin errores ni vacíos (§6.1). RTA: $R_{enlace\_rx}$ = 2,63 ms de 20 ms; REQ-02 = 28,2 ms; REQ-04 = 2,84 ms (`rta.md`).
+
 ## 6. Evidencia sin placa
 
 Todo esto corre en `python scripts/verificar_todo.py` (5 etapas: gcc, twister, firmware, tools, dotnet). La última ejecución completa desde una copia limpia tardó ≈ 8,8 min (`historial.md`, S8). Los registros están en `build/verificar/logs/`.
@@ -431,7 +438,7 @@ Todo esto corre en `python scripts/verificar_todo.py` (5 etapas: gcc, twister, f
 | PROCPU | base | 139 220 B (1,66 %) | 50 048 B de 415 492 B (12,05 %) | 81 512 B de 399 108 B (20,42 %) |
 | APPCPU | base | 135 192 B (1,61 %) | 17 904 B de 128 KiB (13,66 %) | 42 248 B de 128 KiB (32,23 %) |
 
-La DRAM del PROCPU no incluye la región compartida de 48 KiB, reservada fuera de las dos imágenes (ADR-21).
+La DRAM del PROCPU no incluye la región compartida (48 KiB entonces, 80 KiB hoy), reservada fuera de las dos imágenes (ADR-21).
 
 **Simulación de créditos** (`sim_creditos.md`): el PC se modela despertando cada 5 ms con retraso lognormal (mediana 1 ms, $\sigma = 1$) y pausas de Poisson cada 5 s. Con 0 vacíos en $n$ bloques, la cota superior al 95 % es
 
@@ -455,6 +462,8 @@ Pruebas del 2026-12-01 y 2026-12-02 (`historial.md`; `scripts/prueba_placa.py` y
 | Ráfaga de 20 bloques, recepción por interrupciones | 20/20 sin errores | contadores del firmware | REQ-06 |
 | Audio sostenido, 60 s (`ConsolaDsp.Prueba`) | 100,2 bloques/s, 0 vacíos, 0 errores de trama, latencia 6–7 ms, búfer de la placa en 18/25 | PC y `estado` | REQ-06, REQ-07 |
 | Capacidad del puerto a 3 Mbaud | 290 kB/s (teórico 300) | PC | — |
+| Velocidad del enlace: 4 / 5 / 6 Mbaud | 4 Mbaud sin errores; a 5 y 6 Mbaud el driver del CH343 en Windows no escribe (la placa recibe 0 bytes) | PC y `estado` | — |
+| Audio de 24 bits a 4 Mbaud, 60 s, perillas cada 30 ms (ADR-42) | 100,1 bloques/s, 1874 cambios, 0 vacíos, 0 saturaciones, 0 errores de trama en los dos sentidos, `sobrecargas=0 perdidos=0` | PC y `estado` | REQ-06, REQ-07 |
 | ESTADO tras CONECTAR | 1,9–3,1 ms | PC | — |
 | Intervalo entre CREDITO | 9,97 ms de media, máx. 12,9 ms (desde Windows, máx. 32 ms) | PC | — |
 | PING ida y vuelta | máx. 4,3 ms (WSL) / 32 ms (Windows) | PC | — |
@@ -490,7 +499,7 @@ El estado seguro es el silencio. Cada falla tiene un camino que no depende del c
 | REQ-03 | `lib/dsp/bancos.h` | `bancos.dos_hilos_sin_mezcla` (TSan), `bancos.libre_nunca_es_el_activo_ni_el_visto` | razonamiento de orden en `bancos.h` | sin saturaciones ni vacíos al cambiar de banco |
 | REQ-04 | `app_procpu/src/enlace.c`, `app_appcpu/src/seguridad.c` | `despacho.ordenes_y_respuestas`, `audio.ciclo_y_xsmt` | 2,74 ms | — |
 | REQ-05 | `app_appcpu/src/seguridad.c` | solo la lógica de alimentación (`audio.ciclo_y_xsmt`) | — | `colgar` → `TG0WDT_SYS_RST` |
-| REQ-06 | `app_procpu/src/enlace.c` (ISR y `enlace_rx`) | `protocolo.*` (tramas en trozos, fuzz) | $R_{enlace\_rx}$ = 2,524 ms ≤ 27 ms | 0 errores de trama, `sobrecargas=0 perdidos=0` |
+| REQ-06 | `app_procpu/src/enlace.c` (ISR y `enlace_rx`) | `protocolo.*` (tramas en trozos, fuzz) | $R_{enlace\_rx}$ = 2,626 ms ≤ 20 ms | 0 errores de trama, `sobrecargas=0 perdidos=0` |
 | REQ-07 | `lib/protocolo/creditos.c`, `lib/ringbuf`, `CreditosPc.cs` | `ringbuf.*`, `protocolo.creditos_*`, `EnlaceTests.Audio_*`, `Creditos_*` | `sim_creditos.md` | 0 vacíos en 60 s |
 | REQ-08 | `lib/dsp/ciclo.c`, desvanecer de `lib/dsp/dsp.c` | `dsp.bufer_vacio_baja_en_104_muestras_y_vuelve` | — | — |
 | REQ-09 | `lib/protocolo/despacho.c`, `SesionEnlace.cs` | `despacho.ordenes_y_respuestas`, `EnlaceTests.Orden_*` | lado placa ≈ 12,2 ms | ACK ≤ 5,5 ms |

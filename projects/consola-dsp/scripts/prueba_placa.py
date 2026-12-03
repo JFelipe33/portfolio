@@ -26,7 +26,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "tests" / "ref_protocolo"))
 import protocolo_ref as P  # noqa: E402
 
-BAUDIOS = 3_000_000
+BAUDIOS = 4_000_000
 
 
 class Enlace:
@@ -103,10 +103,11 @@ def orden_con_ack(e: Enlace, nombre: str, campos: dict) -> tuple[float | None, s
 
 
 def tono(bloque: int, f: float = 1000.0, amp: float = 0.5) -> bytes:
+    """Un bloque de tono en PCM de 24 bits (protocolo v2), igual en los dos canales."""
     n0 = bloque * P.MUESTRAS_POR_BLOQUE
-    m = [int(amp * 32767 * math.sin(2 * math.pi * f * (n0 + i) / P.FS_HZ))
+    m = [int(amp * 8388607 * math.sin(2 * math.pi * f * (n0 + i) / P.FS_HZ))
          for i in range(P.MUESTRAS_POR_BLOQUE)]
-    return struct.pack(f"<{2 * len(m)}h", *[x for v in m for x in (v, v)])
+    return P.empaquetar("AUDIO", {"muestras": [x for v in m for x in (v, v)]})
 
 
 def main() -> int:

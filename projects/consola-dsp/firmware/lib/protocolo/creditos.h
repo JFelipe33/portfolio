@@ -84,7 +84,7 @@ struct proto_cred_pc {
  */
 void proto_cred_pc_iniciar(struct proto_cred_pc *p, uint32_t sesion, uint32_t enviados_inicial);
 
-/* Registra una trama enviada (de cualquier tipo). `bytes_audio`: 1764 en AUDIO, 0 en las demás. */
+/* Registra una trama enviada (de cualquier tipo). `bytes_audio`: 2646 en AUDIO, 0 en las demás. */
 void proto_cred_pc_enviada(struct proto_cred_pc *p, uint16_t seq, uint32_t bytes_audio);
 
 /*

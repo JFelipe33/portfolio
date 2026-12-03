@@ -32,14 +32,14 @@ public class AudioTests(ITestOutputHelper salida)
         using var conv = new ConversorConsola(wav);
         var izq = new List<double>();
         var der = new List<double>();
-        var bloque = new short[Config.MuestrasAudio];
+        var bloque = new int[Config.MuestrasAudio];
         int bloques = 0;
         while (conv.Siguiente(bloque))
         {
             for (int i = 0; i < Config.MuestrasPorBloque; i++)
             {
-                izq.Add(bloque[2 * i] / 32768.0);
-                der.Add(bloque[2 * i + 1] / 32768.0);
+                izq.Add(bloque[2 * i] / (double)Config.EscalaMuestra);
+                der.Add(bloque[2 * i + 1] / (double)Config.EscalaMuestra);
             }
             bloques++;
         }

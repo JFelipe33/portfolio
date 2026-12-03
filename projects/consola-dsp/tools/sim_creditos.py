@@ -7,7 +7,7 @@ Qué se modela y por qué:
 - Placa: consume un bloque cada 10 ms (manda el reloj del I2S); arranca, y vuelve a
   arrancar tras un vacío, con la mitad del búfer redondeada hacia arriba (S1, S5).
   Cada 10 ms envía CREDITO = (sesión, consumidos + capacidad, recibidos, última seq).
-- Enlace: 3 Mbaud = 300 kB/s; una trama AUDIO ocupa 1779 B en la línea (COBS y
+- Enlace: 4 Mbaud = 400 kB/s; una trama AUDIO (24 bits) ocupa 2665 B en la línea (COBS y
   delimitador), 5,93 ms. El USB del puente agrega de 0,125 a 1 ms.
 - PC: un hilo que despierta cada 5 ms más un retraso con cola larga (lognormal,
   mediana 1 ms, sigma 1: p99 ≈ 10 ms) y, según el escenario, pausas de 50, 100 o
@@ -44,7 +44,7 @@ SEMILLA = 20261130
 DURACION_S = 60
 DURACION_LARGA_S = 600  # REQ-07: 10 minutos, solo con el búfer de diseño
 BLOQUE_MS = 1000.0 * p.MUESTRAS_POR_BLOQUE / p.FS_HZ  # 10 ms
-LINEA_BPS = 3_000_000 / 10  # 8N1: 10 bits por byte
+LINEA_BPS = 4_000_000 / 10  # 8N1: 10 bits por byte
 BYTES_LINEA_AUDIO = p.TRAMA_MAX + math.ceil(p.TRAMA_MAX / 254) + 1  # COBS + 0x00
 BYTES_LINEA_CONECTAR = 16
 PC_PERIODO_MS = 5.0
@@ -183,7 +183,7 @@ def informe(res: dict) -> str:
          f"Generado por `tools/sim_creditos.py` (semilla {SEMILLA}). Búfer de diseño: "
          f"{p.BUFER_BLOQUES} bloques ({p.BUFER_BLOQUES * 10} ms), arranque con la mitad redondeada "
          f"hacia arriba. Trama AUDIO en la línea: {BYTES_LINEA_AUDIO} B = "
-         f"{format(res['t_trama_ms'], '.2f').replace('.', ',')} ms a 3 Mbaud.", "",
+         f"{format(res['t_trama_ms'], '.2f').replace('.', ',')} ms a 4 Mbaud.", "",
          f"PC: despierta cada {PC_PERIODO_MS:.0f} ms + retraso lognormal (mediana "
          f"{LOGN_MEDIANA_MS:.0f} ms, $\\sigma$ = {LOGN_SIGMA:.0f}); pausas de Poisson cada "
          f"{PAUSA_CADA_S:.0f} s en promedio. Corridas de {DURACION_S} s; la de diseño, también de "

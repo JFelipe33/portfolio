@@ -77,9 +77,9 @@ static CONSOLA_EN_LINEA int32_t biquad(const int32_t *c, uint8_t s, int32_t x, i
 	return y;
 }
 
-static CONSOLA_EN_LINEA int32_t entrada_a_muestra(int16_t x)
+static CONSOLA_EN_LINEA int32_t entrada_a_muestra(const uint8_t *p)
 {
-	return dsp_s16_a_q31(x);
+	return dsp_s24_a_q31(p);
 }
 
 static CONSOLA_EN_LINEA int32_t muestra_a_salida(int32_t y)
@@ -169,9 +169,10 @@ static CONSOLA_EN_LINEA float biquad(const float *c, uint8_t s, float x, float *
 	return y;
 }
 
-static CONSOLA_EN_LINEA float entrada_a_muestra(int16_t x)
+static CONSOLA_EN_LINEA float entrada_a_muestra(const uint8_t *p)
 {
-	return (float)x * (1.0f / 32768.0f);
+	/* 24 bits caben exactos en la mantisa de un float. */
+	return (float)dsp_s24_a_q31(p) * (1.0f / 2147483648.0f);
 }
 
 static CONSOLA_EN_LINEA int32_t muestra_a_salida(float y)
@@ -237,14 +238,14 @@ void dsp_iniciar(struct dsp_estado *st)
 static dsp_coef_t identidad[DSP_NUM_COEF] = {COEF_UNO, 0, 0, 0, 0};
 
 void dsp_procesar_bloque(struct dsp_estado *st, const struct dsp_banco *banco,
-			 const int16_t *entrada, int32_t *salida)
+			 const uint8_t *entrada, int32_t *salida)
 {
 	dsp_procesar_bloque_n(st, banco, entrada, salida, CONSOLA_NUM_BANDAS);
 }
 
 CONSOLA_RUTA_DURA void dsp_procesar_bloque_n(struct dsp_estado *st,
 					     const struct dsp_banco *banco,
-					     const int16_t *entrada, int32_t *salida,
+					     const uint8_t *entrada, int32_t *salida,
 					     uint32_t n_bandas)
 {
 	const uint32_t n_total = n_bandas < DSP_BANDAS_MAX ? n_bandas : DSP_BANDAS_MAX;
@@ -278,7 +279,7 @@ CONSOLA_RUTA_DURA void dsp_procesar_bloque_n(struct dsp_estado *st,
 			if (vacio) {
 				x = st->ultima_entrada[c];
 			} else {
-				x = entrada_a_muestra(entrada[n * N_CANALES + c]);
+				x = entrada_a_muestra(&entrada[(n * N_CANALES + c) * CONSOLA_BYTES_POR_MUESTRA]);
 				st->ultima_entrada[c] = x;
 			}
 			x = por_ganancia(x, g_pre);

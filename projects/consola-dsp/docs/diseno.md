@@ -22,7 +22,7 @@ flowchart TB
   end
   DAC["DAC PCM5102A · XSMT con pull-down → jack 3,5 mm"]
   WDT["Watchdog de hardware · límite 30 ms"]
-  PC <-->|"UART 3 Mbaud: audio y órdenes ↓ · créditos y confirmaciones ↑"| PRO
+  PC <-->|"UART 4 Mbaud: audio de 24 bits y órdenes ↓ · créditos y confirmaciones ↑"| PRO
   PRO -->|escribe| SHM
   SHM -->|lee| APP
   PRO -->|IPM| APP
@@ -48,7 +48,7 @@ Cada decisión se apoya en un número o en un límite conocido del hardware o de
 | Audio solo en el APPCPU; lo demás en el PROCPU (dos imágenes Zephyr, AMP) | Todo en un núcleo | Con carga, un lazo periódico compartiendo núcleo llegó a 10,5 µs de jitter máximo; solo en el APPCPU y en IRAM, a 0,25 µs |
 | Código del audio en IRAM y datos en SRAM interna | Ejecutar desde flash o usar PSRAM | Los dos núcleos comparten la caché de la flash; con carga en el otro núcleo, el lazo desde flash subió a 12–21 µs. La PSRAM pasa por la misma caché |
 | DSP en punto fijo (Q31) | Float | La ESP32-S3 solo tiene FPU de simple precisión y Zephyr la deja apagada por omisión; Q31 da más precisión que float32 en graves (96,1 dB frente a 55,8 dB de SNR en el peor caso, `tests/salidas/resumen_dsp.json`) sin depender de la FPU. El float, con la FPU encendida, queda como experimento |
-| Audio por la UART a 3 Mbaud | El USB nativo del S3 | El driver USB Serial/JTAG de Zephyr envía un byte por paquete: unos 60 KiB/s, un tercio de lo que pide el audio. La UART da unos 300 kB/s |
+| Audio por la UART a 4 Mbaud | El USB nativo del S3 | El driver USB Serial/JTAG de Zephyr envía un byte por paquete: unos 60 KiB/s, una cuarta parte de lo que pide el audio de 24 bits. La UART a 4 Mbaud da unos 400 kB/s (5 Mbaud no funciona con el driver del CH343 en Windows) |
 | Ecualizador y volumen en la ESP32-S3 | Procesar en el PC | El búfer guarda 250 ms; si procesara el PC, cada cambio se oiría con ese retraso. Aplicado a la salida, se oye en ≤ 30 ms |
 | Lógica en una biblioteca C portable, sin Zephyr | Lógica dentro de los hilos de Zephyr | Se prueba en el PC y el firmware queda como adaptadores delgados |
 | Búfer circular de un escritor y un lector, sin candados | Cola con candado entre núcleos | Sin candados entre núcleos no hay inversión de prioridad ni esperas |
@@ -67,7 +67,7 @@ Cada requisito tiene una condición, una respuesta y un plazo que una prueba pue
 | REQ-03 | Ningún bloque se procesa con una mezcla de coeficientes viejos y nuevos. | Firme | Ambos núcleos |
 | REQ-04 | Cuando llega la orden SILENCIO, el pin XSMT baja en ≤ 5 ms. | Duro | Ambos núcleos |
 | REQ-05 | Si el audio deja de alimentar el watchdog durante 30 ms, el hardware lleva la salida al silencio sin depender del software. | Duro | APPCPU |
-| REQ-06 | El búfer circular de recepción de la UART (8192 bytes) nunca se desborda: `enlace_rx` lo vacía antes de que se llene, ≤ 27 ms a la velocidad máxima de la línea. | Firme | PROCPU |
+| REQ-06 | El búfer circular de recepción de la UART (8192 bytes) nunca se desborda: `enlace_rx` lo vacía antes de que se llene, ≤ 20 ms a la velocidad máxima de la línea. | Firme | PROCPU |
 | REQ-07 | Mientras se reproduce con el PC en uso normal, el búfer de audio no se vacía (0 vacíos en 10 min). | Blando | PC + PROCPU |
 | REQ-08 | Cuando el audio deja de llegar (cable desconectado o aplicación cerrada), la salida baja a silencio en un bloque, sin ruido. | Firme | APPCPU |
 | REQ-09 | Cuando el usuario mueve un control, la aplicación recibe la confirmación en ≤ 100 ms. | Blando | PC + PROCPU |
@@ -84,13 +84,13 @@ $$R_i = C_i + B_i + \sum_{h \in hp(i)} \left\lceil \frac{R_i}{T_h} \right\rceil 
 
 ## 5. Audio enviado desde la aplicación
 
-El audio estéreo de 16 bits a 44,1 kHz necesita 176,4 kB/s. La línea a 3 Mbaud transporta unos 300 kB/s (290 kB/s medidos desde Windows), así que el audio usa cerca del 61 % y queda espacio para las órdenes de control. El puente USB-UART de la placa es un CH343.
+El audio estéreo de 24 bits a 44,1 kHz necesita 264,6 kB/s (266,5 kB/s con las tramas). La línea a 4 Mbaud transporta unos 400 kB/s, así que el audio usa cerca del 67 % y queda espacio para las órdenes de control. El puente USB-UART de la placa es un CH343; en placa, 4 Mbaud funciona sin errores y 5 Mbaud no (el driver de Windows no escribe a esa velocidad).
 
 **Cómo viaja el audio:**
 
-1. La aplicación acepta cualquier archivo que Windows pueda decodificar (WAV, MP3, FLAC, AAC, entre otros), con cualquier frecuencia, número de canales y resolución. Siempre lo convierte al formato de la consola, PCM estéreo de 16 bits a 44,1 kHz: remuestrea (sinc con ventana de Kaiser), duplica el canal si es mono, mezcla a estéreo si trae más canales, limita suave los picos por encima de −1 dBFS que dejan los decodificadores y el remuestreo, y pasa a 16 bits con *dither* TPDF. Si Windows no puede abrir un formato, lo dice con un mensaje claro.
-2. Envía el audio en tramas de un bloque (1764 bytes). Cada trama lleva tipo, número de secuencia, longitud y CRC-16, delimitada con COBS. Las órdenes de control viajan por el mismo enlace, intercaladas.
-3. En la ESP32-S3, el PROCPU recibe por interrupciones: la ISR vacía la FIFO de la UART en un búfer circular de 8192 bytes y el hilo `enlace_rx` verifica cada trama y copia el audio a un búfer circular de 250 ms (25 bloques, 44,1 kB) en SRAM interna.
+1. La aplicación acepta cualquier archivo que Windows pueda decodificar (WAV, MP3, FLAC, AAC, entre otros), con cualquier frecuencia, número de canales y resolución. Siempre lo convierte al formato de la consola, PCM estéreo de 24 bits a 44,1 kHz: remuestrea (sinc con ventana de Kaiser), duplica el canal si es mono, mezcla a estéreo si trae más canales, limita suave los picos por encima de −1 dBFS que dejan los decodificadores y el remuestreo, y pasa a 24 bits con *dither* TPDF. Si Windows no puede abrir un formato, lo dice con un mensaje claro.
+2. Envía el audio en tramas de un bloque (2646 bytes: 441 × 2 canales × 3 bytes). Cada trama lleva tipo, número de secuencia, longitud y CRC-16, delimitada con COBS. Las órdenes de control viajan por el mismo enlace, intercaladas.
+3. En la ESP32-S3, el PROCPU recibe por interrupciones: la ISR vacía la FIFO de la UART en un búfer circular de 8192 bytes y el hilo `enlace_rx` verifica cada trama y copia el audio, tal cual llega, a un búfer circular de 250 ms (25 bloques, 66,2 kB) en SRAM interna.
 4. El APPCPU lee un bloque cada 10 ms, lo procesa y lo envía al DAC.
 
 **Control de flujo por créditos:** cada 10 ms la ESP32-S3 informa un límite acumulado: los bytes de audio consumidos más la capacidad del búfer, junto con los bytes que ya aceptó hasta la última trama procesada. La aplicación descuenta lo que envió después de esa trama (los bytes en tránsito) y nunca pasa el límite, aunque se pierda un crédito o una trama (detalle en `protocolo.md` §7; corregido en S3: un crédito de "bytes libres" sumado cada 10 ms desbordaría el búfer). La reproducción arranca con el búfer a la mitad, redondeada hacia arriba a bloques enteros: 13 bloques (130 ms), que es el retraso entre pulsar Reproducir y oír el sonido.
@@ -103,7 +103,7 @@ El audio estéreo de 16 bits a 44,1 kHz necesita 176,4 kB/s. La línea a 3 Mbaud
 
 | Mensaje | Sentido | Contenido | Respuesta |
 | --- | --- | --- | --- |
-| AUDIO | PC → S3 | Un bloque de 441 muestras estéreo de 16 bits | Ninguna; lo regulan los créditos |
+| AUDIO | PC → S3 | Un bloque de 441 muestras estéreo de 24 bits | Ninguna; lo regulan los créditos |
 | SET_BANDA | PC → S3 | Banda, tipo, f0 (Hz), ganancia (0,01 dB), Q (× 1000) | ACK con número de secuencia |
 | SET_VOLUMEN | PC → S3 | Volumen 0–100 %, bypass | ACK |
 | SILENCIO | PC → S3 | Activar o desactivar | ACK |
@@ -125,7 +125,7 @@ El APPCPU aplica a cada bloque una cadena fija de cinco filtros y el volumen. El
 **Cadena por bloque (APPCPU):**
 
 1. Toma 441 muestras estéreo del búfer circular, o silencio si está vacío.
-2. Convierte de 16 bits a Q31.
+2. Convierte de 24 bits a Q31.
 3. Aplica la preamplificación automática: atenúa la entrada en el máximo de la respuesta de toda la cadena de filtros, más un margen fijo de 3 dB que se aplica siempre (también con el ecualizador plano), para que subir una o varias bandas no sature y para que el nivel no salte al pasar de plano a no plano. El PROCPU calcula ese máximo con los coeficientes. Cuando la preamplificación baja (se realzó una banda) cambia en la misma muestra que los coeficientes; cuando sube, con una rampa de un bloque.
 4. Pasa por 5 filtros biquad en serie, con estados independientes por canal.
 5. Aplica el volumen con una rampa dentro del bloque, para que un cambio no produzca saltos.
@@ -189,7 +189,7 @@ consola-dsp/
 | --- | --- | --- | --- | --- |
 | `audio` | APPCPU | 2 | Cuando el I2S libera un bloque (cada 10 ms) | Lee el búfer, aplica la cadena, entrega el bloque, alimenta el watchdog |
 | ISR del IPM | APPCPU | Interrupción | Aviso de SILENCIO | Baja XSMT de inmediato y vuelve |
-| `enlace_rx` | PROCPU | 2 | Cada lote de la FIFO de la UART (el búfer de 8192 B se llena en ≥ 27 ms) | Verifica tramas, copia audio al búfer, despacha órdenes; un SILENCIO se avisa al APPCPU en el acto |
+| `enlace_rx` | PROCPU | 2 | Cada lote de la FIFO de la UART (el búfer de 8192 B se llena en ≥ 20 ms) | Verifica tramas, copia audio al búfer, despacha órdenes; un SILENCIO se avisa al APPCPU en el acto |
 | `coef` | PROCPU | 4 | Cada cambio; escribe un banco libre sin esperar (tres bancos); los cambios seguidos se juntan en un solo banco | Calcula coeficientes y cambia de banco |
 | `enlace_tx` | PROCPU | 5 | Cada 10 ms | Envía créditos y confirmaciones |
 | `supervisor` | PROCPU | 6 | Cada 50 ms | Comprueba que el contador de bloques avanza |
@@ -233,7 +233,7 @@ La imagen es una referencia de estilo generada con Gemini; los valores que muest
 | Módulo | Responsabilidad |
 | --- | --- |
 | `ConsolaDsp.App` | Vistas y modelos de vista (WPF, MVVM) |
-| `ConsolaDsp.Core/Audio` | `IDecodificador` (Media Foundation vía NAudio en Windows; lector WAV propio, multiplataforma, para pruebas), conversión a 44,1 kHz estéreo de 16 bits con remuestreador administrado y entrega por bloques |
+| `ConsolaDsp.Core/Audio` | `IDecodificador` (Media Foundation vía NAudio en Windows; lector WAV propio, multiplataforma, para pruebas), conversión a 44,1 kHz estéreo de 24 bits con remuestreador administrado y entrega por bloques |
 | `ConsolaDsp.Core/Enlace` | `ITransporte` con la implementación de puerto serie (`System.IO.Ports.SerialPort`, DTR y RTS apagados); tramas, CRC, créditos. La interfaz permite reemplazar el puerto en las pruebas unitarias |
 | `ConsolaDsp.Core/Protocolo` | Codificación y decodificación de mensajes |
 | `ConsolaDsp.Core/Ecualizador` | Cálculo de la curva para dibujar y límites de cada banda |
@@ -270,9 +270,13 @@ Si el watchdog no se puede manejar desde la imagen del APPCPU, lo alimenta el PR
 
 | Tramo | Formato | Límite |
 | --- | --- | --- |
-| Archivo → aplicación | Lo que traiga (hasta 24 bits y 96 kHz o más) | Windows lo decodifica en float |
-| Aplicación → placa (UART) | PCM 16 bits, 44,1 kHz, estéreo (calidad CD, 1411 kbit/s) | El enlace mide 290 kB/s: 24 bits a 44,1 kHz (265 kB/s más tramas) dejaría sin margen a las órdenes y a los reintentos, y 96 kHz no cabe |
+| Archivo → aplicación | Lo que traiga (16 o 24 bits, cualquier frecuencia) | Windows lo decodifica en float |
+| Aplicación → placa (UART a 4 Mbaud) | PCM **24 bits**, 44,1 kHz, estéreo (2117 kbit/s) | La línea da 400 kB/s; el audio usa 267 kB/s |
 | Procesamiento en la placa | Q31 (32 bits) con acumulador de 64 bits | — |
 | Placa → DAC (I2S) | Palabras de 32 bits a 44,1 kHz, BCK = 64 × fs | 32 bits es la máxima resolución del PCM5102A |
 
-La resolución que llega al DAC es la máxima que acepta (32 bits) y todo el procesamiento ocurre en 32 bits, así que el ecualizador y el volumen no agregan ruido de cuantización audible. El cuello de botella es el enlace: la fuente llega en calidad CD. Para subir a 24 bits o a 48/96 kHz habría que llevar la UART a 4–5 Mbaud (el CH343 y la ESP32-S3 lo admiten, pero hay que probar en placa la recepción por interrupciones a ese ritmo) y cambiar `CONSOLA_BYTES_POR_MUESTRA`/`CONSOLA_FS_HZ`, el protocolo y la aplicación. Pasar a 48 kHz no mejora un archivo de 44,1 kHz: solo lo remuestrea. Lo mismo vale para que la placa interpole a 88,2 o 176,4 kHz: el PCM5102A ya sobremuestrea 8 veces por dentro.
+Un archivo de 24 bits llega entero al DAC y uno de 16 bits (CD, MP3) también, sin pérdida: los 8 bits extra del enlace llevan la precisión del decodificador y del *dither*. Todo el procesamiento ocurre en 32 bits, así que el ecualizador y el volumen no agregan ruido de cuantización audible.
+
+**Por qué 44,1 kHz y no 48 o 96 kHz.** A 4 Mbaud cabrían 24 bits a 48 kHz (292 kB/s), pero casi toda la música (CD, MP3, la mayoría de los FLAC) está a 44,1 kHz: con 44,1 kHz llega al DAC muestra por muestra, sin remuestrear. 96 kHz × 24 bits (576 kB/s) no cabe: haría falta más de 5 Mbaud, y el driver del CH343 en Windows no pasa de 4. Tampoco serviría que la placa interpolara a 88,2 o 176,4 kHz: el PCM5102A ya sobremuestrea 8 veces por dentro.
+
+**Para cambiar el formato** (por ejemplo, 48 kHz): `CONSOLA_FS_HZ` y `CONSOLA_MUESTRAS_POR_BLOQUE` (480 para 10 ms) en `consola_config.h` y Kconfig, `Config.FsHz`/`MuestrasPorBloque` en `ConsolaDsp.Core/Config.cs` y en `tests/ref_protocolo/protocolo_ref.py`, regenerar los vectores dorados y subir la versión del protocolo.

@@ -1,7 +1,9 @@
 // Convierte cualquier IDecodificador al formato de la consola (diseno.md §5): mezcla a
-// estéreo, remuestrea a 44,1 kHz, limita suave los picos sobre −1 dBFS, pasa a 16 bits
+// estéreo, remuestrea a 44,1 kHz, limita suave los picos sobre −1 dBFS, pasa a 24 bits
 // con dither TPDF y entrega bloques de 441 muestras
 // estéreo, que es lo que lleva una trama AUDIO. El último bloque se completa con silencio.
+using ConsolaDsp.Core.Protocolo;
+
 namespace ConsolaDsp.Core.Audio;
 
 public sealed class ConversorConsola : Enlace.IFuenteBloques, IDisposable
@@ -42,7 +44,7 @@ public sealed class ConversorConsola : Enlace.IFuenteBloques, IDisposable
         Interlocked.Exchange(ref _cuadrosEntregados, (long)(tiempo.TotalSeconds * Config.FsHz));
     }
 
-    public bool Siguiente(short[] destino)
+    public bool Siguiente(int[] destino)
     {
         if (_terminado)
         {
@@ -75,7 +77,7 @@ public sealed class ConversorConsola : Enlace.IFuenteBloques, IDisposable
             {
                 _ditherCuadro = Dither();
             }
-            destino[i] = A16Bits(LimitarSuave(_salida[_consumidas + i]) + _ditherCuadro);
+            destino[i] = A24Bits(LimitarSuave(_salida[_consumidas + i]) + _ditherCuadro);
         }
         Array.Clear(destino, copiar, Config.MuestrasAudio - copiar);
         _consumidas += copiar;
@@ -109,8 +111,8 @@ public sealed class ConversorConsola : Enlace.IFuenteBloques, IDisposable
         return x < 0 ? -y : y;
     }
 
-    // Dither TPDF de ±1 LSB de 16 bits (suma de dos uniformes): el error de cuantización
-    // deja de depender de la señal y los pasajes suaves no suenan ásperos. Generador
+    // Dither TPDF de ±1 LSB de 24 bits (suma de dos uniformes): el error de cuantización
+    // deja de depender de la señal (−144 dBFS, muy por debajo del ruido del DAC). Generador
     // xorshift con semilla fija, para que la conversión sea reproducible en las pruebas.
     private uint _azar = 0x9E3779B9u;
     private float _ditherCuadro;
@@ -118,7 +120,7 @@ public sealed class ConversorConsola : Enlace.IFuenteBloques, IDisposable
     private float Dither()
     {
         float u1 = Siguiente24() - Siguiente24();
-        return u1 / 32768f; // ±1 LSB, densidad triangular
+        return u1 / Config.EscalaMuestra; // ±1 LSB de 24 bits, densidad triangular
     }
 
     private float Siguiente24()
@@ -128,6 +130,10 @@ public sealed class ConversorConsola : Enlace.IFuenteBloques, IDisposable
         _azar ^= _azar << 5;
         return (_azar >> 8) / 16777216f;
     }
+
+    /// <summary>Redondeo a 24 bits con saturación; ±1,0 equivale a ±2^23.</summary>
+    public static int A24Bits(float x) =>
+        (int)Math.Clamp(Math.Round((double)x * Config.EscalaMuestra), MensajeAudio.Minimo, MensajeAudio.Maximo);
 
     /// <summary>Redondeo a 16 bits con saturación; ±1,0 equivale a ±32768.</summary>
     public static short A16Bits(float x) => (short)Math.Clamp(Math.Round(x * 32768.0), short.MinValue, short.MaxValue);

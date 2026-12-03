@@ -52,7 +52,7 @@ static struct ciclo ciclo;
 static struct dsp_banco banco_mudo; /* ceros: coeficientes y volumen 0; en RAM, no en flash */
 #ifdef CONFIG_CONSOLA_GENERADOR
 static struct gen_tono tono;
-static int16_t tono_bloque[N_MUESTRAS];
+static uint8_t tono_bloque[N_MUESTRAS * CONSOLA_BYTES_POR_MUESTRA];
 #endif
 
 static int i2s_arrancar(void)
@@ -145,7 +145,7 @@ CONSOLA_RUTA_DURA static void calcular(struct consola_compartida *shm, int32_t *
 #endif
 	const struct ciclo_paso paso =
 		ciclo_bloque(&ciclo, consola_rb_ocupados(&shm->rb), generador);
-	const int16_t *entrada = NULL;
+	const uint8_t *entrada = NULL;
 
 	if (paso.vacio) {
 		atomic_store_explicit(&shm->vacios, ciclo.vacios, memory_order_release);
@@ -153,7 +153,7 @@ CONSOLA_RUTA_DURA static void calcular(struct consola_compartida *shm, int32_t *
 	}
 #ifdef CONFIG_CONSOLA_GENERADOR
 	if (generador) {
-		gen_tono_bloque(&tono, tono_bloque, CONSOLA_MUESTRAS_POR_BLOQUE, CONSOLA_CANALES);
+		gen_tono_bloque24(&tono, tono_bloque, CONSOLA_MUESTRAS_POR_BLOQUE, CONSOLA_CANALES);
 		entrada = tono_bloque;
 	}
 #endif

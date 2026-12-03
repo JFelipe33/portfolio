@@ -15,14 +15,14 @@ flowchart LR
   PRO["PROCPU<br/>enlace UART · coeficientes · presets"]
   APP["APPCPU<br/>5 biquads Q31 + volumen<br/>cada 10 ms"]
   DAC["PCM5102A<br/>32 bits · 44,1 kHz"]
-  PC -- "UART 3 Mbaud: audio 16 bits + órdenes" --> PRO
+  PC -- "UART 4 Mbaud: audio 24 bits + órdenes" --> PRO
   PRO -- "memoria compartida + IPM" --> APP
   APP -- I2S --> DAC
 ```
 
 ## Qué hace
 
-- Reproduce WAV, MP3, FLAC, AAC/M4A, WMA y OGG de cualquier frecuencia y número de canales. La aplicación los convierte a 16 bits y 44,1 kHz estéreo, con remuestreo sinc, limitador suave de picos y *dither*.
+- Reproduce WAV, MP3, FLAC, AAC/M4A, WMA y OGG de cualquier frecuencia y número de canales. La aplicación los convierte a **24 bits** y 44,1 kHz estéreo, con remuestreo sinc, limitador suave de picos y *dither*; el DAC recibe 32 bits.
 - Muestra una **lista de canciones**: eliges una carpeta de música (con subcarpetas) y/o agregas archivos sueltos. Al terminar una canción sigue la siguiente.
 - **Ecualizador de 5 bandas** (graves shelf, 3 de pico con Q ajustable y agudos shelf, ±12 dB), volumen, silencio y 8 presets (4 de fábrica y 4 del usuario, guardados en la flash).
 - Todo el procesamiento ocurre en la placa, en punto fijo Q31 de 32 bits. Un cambio se oye en ≤ 30 ms, sin cortes ni saturación.
@@ -36,7 +36,7 @@ consola-dsp/
 ├── docs/
 │   ├── diseno.md             # arquitectura, requisitos, protocolo, ecualizador, hilos, calidad de audio
 │   ├── hardware.md           # piezas, pines y cableado del PCM5102A
-│   ├── informe_tecnico.md    # análisis de tiempo (RTA), 41 decisiones (ADR) y evidencia
+│   ├── informe_tecnico.md    # análisis de tiempo (RTA), 42 decisiones (ADR) y evidencia
 │   └── historial.md          # cómo se construyó y lo que se encontró en la placa
 ├── firmware/
 │   ├── lib/                  # C11 portable, sin Zephyr (se prueba en el PC)
@@ -120,8 +120,8 @@ En Windows abre `ConsolaDsp.exe`, elige el puerto del puente CH343 (el UART) y p
 | Qué | Resultado |
 | --- | --- |
 | Tiempo de cálculo de un bloque (plazo 10 ms) | 2,84 ms (ruta dura en IRAM) |
-| Audio por el enlace | 100,4–100,6 bloques/s, 0 vacíos, 0 errores de trama |
-| Mover una perilla cada 30 ms durante 20 s | 626 cambios aplicados, 0 vacíos, 0 saturaciones |
+| Audio de 24 bits por el enlace a 4 Mbaud (60 s) | 100,1 bloques/s, 0 vacíos, 0 errores de trama en los dos sentidos |
+| Mover una perilla cada 30 ms durante 60 s (24 bits) | 1874 cambios aplicados, 0 vacíos, 0 saturaciones |
 | Tono a escala completa con la banda saltando ±12 dB | 0 saturaciones |
 | Confirmación de una orden (plazo 100 ms) | ≤ 5,5 ms |
 | Latencia del enlace (ida y vuelta) | 6–7 ms |
@@ -133,7 +133,7 @@ Detalle y origen de cada cifra en [`docs/informe_tecnico.md`](docs/informe_tecni
 
 Ideas ordenadas de más a menos útiles, con dónde tocar:
 
-1. **Más calidad que CD.** El DAC ya recibe 32 bits; el límite es la UART (16 bits, 44,1 kHz). Para 24 bits o 48/96 kHz: subir `CONSOLA_UART_BAUDIOS` a 4–5 Mbaud (probar en placa la ISR de recepción a ese ritmo), cambiar `CONSOLA_BYTES_POR_MUESTRA`/`CONSOLA_FS_HZ` en `firmware/lib/config/consola_config.h`, la versión del protocolo (`protocolo.md`) y `pc_app/ConsolaDsp.Core/Config.cs`. Ver `docs/diseno.md` §11.
+1. **48 kHz.** El enlace ya lleva 24 bits a 44,1 kHz (lo máximo que cabe sin remuestrear la música de 44,1 kHz) y a 4 Mbaud cabría también 48 kHz; los pasos están en `docs/diseno.md` §11. Más de 4 Mbaud no funciona con el driver del CH343 en Windows.
 2. **Captura de la ventana** en `docs/img/app.png` para la documentación.
 3. **Pasar los tiempos medidos al modelo** (`tools/tareas.yaml`: `c_max` del audio, `us` de `coef`) y regenerar `tests/salidas/rta.md` con `python tools/rta.py`.
 4. **Transmisión de la placa por interrupciones** (`app_procpu/src/enlace_tx.c` usa sondeo): el modelo de tiempos solo cumple con ≤ 185 B por ventana de 10 ms (ADR-38).

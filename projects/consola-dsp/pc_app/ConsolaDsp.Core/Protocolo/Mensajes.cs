@@ -146,9 +146,15 @@ public abstract record Mensaje
     internal static void U32(Span<byte> c, int o, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(c[o..], v);
 }
 
-/// <summary>Un bloque de 441 muestras estéreo intercaladas (izquierda, derecha).</summary>
-public sealed record MensajeAudio(short[] Muestras) : Mensaje
+/// <summary>
+/// Un bloque de 441 muestras estéreo intercaladas (izquierda, derecha) de 24 bits con
+/// signo (−2^23 … 2^23 − 1), 3 bytes little endian cada una (protocolo v2).
+/// </summary>
+public sealed record MensajeAudio(int[] Muestras) : Mensaje
 {
+    public const int Minimo = -(1 << 23);
+    public const int Maximo = (1 << 23) - 1;
+
     public override TipoMensaje Tipo => TipoMensaje.Audio;
     public override int LargoCarga => Config.BytesAudio;
 
@@ -156,21 +162,26 @@ public sealed record MensajeAudio(short[] Muestras) : Mensaje
     {
         for (int i = 0; i < Config.MuestrasAudio; i++)
         {
-            I16(d, 2 * i, Muestras[i]);
+            int v = Muestras[i];
+            d[3 * i] = (byte)v;
+            d[3 * i + 1] = (byte)(v >> 8);
+            d[3 * i + 2] = (byte)(v >> 16);
         }
     }
 
     internal static MensajeAudio Leer(ReadOnlySpan<byte> c)
     {
-        var m = new short[Config.MuestrasAudio];
+        var m = new int[Config.MuestrasAudio];
         for (int i = 0; i < m.Length; i++)
         {
-            m[i] = I16(c, 2 * i);
+            int u = c[3 * i] | (c[3 * i + 1] << 8) | (c[3 * i + 2] << 16);
+            m[i] = (u ^ 0x800000) - 0x800000; // extensión de signo desde el bit 23
         }
         return new MensajeAudio(m);
     }
 
-    public override bool EnRango() => Muestras.Length == Config.MuestrasAudio;
+    public override bool EnRango() =>
+        Muestras.Length == Config.MuestrasAudio && Muestras.All(v => v >= Minimo && v <= Maximo);
 }
 
 public sealed record MensajeSetBanda(byte Banda, AjusteBanda Ajuste) : Mensaje
@@ -279,7 +290,7 @@ public sealed record MensajeEstado(
     AjusteBanda[] Bandas) : Mensaje
 {
     public const int Largo = 23 + 7 * Config.NumBandas; // 58
-    public const byte VersionProtocolo = 1;
+    public const byte VersionProtocolo = 2; // 2: AUDIO en PCM de 24 bits
 
     public bool Silencio => (Banderas & 1) != 0;
     public bool Bypass => (Banderas & 2) != 0;

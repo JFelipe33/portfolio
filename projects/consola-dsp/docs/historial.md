@@ -133,8 +133,15 @@ Problemas que se oían con la aplicación y su arreglo, comprobados en placa:
 - **Se quitó todo lo de mediciones con el Analog Discovery 2:** los pines de instrumentación (GPIO 4, 5, 6, 7, 17 y 18), la traza CTF por UART1 (GPIO 15/16), la carga sintética, (documento retirado), `trazabilidad.md` y los documentos de planeación. Quedan solo los pines funcionales (`hardware.md`).
 - Una observación de método: el script de prueba en Python (`estres.py`, fuera del repositorio) mostraba vacíos al mover perillas, pero eran del propio script en Windows (su bucle se detenía hasta 280 ms); con el cliente en C# no hubo ninguno.
 
+## Audio de 24 bits a 4 Mbaud (2026-12-03)
+
+- **Velocidad del enlace, probada en placa** con el cliente C# (misma pila que la aplicación) y firmware compilado a cada velocidad: 4 Mbaud sin errores; a 5 Mbaud el driver del CH343 en Windows no escribe (tiempo vencido, la placa recibe 0 bytes) y a 6 Mbaud el proceso quedó colgado dentro del driver hasta desconectar el cable. Límite práctico: 4 Mbaud.
+- **Formato elegido: 24 bits a 44,1 kHz** (protocolo v2, 2646 B por bloque, 67 % de la línea). Se descartó 48 kHz para no remuestrear la música de 44,1 kHz. El búfer compartido guarda el PCM de 24 bits tal como llega (región de 80 KiB); el APPCPU lo convierte a Q31 al procesar.
+- **Resultado en placa:** 60 s de audio de 24 bits con una perilla moviéndose cada 30 ms: 100,1 bloques/s, 1874 cambios, 0 vacíos, 0 saturaciones, 0 errores de trama en los dos sentidos. Pruebas funcionales del protocolo (`prueba_placa.py`): ESTADO con versión 2 y 2646 B por bloque, 25 ACK correctos, rango rechazado, presets.
+- Vectores dorados regenerados para la versión 2; modelo de tiempos a 4 Mbaud (todo planificable).
+
 ## Estado actual
 
-Funciona en placa de punta a punta: la aplicación reproduce, el ecualizador y el volumen responden sin cortes ni saturación, los presets se guardan con el audio detenido y el watchdog reinicia la placa si el audio se cuelga. `python scripts/verificar_todo.py` pasa las 5 etapas.
+Funciona en placa de punta a punta, con audio de 24 bits: la aplicación reproduce, el ecualizador y el volumen responden sin cortes ni saturación, los presets se guardan con el audio detenido y el watchdog reinicia la placa si el audio se cuelga. `python scripts/verificar_todo.py` pasa las 5 etapas.
 
 Lo que queda abierto está en `README.md`, sección "Cómo continuar".

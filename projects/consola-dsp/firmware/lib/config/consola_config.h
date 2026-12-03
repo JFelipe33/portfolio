@@ -43,8 +43,11 @@
 #define CONSOLA_CANALES 2
 #endif
 
-/* Bytes por muestra en el enlace (PCM de 16 bits). Fijo por el protocolo. */
-#define CONSOLA_BYTES_POR_MUESTRA 2
+/*
+ * Bytes por muestra en el enlace y en el búfer compartido: PCM de 24 bits empaquetado
+ * en 3 bytes little endian (protocolo v2). Fijo por el protocolo.
+ */
+#define CONSOLA_BYTES_POR_MUESTRA 3
 
 /* Derivados del audio. */
 #define CONSOLA_BYTES_POR_BLOQUE \
@@ -55,7 +58,7 @@
 
 /* ---- Búfer circular entre núcleos ------------------------------------------- */
 
-/* Capacidad en bloques: 25 bloques de 10 ms = 250 ms de audio. */
+/* Capacidad en bloques: 25 bloques de 10 ms = 250 ms de audio (66 150 B con 24 bits). */
 #if defined(CONFIG_CONSOLA_BUFER_BLOQUES)
 #define CONSOLA_BUFER_BLOQUES CONFIG_CONSOLA_BUFER_BLOQUES
 #elif !defined(CONSOLA_BUFER_BLOQUES)
@@ -76,14 +79,14 @@
 #if defined(CONFIG_CONSOLA_UART_BAUDIOS)
 #define CONSOLA_UART_BAUDIOS CONFIG_CONSOLA_UART_BAUDIOS
 #elif !defined(CONSOLA_UART_BAUDIOS)
-#define CONSOLA_UART_BAUDIOS 3000000
+#define CONSOLA_UART_BAUDIOS 4000000
 #endif
 
-/* Tamaño de cada uno de los dos buffers de recepción por DMA (REQ-06). */
+/* Unidad del búfer de recepción de la UART (el búfer circular es 4 veces esto, REQ-06). */
 #if defined(CONFIG_CONSOLA_UART_DMA_BYTES)
 #define CONSOLA_UART_DMA_BYTES CONFIG_CONSOLA_UART_DMA_BYTES
 #elif !defined(CONSOLA_UART_DMA_BYTES)
-#define CONSOLA_UART_DMA_BYTES 2048
+#define CONSOLA_UART_DMA_BYTES 4096
 #endif
 
 /* Periodo con el que la placa envía el CREDITO (límite acumulado, protocolo.md §7) al PC. */
@@ -153,7 +156,7 @@
  *    cambia el nivel de golpe: antes saltaba 0,5 dB y se oía como un pequeño corte;
  *  - a volumen máximo la salida queda en −3 dBFS (≈ 1,5 Vrms del PCM5102A en vez de
  *    2,1 Vrms), lo que ya no satura la entrada de la mayoría de los amplificadores.
- * En 32 bits de salida, 3 dB no cuestan resolución: la entrada es de 16 bits.
+ * En 32 bits de salida, 3 dB no cuestan resolución: la entrada es de 24 bits.
  */
 #define CONSOLA_PREAMP_PUNTOS 128
 #define CONSOLA_PREAMP_F_MIN_HZ 10

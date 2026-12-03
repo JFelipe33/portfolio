@@ -4,7 +4,7 @@ Solución .NET 8 `ConsolaDsp.sln`:
 
 | Proyecto | Destino | Qué tiene |
 | --- | --- | --- |
-| `ConsolaDsp.Core` | `net8.0` | `Protocolo/` (CRC, COBS, 12 mensajes, decodificador por flujo), `Enlace/` (`ITransporte`, puerto serie a 3 Mbaud sin DTR/RTS, sesión con créditos, ACK y 50 cambios/s), `Audio/` (lector WAV, remuestreador sinc-Kaiser a 44,1 kHz, mezcla a estéreo, limitador suave sobre −1 dBFS, dither TPDF a 16 bits, bloques de 441), `Ecualizador/` (curva RBJ, límites, volumen) |
+| `ConsolaDsp.Core` | `net8.0` | `Protocolo/` (CRC, COBS, 12 mensajes, decodificador por flujo), `Enlace/` (`ITransporte`, puerto serie a 4 Mbaud sin DTR/RTS, sesión con créditos, ACK y 50 cambios/s), `Audio/` (lector WAV, remuestreador sinc-Kaiser a 44,1 kHz, mezcla a estéreo, limitador suave sobre −1 dBFS, dither TPDF a 24 bits, bloques de 441), `Ecualizador/` (curva RBJ, límites, volumen) |
 | `ConsolaDsp.App` | `net8.0-windows` | Ventana WPF (propuesta B), MVVM: lista de canciones (carpeta de música + agregadas), reproducción, curva y perillas, volumen y presets; decodificador Media Foundation vía NAudio; ajustes en `%APPDATA%\ConsolaDsp\ajustes.json` |
 | `ConsolaDsp.Prueba` | `net8.0` | Cliente de consola para probar con la placa (fuera de la solución) |
 | `ConsolaDsp.Tests` | `net8.0` | xUnit: vectores dorados de `tests/vectores/`, tonos de `tests/salidas/tonos/`, curva contra scipy, sesión con transporte en memoria |

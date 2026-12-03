@@ -94,8 +94,8 @@ def test_tramas_validas_se_decodifican():
 
 def test_tamanos_del_documento():
     assert p.largo_carga("ESTADO") == 58
-    assert p.TRAMA_MAX == 1771
-    assert len(p.cobs_codificar(bytes([0x55]) * p.TRAMA_MAX)) + 1 == 1779
+    assert p.TRAMA_MAX == 2653
+    assert len(p.cobs_codificar(bytes([0x55]) * p.TRAMA_MAX)) + 1 == 2665
 
 
 def fifo(cola: deque, llega: int, *datos) -> None:

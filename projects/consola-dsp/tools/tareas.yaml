@@ -41,13 +41,13 @@ nucleos:
     tareas:
       - nombre: isr_uart
         prioridad: isr
-        T_us: 213
-        D_us: 213
+        T_us: 160
+        D_us: 160
         conteo:
           - {cantidad: 64, ciclos: 30, que: "bytes leídos de la FIFO por el bus APB y copiados al búfer temporal"}
           - {cantidad: 1, ciclos: 3000, que: "entrada y salida de la ISR, uart_irq_update, spinlock, ring_buf_put de <= 64 B, chequeo de errores y k_sem_give"}
         origen: estimado
-        como: "ISR por interrupciones (uart_isr en enlace.c): vacía la FIFO al llegar al umbral de 64 B (CONFIG_UART_ESP32_RX_FIFO_THRESH=0x40) en el búfer circular de 8192 B y da el semáforo. T: 64 B a 300 kB/s (línea llena) = 0,213 ms. D: vaciar la FIFO antes de que los 64 B que le quedan libres (FIFO de 128 B) se llenen, otros 0,213 ms"
+        como: "ISR por interrupciones (uart_isr en enlace.c): vacía la FIFO al llegar al umbral de 64 B (CONFIG_UART_ESP32_RX_FIFO_THRESH=0x40) en el búfer circular de 8192 B y da el semáforo. T: 64 B a 400 kB/s (4 Mbaud, línea llena) = 0,160 ms. D: vaciar la FIFO antes de que los 64 B que le quedan libres (FIFO de 128 B) se llenen, otros 0,160 ms"
         no_expropiable_us: 21
       - nombre: isr_temporizador
         prioridad: isr
@@ -68,14 +68,14 @@ nucleos:
       - nombre: enlace_rx
         prioridad: 2
         kconfig: CONSOLA_PRIO_ENLACE_RX
-        T_us: 27307
-        D_us: 27000
+        T_us: 20480
+        D_us: 20000
         conteo:
           - {cantidad: 8192, ciclos: 60, que: "bytes del búfer circular lleno: COBS, CRC-16 y copia al búfer"}
           - {cantidad: 32, ciclos: 300, que: "lotes de 256 B: ring_buf_get_claim/finish con spinlock"}
-          - {cantidad: 8, ciclos: 5000, que: "tramas en 8192 B (una por cada 1024 B, como antes): despacho, validación y cola"}
+          - {cantidad: 8, ciclos: 5000, que: "tramas en 8192 B (una por cada 1024 B; con audio de 24 bits son 3): despacho, validación y cola"}
         origen: estimado
-        como: "Conteo por byte con el búfer circular lleno (8192 B por lote, el peor caso). T: 8192 B a 300 kB/s (línea llena) = 27,3 ms; D: REQ-06 (vaciarlo antes de que se llene, <= 27 ms)"
+        como: "Conteo por byte con el búfer circular lleno (8192 B por lote, el peor caso). T: 8192 B a 400 kB/s (4 Mbaud, línea llena) = 20,5 ms; D: REQ-06 (vaciarlo antes de que se llene, <= 20 ms)"
         no_expropiable_us: 3
       - nombre: coef
         prioridad: 4
@@ -99,7 +99,7 @@ nucleos:
         D_us: 10000
         conteo:
           - {cantidad: "3 * 30 + 70 + 25", ciclos: 60, que: "bytes de 3 ACK, un ESTADO o PONG y el CREDITO: COBS y CRC"}
-          - {cantidad: 57, ciclos: 800, que: "espera activa de uart_poll_out: lo que no cabe en la FIFO de TX de 128 B (185 - 128 B) sale a 3,33 us por byte"}
+          - {cantidad: 57, ciclos: 600, que: "espera activa de uart_poll_out: lo que no cabe en la FIFO de TX de 128 B (185 - 128 B) sale a 2,5 us por byte (4 Mbaud)"}
           - {cantidad: 1, ciclos: 20000, que: "armado de la instantánea"}
         origen: estimado
         como: "Conteo por byte en una ventana de 10 ms. Con la transmisión por sondeo (uart_poll_out) el hilo espera a la línea por lo que no cabe en la FIFO, así que se cuentan las respuestas que pueden salir de verdad en 10 ms: los 6 controles a 50 cambios/s (ver coef) dan 3 órdenes y 3 ACK, más un ESTADO o PONG (<= 70 B) y el CREDITO. Las 16 respuestas que caben en la cola no se pueden generar en 10 ms; con ellas (505 B, 377 B de espera) R = 12,9 ms > D"

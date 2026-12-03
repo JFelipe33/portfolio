@@ -20,6 +20,7 @@
 
 #include "config/consola_config.h"
 #include "dsp/dsp.h"
+#include "pcm24.h"
 #include "eq_coef/eq_coef.h"
 
 #include <math.h>
@@ -198,7 +199,7 @@ static void exportar_barrido(void)
 						entrada[n * C + c] = s;
 					}
 				}
-				dsp_procesar_bloque(&st, &banco, entrada, salida);
+				dsp_bloque16(&st, &banco, entrada, salida);
 				int k = blq - (BLOQUES_TONO - BLOQUES_EXPORTADOS);
 
 				if (k >= 0) {
@@ -240,7 +241,7 @@ static void exportar_ruido_config(const char *nombre, const struct eq_ajustes *a
 		for (unsigned int i = 0; i < N * C; i++) {
 			ent[blq * N * C + i] = ruido();
 		}
-		dsp_procesar_bloque(&st, &banco, &ent[blq * N * C], &sal[blq * N * C]);
+		dsp_bloque16(&st, &banco, &ent[blq * N * C], &sal[blq * N * C]);
 	}
 	fprintf(f, "%s{\"nombre\": \"%s\", \"ajustes\": ", coma ? ",\n" : "", nombre);
 	escribir_ajustes(aj);
@@ -399,7 +400,7 @@ static void exportar_cambio_banco(void)
 		for (unsigned int i = 0; i < N * C; i++) {
 			ent[blq * N * C + i] = ruido();
 		}
-		dsp_procesar_bloque(&st, bk, &ent[blq * N * C], &sal[blq * N * C]);
+		dsp_bloque16(&st, bk, &ent[blq * N * C], &sal[blq * N * C]);
 	}
 	fprintf(f, "\"cambio_banco\": {\"bloque_del_cambio\": %d, \"ajustes_a\": ",
 		BLOQUE_DEL_CAMBIO);

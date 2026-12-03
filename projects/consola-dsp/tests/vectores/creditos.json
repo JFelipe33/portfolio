@@ -1,6 +1,6 @@
 {
  "descripcion": "Algoritmo de créditos del PC (protocolo.md §7). Tras cada evento: 'sincronizado' y 'disponible' (bytes de audio que puede enviar).",
- "bytes_audio": 1764,
+ "bytes_audio": 2646,
  "historia": 128,
  "escenarios": [
   {
@@ -23,202 +23,202 @@
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 44100,
+     "limite": 66150,
      "recibidos": 0,
      "ultima_seq": 10,
      "sincronizado": true,
-     "disponible": 44100
+     "disponible": 66150
     },
     {
      "op": "enviada",
      "seq": 11,
-     "audio": 1764,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 63504
+    },
+    {
+     "op": "enviada",
+     "seq": 12,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 60858
+    },
+    {
+     "op": "enviada",
+     "seq": 13,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 58212
+    },
+    {
+     "op": "enviada",
+     "seq": 14,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 55566
+    },
+    {
+     "op": "enviada",
+     "seq": 15,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 52920
+    },
+    {
+     "op": "enviada",
+     "seq": 16,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 50274
+    },
+    {
+     "op": "enviada",
+     "seq": 17,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 47628
+    },
+    {
+     "op": "enviada",
+     "seq": 18,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 44982
+    },
+    {
+     "op": "enviada",
+     "seq": 19,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 42336
     },
     {
      "op": "enviada",
-     "seq": 12,
-     "audio": 1764,
+     "seq": 20,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 40572
+     "disponible": 39690
     },
     {
      "op": "enviada",
-     "seq": 13,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 38808
-    },
-    {
-     "op": "enviada",
-     "seq": 14,
-     "audio": 1764,
+     "seq": 21,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 37044
     },
     {
      "op": "enviada",
-     "seq": 15,
-     "audio": 1764,
+     "seq": 22,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 35280
+     "disponible": 34398
     },
     {
      "op": "enviada",
-     "seq": 16,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 33516
-    },
-    {
-     "op": "enviada",
-     "seq": 17,
-     "audio": 1764,
+     "seq": 23,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 31752
     },
     {
      "op": "enviada",
-     "seq": 18,
-     "audio": 1764,
+     "seq": 24,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 29988
+     "disponible": 29106
     },
     {
      "op": "enviada",
-     "seq": 19,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 28224
-    },
-    {
-     "op": "enviada",
-     "seq": 20,
-     "audio": 1764,
+     "seq": 25,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 26460
     },
     {
      "op": "enviada",
-     "seq": 21,
-     "audio": 1764,
+     "seq": 26,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 24696
+     "disponible": 23814
     },
     {
      "op": "enviada",
-     "seq": 22,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 22932
-    },
-    {
-     "op": "enviada",
-     "seq": 23,
-     "audio": 1764,
+     "seq": 27,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 21168
     },
     {
      "op": "enviada",
-     "seq": 24,
-     "audio": 1764,
+     "seq": 28,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 19404
+     "disponible": 18522
     },
     {
      "op": "enviada",
-     "seq": 25,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 17640
-    },
-    {
-     "op": "enviada",
-     "seq": 26,
-     "audio": 1764,
+     "seq": 29,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 15876
     },
     {
      "op": "enviada",
-     "seq": 27,
-     "audio": 1764,
+     "seq": 30,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 14112
+     "disponible": 13230
     },
     {
      "op": "enviada",
-     "seq": 28,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 12348
-    },
-    {
-     "op": "enviada",
-     "seq": 29,
-     "audio": 1764,
+     "seq": 31,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 10584
     },
     {
      "op": "enviada",
-     "seq": 30,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 8820
-    },
-    {
-     "op": "enviada",
-     "seq": 31,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 7056
-    },
-    {
-     "op": "enviada",
      "seq": 32,
-     "audio": 1764,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 7938
+    },
+    {
+     "op": "enviada",
+     "seq": 33,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 5292
     },
     {
      "op": "enviada",
-     "seq": 33,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 3528
-    },
-    {
-     "op": "enviada",
      "seq": 34,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 1764
+     "disponible": 2646
     },
     {
      "op": "enviada",
      "seq": 35,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 0
     },
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 49392,
-     "recibidos": 8820,
+     "limite": 74088,
+     "recibidos": 13230,
      "ultima_seq": 15,
      "sincronizado": true,
-     "disponible": 5292
+     "disponible": 7938
     },
     {
      "op": "enviada",
      "seq": 36,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 3528
+     "disponible": 5292
     }
    ]
   },
@@ -228,7 +228,7 @@
     {
      "op": "iniciar",
      "sesion": 305441741,
-     "enviados": 4294962004,
+     "enviados": 4294959358,
      "sincronizado": false,
      "disponible": 0
     },
@@ -242,90 +242,90 @@
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 31652,
-     "recibidos": 4294954848,
+     "limite": 47528,
+     "recibidos": 4294948674,
      "ultima_seq": 65534,
      "sincronizado": true,
-     "disponible": 44100
+     "disponible": 66150
     },
     {
      "op": "enviada",
      "seq": 65535,
-     "audio": 1764,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 63504
+    },
+    {
+     "op": "enviada",
+     "seq": 0,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 60858
+    },
+    {
+     "op": "enviada",
+     "seq": 1,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 58212
+    },
+    {
+     "op": "enviada",
+     "seq": 2,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 55566
+    },
+    {
+     "op": "enviada",
+     "seq": 3,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 52920
+    },
+    {
+     "op": "enviada",
+     "seq": 4,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 50274
+    },
+    {
+     "op": "enviada",
+     "seq": 5,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 47628
+    },
+    {
+     "op": "enviada",
+     "seq": 6,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 44982
+    },
+    {
+     "op": "enviada",
+     "seq": 7,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 42336
     },
     {
      "op": "enviada",
-     "seq": 0,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 40572
-    },
-    {
-     "op": "enviada",
-     "seq": 1,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 38808
-    },
-    {
-     "op": "enviada",
-     "seq": 2,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 37044
-    },
-    {
-     "op": "enviada",
-     "seq": 3,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 35280
-    },
-    {
-     "op": "enviada",
-     "seq": 4,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 33516
-    },
-    {
-     "op": "enviada",
-     "seq": 5,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 31752
-    },
-    {
-     "op": "enviada",
-     "seq": 6,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 29988
-    },
-    {
-     "op": "enviada",
-     "seq": 7,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 28224
-    },
-    {
-     "op": "enviada",
      "seq": 8,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 26460
+     "disponible": 39690
     },
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 45764,
-     "recibidos": 1664,
+     "limite": 68696,
+     "recibidos": 2546,
      "ultima_seq": 6,
      "sincronizado": true,
-     "disponible": 40572
+     "disponible": 60858
     }
    ]
   },
@@ -349,160 +349,160 @@
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 44100,
+     "limite": 66150,
      "recibidos": 0,
      "ultima_seq": 1,
      "sincronizado": true,
-     "disponible": 44100
+     "disponible": 66150
     },
     {
      "op": "enviada",
      "seq": 2,
-     "audio": 1764,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 63504
+    },
+    {
+     "op": "enviada",
+     "seq": 3,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 60858
+    },
+    {
+     "op": "enviada",
+     "seq": 4,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 58212
+    },
+    {
+     "op": "enviada",
+     "seq": 5,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 55566
+    },
+    {
+     "op": "enviada",
+     "seq": 6,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 52920
+    },
+    {
+     "op": "enviada",
+     "seq": 7,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 50274
+    },
+    {
+     "op": "enviada",
+     "seq": 8,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 47628
+    },
+    {
+     "op": "enviada",
+     "seq": 9,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 44982
+    },
+    {
+     "op": "enviada",
+     "seq": 10,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 42336
     },
     {
      "op": "enviada",
-     "seq": 3,
-     "audio": 1764,
+     "seq": 11,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 40572
+     "disponible": 39690
     },
     {
      "op": "enviada",
-     "seq": 4,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 38808
-    },
-    {
-     "op": "enviada",
-     "seq": 5,
-     "audio": 1764,
+     "seq": 12,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 37044
     },
     {
      "op": "enviada",
-     "seq": 6,
-     "audio": 1764,
+     "seq": 13,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 35280
+     "disponible": 34398
     },
     {
      "op": "enviada",
-     "seq": 7,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 33516
-    },
-    {
-     "op": "enviada",
-     "seq": 8,
-     "audio": 1764,
+     "seq": 14,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 31752
     },
     {
      "op": "enviada",
-     "seq": 9,
-     "audio": 1764,
+     "seq": 15,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 29988
+     "disponible": 29106
     },
     {
      "op": "enviada",
-     "seq": 10,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 28224
-    },
-    {
-     "op": "enviada",
-     "seq": 11,
-     "audio": 1764,
+     "seq": 16,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 26460
     },
     {
      "op": "enviada",
-     "seq": 12,
-     "audio": 1764,
+     "seq": 17,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 24696
+     "disponible": 23814
     },
     {
      "op": "enviada",
-     "seq": 13,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 22932
-    },
-    {
-     "op": "enviada",
-     "seq": 14,
-     "audio": 1764,
+     "seq": 18,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 21168
     },
     {
      "op": "enviada",
-     "seq": 15,
-     "audio": 1764,
+     "seq": 19,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 19404
+     "disponible": 18522
     },
     {
      "op": "enviada",
-     "seq": 16,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 17640
-    },
-    {
-     "op": "enviada",
-     "seq": 17,
-     "audio": 1764,
+     "seq": 20,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 15876
     },
     {
      "op": "enviada",
-     "seq": 18,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 14112
-    },
-    {
-     "op": "enviada",
-     "seq": 19,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 12348
-    },
-    {
-     "op": "enviada",
-     "seq": 20,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 10584
-    },
-    {
-     "op": "enviada",
      "seq": 21,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 8820
+     "disponible": 13230
     },
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 61740,
-     "recibidos": 26460,
+     "limite": 92610,
+     "recibidos": 39690,
      "ultima_seq": 16,
      "sincronizado": true,
-     "disponible": 26460
+     "disponible": 39690
     }
    ]
   },
@@ -526,90 +526,90 @@
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 44100,
+     "limite": 66150,
      "recibidos": 0,
      "ultima_seq": 1,
      "sincronizado": true,
-     "disponible": 44100
+     "disponible": 66150
     },
     {
      "op": "enviada",
      "seq": 2,
-     "audio": 1764,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 63504
+    },
+    {
+     "op": "enviada",
+     "seq": 3,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 60858
+    },
+    {
+     "op": "enviada",
+     "seq": 4,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 58212
+    },
+    {
+     "op": "enviada",
+     "seq": 5,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 55566
+    },
+    {
+     "op": "enviada",
+     "seq": 6,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 52920
+    },
+    {
+     "op": "enviada",
+     "seq": 7,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 50274
+    },
+    {
+     "op": "enviada",
+     "seq": 8,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 47628
+    },
+    {
+     "op": "enviada",
+     "seq": 9,
+     "audio": 2646,
+     "sincronizado": true,
+     "disponible": 44982
+    },
+    {
+     "op": "enviada",
+     "seq": 10,
+     "audio": 2646,
      "sincronizado": true,
      "disponible": 42336
     },
     {
      "op": "enviada",
-     "seq": 3,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 40572
-    },
-    {
-     "op": "enviada",
-     "seq": 4,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 38808
-    },
-    {
-     "op": "enviada",
-     "seq": 5,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 37044
-    },
-    {
-     "op": "enviada",
-     "seq": 6,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 35280
-    },
-    {
-     "op": "enviada",
-     "seq": 7,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 33516
-    },
-    {
-     "op": "enviada",
-     "seq": 8,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 31752
-    },
-    {
-     "op": "enviada",
-     "seq": 9,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 29988
-    },
-    {
-     "op": "enviada",
-     "seq": 10,
-     "audio": 1764,
-     "sincronizado": true,
-     "disponible": 28224
-    },
-    {
-     "op": "enviada",
      "seq": 11,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 26460
+     "disponible": 39690
     },
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 44100,
-     "recibidos": 15876,
+     "limite": 66150,
+     "recibidos": 23814,
      "ultima_seq": 11,
      "sincronizado": true,
-     "disponible": 28224
+     "disponible": 42336
     }
    ]
   },
@@ -633,51 +633,51 @@
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 44100,
+     "limite": 66150,
      "recibidos": 0,
      "ultima_seq": 1,
      "sincronizado": true,
-     "disponible": 44100
+     "disponible": 66150
     },
     {
      "op": "enviada",
      "seq": 2,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 42336
+     "disponible": 63504
     },
     {
      "op": "enviada",
      "seq": 3,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 40572
+     "disponible": 60858
     },
     {
      "op": "enviada",
      "seq": 4,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 38808
+     "disponible": 58212
     },
     {
      "op": "enviada",
      "seq": 5,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 37044
+     "disponible": 55566
     },
     {
      "op": "enviada",
      "seq": 6,
-     "audio": 1764,
+     "audio": 2646,
      "sincronizado": true,
-     "disponible": 35280
+     "disponible": 52920
     },
     {
      "op": "credito",
      "sesion": 0,
-     "limite": 44100,
+     "limite": 66150,
      "recibidos": 0,
      "ultima_seq": 0,
      "sincronizado": false,
@@ -686,7 +686,7 @@
     {
      "op": "iniciar",
      "sesion": 305441742,
-     "enviados": 8820,
+     "enviados": 13230,
      "sincronizado": false,
      "disponible": 0
     },
@@ -700,11 +700,11 @@
     {
      "op": "credito",
      "sesion": 305441742,
-     "limite": 44100,
+     "limite": 66150,
      "recibidos": 0,
      "ultima_seq": 7,
      "sincronizado": true,
-     "disponible": 44100
+     "disponible": 66150
     }
    ]
   },
@@ -728,7 +728,7 @@
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 44100,
+     "limite": 66150,
      "recibidos": 0,
      "ultima_seq": 999,
      "sincronizado": false,
@@ -737,8 +737,8 @@
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 3528,
-     "recibidos": 5292,
+     "limite": 5292,
+     "recibidos": 7938,
      "ultima_seq": 1,
      "sincronizado": true,
      "disponible": 0
@@ -746,8 +746,8 @@
     {
      "op": "credito",
      "sesion": 305441741,
-     "limite": 5292,
-     "recibidos": 5292,
+     "limite": 7938,
+     "recibidos": 7938,
      "ultima_seq": 1,
      "sincronizado": true,
      "disponible": 0

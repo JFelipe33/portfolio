@@ -115,14 +115,14 @@ def mensajes_validos() -> list[tuple[str, str, int, dict]]:
     """(nombre, tipo, seq, campos) de los mensajes válidos, con los bordes de cada rango."""
     az = Azar(0x5EED0001)
     m: list[tuple[str, str, int, dict]] = []
-    n_audio = p.BYTES_AUDIO // 2
+    n_audio = p.BYTES_AUDIO // p.BYTES_POR_MUESTRA
 
     m.append(("audio_ceros", "AUDIO", 0, {"muestras": [0] * n_audio}))
     m.append(("audio_menos_uno", "AUDIO", 0xFFFF, {"muestras": [-1] * n_audio}))
     m.append(("audio_extremos", "AUDIO", 1,
-              {"muestras": [(-32768, 32767, -1, 0, 1, 256, -256)[i % 7] for i in range(n_audio)]}))
+              {"muestras": [(-8388608, 8388607, -1, 0, 1, 65536, -65536, 255, -256)[i % 9] for i in range(n_audio)]}))
     m.append(("audio_azar", "AUDIO", 0x1234,
-              {"muestras": [az.entre(0, 0xFFFF) - 0x8000 for _ in range(n_audio)]}))
+              {"muestras": [az.entre(0, 0xFFFFFF) - 0x800000 for _ in range(n_audio)]}))
 
     for k, (tipo, fmin, fmax, qmin, qmax) in enumerate(p.BANDAS):
         for f0, g, q in ((fmin, -p.GANANCIA_MAX_CDB, qmin), (fmax, p.GANANCIA_MAX_CDB, qmax),
@@ -228,7 +228,7 @@ def mensajes_invalidos() -> list[tuple[str, int, int, bytes]]:
         e.update(cambios)
         return carga("ESTADO", e)
 
-    agregar("estado_version_2", "ESTADO", estado(version=2))
+    agregar("estado_version_3", "ESTADO", estado(version=3))
     agregar("estado_volumen_101", "ESTADO", estado(volumen_pct=101))
     agregar("estado_preset_8", "ESTADO", estado(preset=8))
     agregar("estado_n_bandas_4", "ESTADO", estado(n_bandas=4))
@@ -276,7 +276,7 @@ def vectores_mensajes() -> dict:
     return {
         "descripcion": "Mensajes válidos (campos con los nombres de protocolo.md §4 y la trama "
                        "tal como viaja, con COBS y 0x00 final) e inválidos (con el resultado "
-                       "que debe ir en el ACK). En AUDIO, 'muestras' son 882 int16 intercalados "
+                       "que debe ir en el ACK). En AUDIO, 'muestras' son 882 enteros de 24 bits intercalados "
                        "izquierda, derecha.",
         "version": p.VERSION,
         "validos": validos,
@@ -301,7 +301,7 @@ def vectores_flujo() -> dict:
     az = Azar(0xF1E70)
     ping = [p.trama(p.TIPOS["PING"], s, p.empaquetar("PING", {"marca": s * 1000})) for s in range(6)]
     audio = p.trama(p.TIPOS["AUDIO"], 77, p.empaquetar(
-        "AUDIO", {"muestras": [(i * 37) % 65536 - 32768 for i in range(p.BYTES_AUDIO // 2)]}))
+        "AUDIO", {"muestras": [(i * 37) % 16777216 - 8388608 for i in range(p.BYTES_AUDIO // 3)]}))
     f = []
     f.append(flujo("varias_seguidas", b"\x00" + b"".join(ping) + audio))
     f.append(flujo("ceros_repetidos", b"\x00\x00\x00" + ping[0] + b"\x00\x00" + ping[1] + b"\x00"))
@@ -318,9 +318,9 @@ def vectores_flujo() -> dict:
     f.append(flujo("longitud_incoherente", p.cobs_codificar(cuerpo) + b"\x00" + ping[0]))
     f.append(flujo("trama_corta", b"\x03\x11\x22\x00" + ping[1]))
     f.append(flujo("grupo_cobs_cortado", b"\x05\x11\x22\x00" + ping[1]))
-    grande = p.trama_cruda(p.TIPOS["AUDIO"], 3, bytes(range(256)) * 8)  # 2048 B de carga
+    grande = p.trama_cruda(p.TIPOS["AUDIO"], 3, bytes(range(256)) * 11)  # 2816 B de carga
     f.append(flujo("sobredimensionada", p.cobs_codificar(grande) + b"\x00" + ping[2]))
-    f.append(flujo("sobredimensionada_sin_cobs_valido", sin_ceros(az, 2500) + b"\x00" + ping[3]))
+    f.append(flujo("sobredimensionada_sin_cobs_valido", sin_ceros(az, 3000) + b"\x00" + ping[3]))
     f.append(flujo("tipo_desconocido", p.trama(0x42, 1, b"\x01\x02") + ping[4]))
     # Flujo largo con corrupciones mezcladas: las cuentas las da el decodificador de Python.
     partes = [b"\x00"]
@@ -340,7 +340,7 @@ def vectores_flujo() -> dict:
     return {
         "descripcion": "Flujos de bytes con basura y errores (protocolo.md §6): 'tramas' son las "
                        "tramas entregadas, sin COBS (cabecera + carga + CRC), y 'errores' las "
-                       "cuentas finales del decodificador con un búfer de 1771 bytes.",
+                       "cuentas finales del decodificador con un búfer de 2653 bytes.",
         "capacidad": p.TRAMA_MAX,
         "flujos": f,
     }

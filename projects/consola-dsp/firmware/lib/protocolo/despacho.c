@@ -48,9 +48,8 @@ static void audio(struct despacho *d, const struct proto_msg *m)
 		d->cont.audio_lleno++;
 		return;
 	}
-	/* Del orden de bytes del enlace (little endian) al int16 nativo que lee el APPCPU. */
-	proto_bytes_a_pcm(m->u.audio.pcm, (size_t)CONSOLA_MUESTRAS_POR_BLOQUE * CONSOLA_CANALES,
-			  (int16_t *)ranura);
+	/* El búfer guarda el mismo PCM de 24 bits empaquetado del enlace: se copia tal cual. */
+	memcpy(ranura, m->u.audio.pcm, CONSOLA_BYTES_POR_BLOQUE);
 	(void)consola_rb_confirmar(d->rb);
 	d->cont.audio_aceptado++;
 }

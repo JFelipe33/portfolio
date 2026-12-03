@@ -48,7 +48,7 @@ public sealed class SesionEnlace
     private readonly Func<uint> _nuevaSesion;
     private readonly DecodificadorFlujo _decodificador = new();
     private readonly Ranura[] _ranuras = new Ranura[Enum.GetValues<Control>().Length];
-    private readonly short[] _bloque = new short[Config.MuestrasAudio];
+    private readonly int[] _bloque = new int[Config.MuestrasAudio];
     private CreditosPc _creditos = new(0);
     private ushort _seq;
     private long _conectarMs;

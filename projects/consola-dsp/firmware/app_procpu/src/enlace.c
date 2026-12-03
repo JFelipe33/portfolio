@@ -1,5 +1,5 @@
 /*
- * enlace (hilo enlace_rx, prioridad 2): recepción del PC por la UART0 a 3 Mbaud.
+ * enlace (hilo enlace_rx, prioridad 2): recepción del PC por la UART0 a 4 Mbaud.
  *
  * La UART recibe por interrupciones: la ISR vacía la FIFO de la UART en un búfer
  * circular de CONSOLA_UART_RX_BYTES y despierta al hilo; el hilo decodifica (COBS, CRC)
@@ -15,7 +15,7 @@
  * línea llena a 3 Mbaud, los datos llegaban sobrescritos (errores de COBS y CRC) y el
  * audio no pasaba de ~50 bloques/s. Con interrupciones la ISR solo copia de la FIFO
  * (umbral CONFIG_UART_ESP32_RX_FIFO_THRESH) y el búfer circular absorbe la latencia
- * del hilo: CONSOLA_UART_RX_BYTES a 300 kB/s son varios milisegundos.
+ * del hilo: CONSOLA_UART_RX_BYTES a 400 kB/s son 20 ms.
  */
 
 #include <stdatomic.h>
@@ -34,8 +34,7 @@
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(uart0), current_speed) == CONSOLA_UART_BAUDIOS,
 	     "la velocidad de uart0 en el overlay no es CONFIG_CONSOLA_UART_BAUDIOS");
 
-/* Búfer circular de recepción: el doble de los antiguos buffers DMA. */
-#define CONSOLA_UART_RX_BYTES (4u * CONSOLA_UART_DMA_BYTES)
+#define CONSOLA_UART_RX_BYTES (2u * CONSOLA_UART_DMA_BYTES) /* 8192 B: tres tramas de audio */
 /* Lo que el hilo procesa de una vez (y lo que la ISR lee de la FIFO por vuelta). */
 #define RX_TROZO 256u
 

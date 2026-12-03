@@ -1,4 +1,4 @@
-// Puerto serie hacia el CP2102N: 3 Mbaud 8N1 y DTR/RTS apagados, porque en esta placa
+// Puerto serie hacia el puente USB-UART de la placa (CH343): 4 Mbaud 8N1 y DTR/RTS apagados, porque en esta placa
 // mover cualquiera de las dos reinicia el ESP32-S3 (protocolo.md §1). Sin asignaciones por
 // trama: búfer de lectura propio y escritura por Span; ReadTimeout se fija una sola vez
 // (en Windows cada cambio es una llamada SetCommTimeouts).

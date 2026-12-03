@@ -1,4 +1,4 @@
-// Uso: ConsolaDsp.Prueba <puerto> <archivo.wav> [segundos] [perillas]
+// Uso: ConsolaDsp.Prueba <puerto> <archivo.wav> [segundos] [perillas] [baudios=N]
 // Reproduce el archivo en bucle por el puerto con ConsolaDsp.Core (sesión, créditos, ACK),
 // igual que la aplicación. Con "perillas", mueve la banda de medios cada 30 ms entre
 // −12 y +12 dB mientras suena (como arrastrar una perilla). Al final informa bloques
@@ -13,9 +13,10 @@ using ConsolaDsp.Core.Protocolo;
 var inv = CultureInfo.InvariantCulture;
 string puerto = args[0], ruta = args[1];
 double segundos = args.Length > 2 ? double.Parse(args[2], inv) : 20;
-bool perillas = args.Length > 3 && args[3] == "perillas";
+bool perillas = args.Skip(3).Contains("perillas");
+int baudios = args.Skip(3).Where(a => a.StartsWith("baudios=")).Select(a => int.Parse(a[8..], inv)).DefaultIfEmpty(ConsolaDsp.Core.Config.Baudios).First();
 
-var transporte = new TransporteSerie(puerto);
+var transporte = new TransporteSerie(puerto, baudios);
 transporte.Abrir();
 using var servicio = new ServicioEnlace(transporte);
 var s = servicio.Sesion;
