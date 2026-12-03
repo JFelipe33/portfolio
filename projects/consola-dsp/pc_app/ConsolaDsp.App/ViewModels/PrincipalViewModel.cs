@@ -277,9 +277,14 @@ public sealed class PrincipalViewModel : Observable, IDisposable
         {
             PuertoElegido = null;
         }
+        var placa = TransporteSerie.PuertoDeLaPlaca();
         if (Puertos.Count == 0)
         {
-            MostrarMensaje("No se ve ningún puerto. Conecta la placa por USB y pulsa ⟳.");
+            MostrarMensaje("No se ve ningún puerto. Conecta la placa por su conector USB y pulsa ⟳.");
+        }
+        else if (placa != null && _puertoElegido != placa)
+        {
+            PuertoElegido = placa; // la placa se reconoce por su VID/PID
         }
         else if (_puertoElegido == null && Puertos.Count == 1)
         {

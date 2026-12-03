@@ -228,7 +228,7 @@ def mensajes_invalidos() -> list[tuple[str, int, int, bytes]]:
         e.update(cambios)
         return carga("ESTADO", e)
 
-    agregar("estado_version_3", "ESTADO", estado(version=3))
+    agregar("estado_version_4", "ESTADO", estado(version=4))
     agregar("estado_volumen_101", "ESTADO", estado(volumen_pct=101))
     agregar("estado_preset_8", "ESTADO", estado(preset=8))
     agregar("estado_n_bandas_4", "ESTADO", estado(n_bandas=4))
@@ -276,7 +276,7 @@ def vectores_mensajes() -> dict:
     return {
         "descripcion": "Mensajes válidos (campos con los nombres de protocolo.md §4 y la trama "
                        "tal como viaja, con COBS y 0x00 final) e inválidos (con el resultado "
-                       "que debe ir en el ACK). En AUDIO, 'muestras' son 882 enteros de 24 bits intercalados "
+                       "que debe ir en el ACK). En AUDIO, 'muestras' son 1920 enteros de 24 bits intercalados "
                        "izquierda, derecha.",
         "version": p.VERSION,
         "validos": validos,
@@ -340,7 +340,7 @@ def vectores_flujo() -> dict:
     return {
         "descripcion": "Flujos de bytes con basura y errores (protocolo.md §6): 'tramas' son las "
                        "tramas entregadas, sin COBS (cabecera + carga + CRC), y 'errores' las "
-                       "cuentas finales del decodificador con un búfer de 2653 bytes.",
+                       "cuentas finales del decodificador con un búfer de 5767 bytes.",
         "capacidad": p.TRAMA_MAX,
         "flujos": f,
     }

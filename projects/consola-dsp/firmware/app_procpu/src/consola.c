@@ -1,8 +1,8 @@
 /*
- * consola (hilo, prioridad 9): comandos de depuración por el USB Serial/JTAG.
+ * consola (hilo, prioridad 9): comandos de depuración por la UART0 (puente CH343, 115200).
  *
  * Como la consola de firmware/kernel del curso: lee lo que haya sin bloquear y duerme
- * 5 ms entre lecturas. La UART0 es del enlace binario; esta consola no la toca.
+ * 5 ms entre lecturas. El enlace binario con el PC va por el USB nativo (enlace_usb.c).
  *
  *   estado           contadores de todos los módulos y de la memoria compartida
  *   generador on|off tono interno de 1 kHz en el APPCPU (conf/generador.conf)
@@ -67,12 +67,12 @@ static void mostrar_estado(void)
 	       consola_rb_total_escritos(&shm->rb), consola_rb_total_leidos(&shm->rb),
 	       atomic_load(&shm->silencio));
 	printk("enlace: bytes=%u tramas=%u audio=%u lleno=%u rechazadas=%u crc=%u cobs=%u "
-	       "longitud=%u sobrecargas=%u perdidos=%u reinicios=%u fallas_activar=%u\n",
+	       "longitud=%u perdidos=%u reinicios=%u fallas_activar=%u\n",
 	       e.rx_bytes, e.tramas, e.despacho.audio_aceptado, e.despacho.audio_lleno,
 	       e.despacho.rechazadas, e.errores.crc, e.errores.cobs, e.errores.longitud,
-	       e.rx_sobrecargas, e.rx_perdidos, e.rx_reinicios, e.rx_fallas_activar);
-	printk("tx: tramas=%u creditos=%u descartadas=%u vencidas=%u\n", t.tramas, t.creditos,
-	       t.descartadas, t.vencidas);
+	       e.rx_perdidos, e.rx_reinicios, e.rx_fallas_activar);
+	printk("tx: tramas=%u creditos=%u descartadas=%u fallidas=%u\n", t.tramas, t.creditos,
+	       t.descartadas, t.fallidas);
 	printk("coef: cambios=%u bancos=%u fallas=%u activo=%u sec=%u visto=%u "
 	       "us=%u max=%u\n",
 	       c.cambios, c.bancos, c.fallas, activo, shm->banco[MIN(activo, CONSOLA_BANCOS - 1u)].secuencia,

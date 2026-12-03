@@ -30,8 +30,9 @@
 #     que suele costar __adddf3/__muldf3 con la llamada); cos/exp/pow/sin: 10000 ciclos.
 #   - float con la FPU: 90 ciclos por banda evaluada (~12 operaciones, la división es
 #     una secuencia de ~10 instrucciones con latencia, más 6 cargas).
-#   - bytes del enlace (COBS + CRC-16 sin tabla + copia al búfer), código en flash con
-#     caché: 60 ciclos por byte.
+#   - bytes del enlace (COBS por tramos con memchr/memcpy, CRC-16 con tabla y copia al
+#     búfer), código en flash con caché: en la placa, a 579 kB/s, enlace_rx usó el 7,7 %
+#     del PROCPU (comando hilos), unos 32 ciclos por byte. Se toman 40.
 
 cpu_hz: 240000000
 
@@ -39,16 +40,24 @@ nucleos:
   procpu:
     descripcion: "Enlace, coeficientes, supervisor, presets y consola (diseño §7)"
     tareas:
-      - nombre: isr_uart
+      - nombre: isr_usb
         prioridad: isr
-        T_us: 160
-        D_us: 160
-        conteo:
-          - {cantidad: 64, ciclos: 30, que: "bytes leídos de la FIFO por el bus APB y copiados al búfer temporal"}
-          - {cantidad: 1, ciclos: 3000, que: "entrada y salida de la ISR, uart_irq_update, spinlock, ring_buf_put de <= 64 B, chequeo de errores y k_sem_give"}
+        T_us: 2000
+        D_us: 2000
+        c_us: 10
         origen: estimado
-        como: "ISR por interrupciones (uart_isr en enlace.c): vacía la FIFO al llegar al umbral de 64 B (CONFIG_UART_ESP32_RX_FIFO_THRESH=0x40) en el búfer circular de 8192 B y da el semáforo. T: 64 B a 400 kB/s (4 Mbaud, línea llena) = 0,160 ms. D: vaciar la FIFO antes de que los 64 B que le quedan libres (FIFO de 128 B) se llenen, otros 0,160 ms"
-        no_expropiable_us: 21
+        como: "ISR del USB OTG (udc_dwc2): con DMA interrumpe una vez por transferencia terminada, no por paquete; solo pasa el evento al hilo del controlador. T: el PC escribe una trama de 5791 B, que llega en una transferencia de 4096 B y otra de 1695 B; la corta tarda 2,1 ms a 812 kB/s. D: antes de la siguiente"
+        no_expropiable_us: 10
+      - nombre: rx_usb
+        prioridad: -8
+        T_us: 2000
+        D_us: 2000
+        conteo:
+          - {cantidad: 4096, ciclos: 2, que: "copia de una transferencia de 4 KiB al búfer circular del enlace (memcpy)"}
+          - {cantidad: 1, ciclos: 15000, que: "hilos cooperativos del controlador y de la pila USB: evento, net_buf, llamada a al_recibir, spinlock, k_sem_give y encolar la transferencia siguiente"}
+        origen: estimado
+        como: "Hilos cooperativos de la pila USB (prioridad −8, por encima de todos los hilos expropiables): al_recibir en enlace.c, medido con el GPIO 9. Mismo T que la ISR. Medido con el comando hilos: usbd + usb_otg usan el 1,3 % del PROCPU con audio, unos 15 000 ciclos por transferencia. Sección no expropiable: el spinlock (interrupciones apagadas) alrededor del ring_buf_put de 4 KiB"
+        no_expropiable_us: 40
       - nombre: isr_temporizador
         prioridad: isr
         T_us: 1000
@@ -68,14 +77,13 @@ nucleos:
       - nombre: enlace_rx
         prioridad: 2
         kconfig: CONSOLA_PRIO_ENLACE_RX
-        T_us: 20480
+        T_us: 20000
         D_us: 20000
         conteo:
-          - {cantidad: 8192, ciclos: 60, que: "bytes del búfer circular lleno: COBS, CRC-16 y copia al búfer"}
-          - {cantidad: 32, ciclos: 300, que: "lotes de 256 B: ring_buf_get_claim/finish con spinlock"}
-          - {cantidad: 8, ciclos: 5000, que: "tramas en 8192 B (una por cada 1024 B; con audio de 24 bits son 3): despacho, validación y cola"}
+          - {cantidad: 16384, ciclos: 40, que: "bytes del búfer circular lleno: COBS por tramos, CRC-16 con tabla, despacho y copia al búfer compartido (medido: 32 ciclos por byte en promedio)"}
+          - {cantidad: 16, ciclos: 5000, que: "tramas de control entre el audio: validación y cola"}
         origen: estimado
-        como: "Conteo por byte con el búfer circular lleno (8192 B por lote, el peor caso). T: 8192 B a 400 kB/s (4 Mbaud, línea llena) = 20,5 ms; D: REQ-06 (vaciarlo antes de que se llene, <= 20 ms)"
+        como: "Conteo por byte con el búfer circular lleno (16384 B por lote, el peor caso). T y D: REQ-06 (vaciarlo antes de que se llene, <= 20 ms; al ritmo del audio, 579 kB/s, se llena en 28 ms)"
         no_expropiable_us: 3
       - nombre: coef
         prioridad: 4
@@ -99,10 +107,10 @@ nucleos:
         D_us: 10000
         conteo:
           - {cantidad: "3 * 30 + 70 + 25", ciclos: 60, que: "bytes de 3 ACK, un ESTADO o PONG y el CREDITO: COBS y CRC"}
-          - {cantidad: 57, ciclos: 600, que: "espera activa de uart_poll_out: lo que no cabe en la FIFO de TX de 128 B (185 - 128 B) sale a 2,5 us por byte (4 Mbaud)"}
+          - {cantidad: 5, ciclos: 5000, que: "enlace_usb_enviar por trama: semáforo, net_buf, copia y encolar la transferencia"}
           - {cantidad: 1, ciclos: 20000, que: "armado de la instantánea"}
         origen: estimado
-        como: "Conteo por byte en una ventana de 10 ms. Con la transmisión por sondeo (uart_poll_out) el hilo espera a la línea por lo que no cabe en la FIFO, así que se cuentan las respuestas que pueden salir de verdad en 10 ms: los 6 controles a 50 cambios/s (ver coef) dan 3 órdenes y 3 ACK, más un ESTADO o PONG (<= 70 B) y el CREDITO. Las 16 respuestas que caben en la cola no se pueden generar en 10 ms; con ellas (505 B, 377 B de espera) R = 12,9 ms > D"
+        como: "Conteo por byte en una ventana de 10 ms: los 6 controles a 50 cambios/s (ver coef) dan 3 órdenes y 3 ACK, más un ESTADO o PONG (<= 70 B) y el CREDITO. El USB no hace esperar al hilo: cada trama queda en la cola del controlador"
         no_expropiable_us: 3
       - nombre: supervisor
         prioridad: 6
@@ -129,13 +137,13 @@ nucleos:
         D_us: 100000
         c_us: 50
         origen: estimado
-        como: "Lectura de la consola USB y un comando corto. D blando: respuesta a una persona"
+        como: "Lectura de la consola (UART0) y un comando corto. D blando: respuesta a una persona"
         no_expropiable_us: 3
 
   appcpu:
-    descripcion: "Ruta dura del audio (diseño §4: C_audio + C_ISR <= T, meta U <= 0,5)"
+    descripcion: "Ruta dura del audio (diseño §4: C_audio + C_ISR <= T, meta U <= 0,7 a 96 kHz)"
     periodo_audio_us: 10000
-    meta_u: 0.5
+    meta_u: 0.7
     tareas:
       - nombre: isr_i2s
         prioridad: isr
@@ -167,11 +175,11 @@ nucleos:
         T_us: 10000
         D_us: 10000
         conteo:
-          - {cantidad: "5 * 2 * 441", ciclos: 80, que: "biquads Q31 por bloque (5 bandas x 2 canales x 441 muestras)"}
-          - {cantidad: "2 * 441", ciclos: 40, que: "muestras: 16 bits a Q31, preamplificación, volumen con rampa, saturación"}
+          - {cantidad: "5 * 2 * 960", ciclos: 140, que: "biquads Q31 por bloque (5 bandas x 2 canales x 960 muestras)"}
+          - {cantidad: "2 * 960", ciclos: 40, que: "muestras: 24 bits a Q31, preamplificación, volumen con rampa, saturación"}
           - {cantidad: 1, ciclos: 20000, que: "lectura del búfer, entrega al I2S, watchdog, banco_visto e instrumentación"}
         origen: estimado
-        como: "4410 biquads x 80 ciclos (ver costos arriba); reemplazar por el c_max medido"
+        como: "9600 biquads x 140 ciclos (con la realimentación del error de redondeo): cubre el c_max que mide la placa a 96 kHz compilando con -O2 (5,57 ms). Reemplazar por lo que mida el analizador lógico"
         no_expropiable_us: 3
       - nombre: avisos
         prioridad: 5
@@ -188,6 +196,8 @@ riesgos:
   borrado_flash_us: 400000
   borrado_flash_como: "Solo sin audio (guardar con el audio sonando responde OCUPADO). Borrado de un sector de 4 KiB cuando NVS compacta (t_SE típ. ~45 ms, máx. ~400 ms en una NOR SPI de 128 Mbit típica), con las interrupciones no-IRAM del PROCPU apagadas"
   req02_ms: 30
-  dac_retardo_us: 499
-  dac_retardo_como: "Retardo de grupo del filtro digital del PCM5102A (latencia normal): 22/fs = 0,5 ms"
+  dac_retardo_us: 230
+  dac_retardo_como: "Retardo de grupo del filtro digital del PCM5102A (latencia normal): 22/fs = 0,23 ms a 96 kHz"
   req04_ms: 15
+  latencia_usb_us: 1000
+  latencia_usb_como: "Una orden corta sale del PC en la trama USB siguiente (1 ms en velocidad completa) y termina su transferencia con un paquete corto: no hay espera de inactividad como en la UART"

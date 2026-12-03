@@ -8,10 +8,10 @@
  *   Valor de comprobación: CRC("123456789" en ASCII) = 0x29B1.
  *
  * Por qué esta: detecta todos los errores de 1, 2 y 3 bits y todas las ráfagas de
- * hasta 16 bits en tramas mucho más largas que las nuestras (2653 B), está en todas
+ * hasta 16 bits en tramas mucho más largas que las nuestras (5767 B), está en todas
  * las bibliotecas (System.IO.Hashing no la trae, pero se escribe en diez líneas de C#)
- * y no necesita reflejar bits. Se calcula sin tabla, con la forma de un byte por paso
- * para el polinomio 0x1021 (unas diez operaciones por byte, sin 512 B de tabla).
+ * y no necesita reflejar bits. Se calcula con una tabla de 256 entradas (512 B en la
+ * flash): una consulta por byte, lo que pide el audio a 96 kHz.
  */
 
 #ifndef CONSOLA_CRC16_H_

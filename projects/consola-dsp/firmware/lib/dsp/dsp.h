@@ -80,6 +80,9 @@ struct dsp_estado {
 	dsp_muestra_t x2[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
 	dsp_muestra_t y1[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
 	dsp_muestra_t y2[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
+	/* Errores de redondeo de las dos salidas anteriores (realimentación del error). */
+	int32_t e1[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
+	int32_t e2[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
 	/* Ganancias aplicadas al final del bloque anterior (punto de partida de las rampas). */
 	dsp_ganancia_t preamp_actual;
 	dsp_ganancia_t volumen_actual;

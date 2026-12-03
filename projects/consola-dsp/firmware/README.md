@@ -21,13 +21,14 @@ firmware/
 
 | Archivo | Qué hace |
 |---|---|
-| `enlace.c` | ISR de la UART e hilo `enlace_rx`: recibe, revisa y despacha las tramas. El SILENCIO se atiende primero |
+| `enlace_usb.c` | Nuestra clase USB: se presenta como puerto serie CDC ACM (VID `2FE3`, PID `00D5`) y deja tres transferencias de 4 KiB en cola para llegar a 812 kB/s |
+| `enlace.c` | Hilo `enlace_rx`: recibe lo que entrega `enlace_usb.c`, revisa y despacha las tramas. El SILENCIO se atiende primero |
 | `enlace_tx.c` | Hilo `enlace_tx`: créditos cada 10 ms y respuestas |
 | `coef.c` | Hilo `coef`: guarda los ajustes y publica los bancos de filtros |
 | `presets.c` | Guarda y carga los presets del usuario en la flash |
 | `bufer.c` | Prepara la memoria compartida y envía los avisos IPM |
 | `supervisor.c` | Revisa cada 50 ms que el audio avance |
-| `consola.c` | Comandos por USB: `estado`, `generador on\|off`, `colgar`, `hilos` |
+| `consola.c` | Comandos por la UART0 (conector UART, 115200): `estado`, `generador on\|off`, `colgar`, `hilos` |
 
 ## APPCPU (`app_appcpu/src`)
 
@@ -40,15 +41,24 @@ Con `CONFIG_APP_HARD_PATH_IRAM` (activada en `prj.conf`) toda la ruta del bloque
 
 ## Memoria compartida
 
-80 KiB en `0x3fcb1000` (`boards/consola_shm.dtsi`), justo debajo de la imagen del APPCPU. Guarda el búfer de audio (25 bloques), los tres bancos de filtros y las marcas (silencio, estado del audio, contadores). Cada campo tiene un solo escritor. Si una imagen creciera hasta pisarla, el enlazador falla (`common/compartida.ld`).
+108 KiB en `0x3fcaa000` (`boards/consola_shm.dtsi`), entre la imagen del PROCPU y la del APPCPU. Guarda el búfer de audio (18 bloques de 960 muestras, 180 ms), los tres bancos de filtros y las marcas (silencio, estado del audio, contadores). Cada campo tiene un solo escritor. Si una imagen creciera hasta pisarla, el enlazador falla (`common/compartida.ld`).
 
 ## Cómo compilar y grabar
 
 ```sh
 west build -p -b esp32s3_devkitc/esp32s3/procpu firmware/app_procpu --sysbuild -d build/consola
-west flash -d build/consola --esp-device /dev/ttyACM0
 # Con el tono de prueba:
 west build ... -- -Dapp_appcpu_EXTRA_CONF_FILE=$PWD/firmware/conf/generador.conf
 ```
+
+Se graba por el conector **UART** (CH343), porque mientras corre el firmware el conector USB es el enlace de audio. Desde Windows, sin pasar la placa a WSL:
+
+```powershell
+python scripts\grabar.py \\wsl.localhost\Ubuntu\<ruta del proyecto>\build\consola
+```
+
+`grabar.py` busca solo el puerto del CH343 y graba las dos imágenes con esptool. Desde WSL también sirve `west flash -d build/consola --esp-device /dev/ttyACM0`, con el CH343 pasado a WSL con `usbipd`.
+
+Las dos imágenes se compilan con `-O2` (`CONFIG_SPEED_OPTIMIZATIONS`): a 96 kHz el bloque de audio bajó de 6,9 ms a 5,6 ms.
 
 Los pines están en `docs/hardware.md`.

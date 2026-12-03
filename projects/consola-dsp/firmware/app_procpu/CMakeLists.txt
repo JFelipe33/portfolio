@@ -17,6 +17,7 @@ target_sources(app PRIVATE
   src/bufer.c
   src/enlace.c
   src/enlace_tx.c
+  src/enlace_usb.c
   src/coef.c
   src/presets.c
   src/supervisor.c

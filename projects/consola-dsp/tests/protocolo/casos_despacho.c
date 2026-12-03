@@ -3,8 +3,8 @@
  *
  * Las tramas pasan por el camino real: se codifican con COBS y CRC y se entregan al
  * decodificador por flujo, que llama al despacho. Lo esperado se calcula aparte, con
- * la definición de protocolo.md §5 y §7 (R = bloques aceptados × 2646, L = (leídos +
- * capacidad) × 2646, ACK solo para órdenes y tipos desconocidos, AUDIO en cualquier
+ * la definición de protocolo.md §5 y §7 (R = bloques aceptados × 5760, L = (leídos +
+ * capacidad) × 5760, ACK solo para órdenes y tipos desconocidos, AUDIO en cualquier
  * sesión).
  */
 
@@ -103,7 +103,7 @@ static void pasar_audio(struct despacho *d, uint16_t seq, int32_t base)
 	struct proto_msg m;
 
 	for (unsigned int i = 0; i < N_MUESTRAS; i++) {
-		pcm[i] = base + (int32_t)i * 9001 - 4000000; /* usa los 24 bits */
+		pcm[i] = base + (int32_t)i * 4001 - 4000000; /* usa casi todo el rango de 24 bits */
 	}
 	proto_pcm_a_bytes(pcm, N_MUESTRAS, pcm_bytes);
 	memset(&m, 0, sizeof(m));
@@ -151,7 +151,7 @@ PRUEBA(despacho, audio_y_credito_coherente)
 	if (primero != NULL) {
 		proto_bytes_a_pcm(primero, N_MUESTRAS, leido);
 		VERIFICAR_IGUAL(leido[0], -4000000);
-		VERIFICAR_IGUAL(leido[N_MUESTRAS - 1], (int32_t)(N_MUESTRAS - 1) * 9001 - 4000000);
+		VERIFICAR_IGUAL(leido[N_MUESTRAS - 1], (int32_t)(N_MUESTRAS - 1) * 4001 - 4000000);
 	}
 
 	credito(&d, &c);

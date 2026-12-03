@@ -28,20 +28,20 @@ config CONSOLA_I2S_BLOQUES
 	help
 	  Cada bloque de más agrega 10 ms entre el cálculo y el DAC: entra en el
 	  presupuesto de REQ-02 (tests/salidas/rta.md). El hilo de audio tiene un
-	  periodo entero (10 ms) para dejar listo el siguiente, y C_audio ~ 1,7 ms.
+	  periodo entero (10 ms) para dejar listo el siguiente, y C_audio ~ 5,7 ms
+	  a 96 kHz (medido en la placa).
 
 config CONSOLA_WDT_MS
 	int "Mordida del watchdog de hardware (ms)"
 	default 30
-	range 24 30
+	range 20 30
 	help
 	  wdt_esp32 configura dos etapas iguales (interrupción y luego reinicio del chip)
 	  con el valor de window.max en ticks de 0,5 ms (APB de 80 MHz / 40 000). Con
-	  window.max = 30: interrupción a los 15 ms (sin efecto) y reinicio a
-	  los 30 ms (REQ-05). El rango: la primera etapa
-	  (la mitad) debe pasar de T + R_audio (10 ms + 1,723 ms de tests/salidas/rta.md)
-	  para no dispararla por error: 2 · (T + R_audio) ≈ 23,5 ms, de ahí 24. El
-	  reinicio no puede pasar de los 30 ms de REQ-05.
+	  window.max = 30: interrupción a los 15 ms (no hace nada) y reinicio a los 30 ms
+	  (REQ-05). El audio alimenta al watchdog una vez por bloque; entre dos
+	  alimentaciones pasan a lo sumo T + R_audio (10 ms + ~6 ms a 96 kHz), así que
+	  el mínimo es 20 ms con margen. El máximo son los 30 ms de REQ-05.
 
 config CONSOLA_GENERADOR
 	bool "Tono interno de 1 kHz a -6 dBFS (generador.conf)"

@@ -1,20 +1,20 @@
 {
   "q31": {
-    "barrido: error máximo frente a la curva (dB)": 3.805478019058839e-05,
-    "cambio de banco: SNR frente a DF-I en doble (dB)": 119.3137328354966,
+    "barrido: error máximo frente a la curva (dB)": 0.00010311998163192726,
+    "cambio de banco: SNR frente a DF-I en doble (dB)": 113.59104548474903,
     "coeficientes: combinaciones con algún LSB distinto": 0,
     "coeficientes: combinaciones probadas": 31850,
     "coeficientes: error máximo (LSB Q2.30)": 0.0,
     "preamplificación: casos verificados contra el máximo verdadero": 365,
-    "preamplificación: error máximo frente a la regla (dB)": 7.838756890504442e-07,
-    "preamplificación: subestimación máxima frente a 10^5 puntos (dB)": 5.918401034439825e-05,
-    "ruido: SNR Brillante (dB, peor canal)": 171.42348940438632,
-    "ruido: SNR Graves+ (dB, peor canal)": 118.59045839778915,
-    "ruido: SNR Plano (dB, peor canal)": 181.8980309258793,
-    "ruido: SNR Voz (dB, peor canal)": 126.44584508874927,
-    "ruido: SNR graves_en_f0_minima (dB, peor canal)": 92.26764416593204,
-    "ruido: SNR mínima (dB)": 92.26764416593204,
-    "ruido: SNR todo_+12 (dB, peor canal)": 116.99611195073257,
-    "ruido: SNR todo_-12 (dB, peor canal)": 121.59096689998319
+    "preamplificación: error máximo frente a la regla (dB)": 1.1880191369591006e-06,
+    "preamplificación: subestimación máxima frente a 10^5 puntos (dB)": 2.802061225643409e-05,
+    "ruido: SNR Brillante (dB, peor canal)": 172.6604716037008,
+    "ruido: SNR Graves+ (dB, peor canal)": 110.44242505312863,
+    "ruido: SNR Plano (dB, peor canal)": 181.85982875168855,
+    "ruido: SNR Voz (dB, peor canal)": 122.90162809401352,
+    "ruido: SNR graves_en_f0_minima (dB, peor canal)": 93.01604940605893,
+    "ruido: SNR mínima (dB)": 93.01604940605893,
+    "ruido: SNR todo_+12 (dB, peor canal)": 127.34490610077663,
+    "ruido: SNR todo_-12 (dB, peor canal)": 123.50082537773184
   }
 }

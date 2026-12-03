@@ -1,6 +1,6 @@
 // Convierte cualquier IDecodificador al formato de la consola (diseno.md §5): mezcla a
-// estéreo, remuestrea a 44,1 kHz, limita suave los picos sobre −1 dBFS, pasa a 24 bits
-// con dither TPDF y entrega bloques de 441 muestras
+// estéreo, remuestrea a 96 kHz, limita suave los picos sobre −1 dBFS, pasa a 24 bits
+// con dither TPDF y entrega bloques de 960 muestras
 // estéreo, que es lo que lleva una trama AUDIO. El último bloque se completa con silencio.
 using ConsolaDsp.Core.Protocolo;
 

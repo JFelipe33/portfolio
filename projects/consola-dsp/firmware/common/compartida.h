@@ -32,7 +32,7 @@
 #include "ringbuf/ringbuf.h"
 
 #define CONSOLA_SHM_FIRMA 0x434F4E53u /* "CONS" */
-#define CONSOLA_SHM_VERSION 6u /* 6: sin variante float ni bandas variables */
+#define CONSOLA_SHM_VERSION 7u /* 7: 96 kHz, bloques de 960 muestras */
 
 /*
  * Tres bancos: coef escribe siempre uno que no es ni el activo ni el último que el

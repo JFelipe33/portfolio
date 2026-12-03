@@ -1,7 +1,9 @@
-// Puerto serie hacia el puente USB-UART de la placa (CH343): 4 Mbaud 8N1 y DTR/RTS apagados, porque en esta placa
-// mover cualquiera de las dos reinicia el ESP32-S3 (protocolo.md §1). Sin asignaciones por
-// trama: búfer de lectura propio y escritura por Span; ReadTimeout se fija una sola vez
-// (en Windows cada cambio es una llamada SetCommTimeouts).
+// Puerto serie hacia la placa: el USB nativo del ESP32-S3, que se presenta como un puerto
+// serie CDC ACM (VID 2FE3, PID 00D5; firmware/app_procpu/src/enlace_usb.c). En USB la
+// velocidad en baudios no significa nada: la fijo en 115200 solo porque SerialPort pide
+// una. DTR y RTS apagados. Sin asignaciones por trama: búfer de lectura propio y
+// escritura por Span; ReadTimeout se fija una sola vez (en Windows cada cambio es una
+// llamada SetCommTimeouts).
 using System.IO.Ports;
 
 namespace ConsolaDsp.Core.Enlace;
@@ -13,9 +15,12 @@ public sealed class TransporteSerie : ITransporte
     private readonly SerialPort _puerto;
     private readonly byte[] _lectura = new byte[8192];
 
-    public TransporteSerie(string nombrePuerto, int baudios = Config.Baudios)
+    /// <summary>Identificador USB de la placa (VID y PID de enlace_usb.h).</summary>
+    public const string IdUsbPlaca = "VID_2FE3&PID_00D5";
+
+    public TransporteSerie(string nombrePuerto)
     {
-        _puerto = new SerialPort(nombrePuerto, baudios, Parity.None, 8, StopBits.One)
+        _puerto = new SerialPort(nombrePuerto, 115200, Parity.None, 8, StopBits.One)
         {
             Handshake = Handshake.None,
             DtrEnable = false,
@@ -28,6 +33,37 @@ public sealed class TransporteSerie : ITransporte
     }
 
     public static string[] Puertos() => SerialPort.GetPortNames();
+
+    /// <summary>
+    /// El COM de la placa, si está conectada: lo busco en el registro de Windows por su
+    /// VID/PID. Devuelve null si no está o si no es Windows.
+    /// </summary>
+    public static string? PuertoDeLaPlaca()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return null;
+        }
+        var presentes = new HashSet<string>(Puertos(), StringComparer.OrdinalIgnoreCase);
+        using var usb = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\USB");
+        if (usb == null)
+        {
+            return null;
+        }
+        foreach (var nombre in usb.GetSubKeyNames().Where(n => n.StartsWith(IdUsbPlaca, StringComparison.OrdinalIgnoreCase)))
+        {
+            using var dispositivo = usb.OpenSubKey(nombre);
+            foreach (var instancia in dispositivo?.GetSubKeyNames() ?? Array.Empty<string>())
+            {
+                using var parametros = dispositivo!.OpenSubKey(instancia + @"\Device Parameters");
+                if (parametros?.GetValue("PortName") is string com && presentes.Contains(com))
+                {
+                    return com;
+                }
+            }
+        }
+        return null;
+    }
 
     public bool Abierto => _puerto.IsOpen;
 

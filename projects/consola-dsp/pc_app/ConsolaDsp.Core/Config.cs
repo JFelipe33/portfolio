@@ -17,13 +17,12 @@ public sealed record DefinicionBanda(
 
 public static class Config
 {
-    public const int FsHz = 44100;
-    public const int MuestrasPorBloque = 441;
+    public const int FsHz = 96000;
+    public const int MuestrasPorBloque = 960;
     public const int Canales = 2;
     public const int BytesPorMuestra = 3;   // PCM de 24 bits (protocolo v2)
-    public const int BytesAudio = MuestrasPorBloque * Canales * BytesPorMuestra; // 2646
-    public const int MuestrasAudio = MuestrasPorBloque * Canales;                // 882
-    public const int Baudios = 4_000_000;
+    public const int BytesAudio = MuestrasPorBloque * Canales * BytesPorMuestra; // 5760
+    public const int MuestrasAudio = MuestrasPorBloque * Canales;                // 1920
     /// <summary>Escala completa de una muestra de 24 bits: ±1,0 equivale a ±2^23.</summary>
     public const int EscalaMuestra = 1 << 23;
 

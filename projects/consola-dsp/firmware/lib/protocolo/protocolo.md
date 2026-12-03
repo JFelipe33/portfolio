@@ -1,14 +1,14 @@
-# Protocolo del enlace PC ↔ ESP32-S3 (versión 2)
+# Protocolo del enlace PC ↔ ESP32-S3 (versión 3)
 
-Versión 2 (2026-12-03): AUDIO lleva PCM de 24 bits (3 bytes por muestra) y el enlace va a 4 Mbaud. La versión 1 llevaba 16 bits a 3 Mbaud.
+Versión 3 (2026-12-03): 96 kHz, bloques de 960 muestras y el enlace por el USB nativo. La versión 2 llevaba PCM de 24 bits a 44,1 kHz por la UART a 4 Mbaud; la 1, 16 bits a 3 Mbaud.
 
-Especificación exacta de bytes del enlace serie entre la aplicación de Windows (PC) y la placa. Basta para implementar cualquiera de los dos lados sin leer el código C. La implementación de la placa está en `firmware/lib/protocolo/` (C11); una implementación independiente en Python está en `tests/ref_protocolo/protocolo_ref.py`, y los vectores dorados que deben reproducir las dos (y la aplicación C#) están en `tests/vectores/` (§10).
+Especificación exacta de bytes del enlace entre la aplicación de Windows (PC) y la placa. Basta para implementar cualquiera de los dos lados sin leer el código C. La implementación de la placa está en `firmware/lib/protocolo/` (C11); una implementación independiente en Python está en `tests/ref_protocolo/protocolo_ref.py`, y los vectores dorados que deben reproducir las dos (y la aplicación C#) están en `tests/vectores/` (§10).
 
 Origen de los requisitos: `docs/diseno.md` §5 (audio, créditos, tabla de mensajes) y §6 (bandas, volumen, presets).
 
 ## 1. Convenciones
 
-- **Enlace:** UART 8N1 a 3 000 000 baudios por el puente CP2102N. El PC abre el puerto **sin activar DTR ni RTS** (en esta placa reinician el chip).
+- **Enlace:** USB nativo de la ESP32-S3 (velocidad completa). La placa se presenta como un puerto serie CDC ACM (VID `2FE3`, PID `00D5`), así que Windows lo abre como un COM sin instalar nada. La velocidad en baudios no importa en USB. El PC abre el puerto sin activar DTR ni RTS.
 - **Orden de bytes:** todos los enteros de varios bytes van en **little endian** (primero el byte menos significativo), incluidos el CRC y las muestras de audio.
 - **Tipos:** `u8`, `u16`, `u32` sin signo; `i16` con signo en complemento a dos. `bool` es un `u8` que vale exactamente 0 o 1 (cualquier otro valor es fuera de rango).
 - **Offsets** en bytes, desde 0, relativos al inicio de la carga.
@@ -65,17 +65,17 @@ En el enlace viaja `COBS(trama) 00`.
 
 Algoritmo bit a bit, por cada byte $b$: `crc ^= b << 8`; ocho veces: `crc = (crc & 0x8000) ? (crc << 1) ^ 0x1021 : crc << 1`, quedándose con 16 bits. El CRC se escribe en la trama en little endian: primero `crc & 0xFF`.
 
-**Tamaños** (con los valores del diseño: 441 muestras × 2 canales × 3 bytes):
+**Tamaños** (con los valores del diseño: 960 muestras × 2 canales × 3 bytes):
 
 | Magnitud | Valor |
 | --- | --- |
 | Cabecera + CRC | 7 bytes |
-| Carga más grande (AUDIO) | 2646 bytes |
-| Trama más grande sin COBS | 2653 bytes |
-| Trama más grande en el enlace (COBS + `00`) | $2653 + 11 + 1 = 2665$ bytes (COBS agrega un byte cada 254) |
+| Carga más grande (AUDIO) | 5760 bytes |
+| Trama más grande sin COBS | 5767 bytes |
+| Trama más grande en el enlace (COBS + `00`) | $5767 + 23 + 1 = 5791$ bytes (COBS agrega un byte cada 254) |
 | Carga de control más grande (ESTADO) | 58 bytes |
 
-El audio ocupa $2665 \cdot 100 \cdot 10 = 2{,}67$ Mbit/s de los 4 Mbaud (67 %).
+El audio ocupa $5791 \cdot 100 = 579$ kB/s de los 812 kB/s que medí por el USB (71 %).
 
 **Delimitadores extra.** Un `0x00` de más no es un error (trama vacía, se ignora). El emisor debe enviar un `0x00` antes de su primera trama tras abrir el enlace, para separarla de cualquier resto previo.
 
@@ -83,7 +83,7 @@ El audio ocupa $2665 \cdot 100 \cdot 10 = 2{,}67$ Mbit/s de los 4 Mbaud (67 %).
 
 | Código | Nombre | Sentido | Carga (bytes) | Respuesta de la placa |
 | --- | --- | --- | --- | --- |
-| `0x01` | AUDIO | PC → placa | 2646 | Ninguna; lo regulan los créditos (§7) |
+| `0x01` | AUDIO | PC → placa | 5760 | Ninguna; lo regulan los créditos (§7) |
 | `0x02` | SET_BANDA | PC → placa | 8 | ACK |
 | `0x03` | SET_VOLUMEN | PC → placa | 2 | ACK |
 | `0x04` | SILENCIO | PC → placa | 1 | ACK |
@@ -107,7 +107,7 @@ CONECTAR no estaba en la tabla de `diseno.md` §5: es como la aplicación pide e
 | $4i$ | muestra izquierda $i$ | i16 | −32768…32767 |
 | $4i + 2$ | muestra derecha $i$ | i16 | −32768…32767 |
 
-Con $i = 0 \ldots 440$: un bloque de 10 ms a 44,1 kHz, estéreo intercalado (izquierda, derecha). En los vectores (§10) el campo se llama `muestras` y es la lista de 882 valores en ese orden.
+Con $i = 0 \ldots 959$: un bloque de 10 ms a 96 kHz, estéreo intercalado (izquierda, derecha). En los vectores (§10) el campo se llama `muestras` y es la lista de 1920 valores en ese orden.
 
 ### 4.2 SET_BANDA (`0x02`, PC → placa)
 
@@ -195,22 +195,22 @@ Todos los valores son válidos. Semántica completa en §7.
 
 | Offset | Campo | Tipo | Rango |
 | --- | --- | --- | --- |
-| 0 | `version` | u8 | 2 (versión de este protocolo) |
+| 0 | `version` | u8 | 3 (versión de este protocolo) |
 | 1 | `banderas` | u8 | bit 0 = silencio, bit 1 = bypass; bits 2…7 en 0 |
 | 2 | `volumen_pct` | u8 | 0…100 |
 | 3 | `preset` | u8 | 0…7 si los ajustes son un preset sin cambios; `0xFF` si no |
 | 4 | `sesion` | u32 | la sesión vigente (0 si no hay) |
-| 8 | `fs_hz` | u32 | frecuencia de muestreo, 44100 |
-| 12 | `bytes_por_bloque` | u16 | carga de AUDIO, 2646 |
-| 14 | `capacidad_bytes` | u32 | capacidad del búfer de audio, 66150 (25 bloques) |
-| 18 | `arranque_bytes` | u32 | ocupación con la que empieza a sonar, 34398 (13 bloques) |
+| 8 | `fs_hz` | u32 | frecuencia de muestreo, 96000 |
+| 12 | `bytes_por_bloque` | u16 | carga de AUDIO, 5760 |
+| 14 | `capacidad_bytes` | u32 | capacidad del búfer de audio, 103680 (18 bloques) |
+| 18 | `arranque_bytes` | u32 | ocupación con la que empieza a sonar, 51840 (9 bloques) |
 | 22 | `n_bandas` | u8 | 5 |
 | $23 + 7k$ | banda $k$, `tipo` | u8 | como en SET_BANDA |
 | $24 + 7k$ | banda $k$, `f0_hz` | u16 | como en SET_BANDA |
 | $26 + 7k$ | banda $k$, `ganancia_cdb` | i16 | como en SET_BANDA |
 | $28 + 7k$ | banda $k$, `q_mil` | u16 | como en SET_BANDA |
 
-Con $k = 0 \ldots 4$: 58 bytes en total. En los vectores, `banderas` aparece como dos campos, `silencio` y `bypass` (0 o 1), y las bandas como la lista `bandas` de objetos `{tipo, f0_hz, ganancia_cdb, q_mil}`. En la versión 1, `fs_hz` vale siempre 44100 y `bytes_por_bloque` siempre 1764 (la carga de AUDIO es fija): el PC los compara con esos valores y, si difieren, rechaza la conexión por versión incompatible. El único que debe leer y usar es `capacidad_bytes`.
+Con $k = 0 \ldots 4$: 58 bytes en total. En los vectores, `banderas` aparece como dos campos, `silencio` y `bypass` (0 o 1), y las bandas como la lista `bandas` de objetos `{tipo, f0_hz, ganancia_cdb, q_mil}`. En la versión 3, `fs_hz` vale siempre 96000 y `bytes_por_bloque` siempre 5760 (la carga de AUDIO es fija): el PC los compara con esos valores y, si difieren, rechaza la conexión por versión incompatible. El único que debe leer y usar es `capacidad_bytes`.
 
 ### 4.10 ALARMA (`0x84`, placa → PC)
 
@@ -252,7 +252,7 @@ Un resultado distinto de 0 es un NACK. La placa valida en este orden: tipo, long
 
 ## 6. Recepción por flujo de bytes
 
-El receptor guarda los bytes decodificados de la trama en curso en un búfer de capacidad fija $C$ (en la placa, $C = 2653$, la trama más grande). Byte a byte:
+El receptor guarda los bytes decodificados de la trama en curso en un búfer de capacidad fija $C$ (en la placa, $C = 5767$, la trama más grande). Byte a byte:
 
 1. **Byte distinto de `0x00`:** si la trama ya se marcó como sobredimensionada, se ignora. Si toca un byte de código (al inicio o al terminar un grupo): si hubo un grupo anterior y su código no fue `0xFF`, se agrega un `0x00` decodificado; se toma el código. Si no, se agrega el byte decodificado. Agregar un byte con el búfer lleno marca la trama como sobredimensionada.
 2. **Byte `0x00`:** cierra la trama y se valida en este orden; la primera condición que se cumple decide:
@@ -271,29 +271,29 @@ Los cuatro contadores de error (cobs, longitud, crc, desconocido) son monótonos
 
 ## 7. Control de flujo por créditos
 
-**Byte de audio.** Solo cuentan los bytes de carga de tramas AUDIO (2646 por trama). Cabeceras, CRC, COBS, delimitadores y mensajes de control no cuentan.
+**Byte de audio.** Solo cuentan los bytes de carga de tramas AUDIO (5760 por trama). Cabeceras, CRC, COBS, delimitadores y mensajes de control no cuentan.
 
 **Contadores de la placa** (enteros de 32 bits que dan la vuelta, módulo $2^{32}$):
 
 - $R$ = `recibidos`: bytes de audio **aceptados** en el búfer. Una trama AUDIO que llega con el búfer lleno o con longitud mala se descarta y no suma.
 - $K$: bytes de audio **consumidos** por el APPCPU.
-- $\text{cap}$: capacidad del búfer en bytes (44100).
+- $\text{cap}$: capacidad del búfer en bytes (103680).
 - `limite` $= L = K + \text{cap} \bmod 2^{32}$. La ocupación es $R - K \le \text{cap}$.
 - `ultima_seq` $= S$: `seq` de la última trama del PC procesada (cualquier tipo, también una AUDIO descartada o una orden rechazada).
 
 $R$ y $S$ deben ser un par coherente: $R$ cuenta exactamente el audio aceptado hasta la trama $S$ inclusive (los escribe el mismo hilo, el que recibe). $L$ puede leerse después: $K$ solo crece, y un límite más nuevo sigue siendo correcto.
 
-La placa envía un CREDITO cada 10 ms con $(\text{sesion}, L, R, S)$. En el firmware, $R$ y $K$ salen de los contadores monótonos de bloques del búfer circular: $R = \text{escritos} \cdot 2646$ y $L = (\text{leidos} + 25) \cdot 2646$, productos módulo $2^{32}$ (siguen siendo coherentes cuando los contadores de bloques dan la vuelta, porque $2^{32} \cdot 2646 \equiv 0$).
+La placa envía un CREDITO cada 10 ms con $(\text{sesion}, L, R, S)$. En el firmware, $R$ y $K$ salen de los contadores monótonos de bloques del búfer circular: $R = \text{escritos} \cdot 5760$ y $L = (\text{leidos} + 18) \cdot 5760$, productos módulo $2^{32}$ (siguen siendo coherentes cuando los contadores de bloques dan la vuelta, porque $2^{32} \cdot 5760 \equiv 0$).
 
 **Comparación con vuelta.** Para contadores de 32 bits, la diferencia $a - b$ se calcula módulo $2^{32}$ y se interpreta como entero con signo de 32 bits:
 
 $$\Delta(a, b) = \big((a - b) \bmod 2^{32}\big) - \begin{cases} 2^{32} & \text{si } (a - b) \bmod 2^{32} \ge 2^{31} \\ 0 & \text{si no} \end{cases}$$
 
-Es exacta mientras la distancia real sea menor que $2^{31}$ bytes, y nunca pasa de unos pocos búferes (66150 bytes cada uno). En C: `(int32_t)(a - b)` con `a`, `b` de tipo `uint32_t`; en C#: `unchecked((int)(a - b))` con `uint`.
+Es exacta mientras la distancia real sea menor que $2^{31}$ bytes, y nunca pasa de unos pocos búferes (103680 bytes cada uno). En C: `(int32_t)(a - b)` con `a`, `b` de tipo `uint32_t`; en C#: `unchecked((int)(a - b))` con `uint`.
 
 **Algoritmo del PC.** El PC lleva su propio contador $E$ de bytes de audio enviados (módulo $2^{32}$, valor inicial libre) y una **historia** de las últimas $H \ge 128$ tramas que envió (de cualquier tipo): para cada una, su `seq` y el valor de $E$ justo después de enviarla (contando su audio).
 
-1. **Al enviar** cualquier trama: si es AUDIO, $E \leftarrow E + 2646$; se agrega $(\text{seq}, E)$ a la historia (se descarta la más antigua si ya hay $H$).
+1. **Al enviar** cualquier trama: si es AUDIO, $E \leftarrow E + 5760$; se agrega $(\text{seq}, E)$ a la historia (se descarta la más antigua si ya hay $H$).
 2. **Al recibir un CREDITO** $(\text{sesion}, L, R, S)$:
    - si `sesion` no es la del PC: queda **sin crédito** y debe enviar CONECTAR (§8);
    - si $S$ no está en la historia: queda sin crédito hasta el próximo CREDITO;
@@ -302,7 +302,7 @@ Es exacta mientras la distancia real sea menor que $2^{31}$ bytes, y nunca pasa 
 
 $$D = \max\big(0,\ \Delta(L,\ E + A)\big) = \max\big(0,\ \Delta(L,\ R + (E - E_S))\big)$$
 
-   bytes; sin crédito, $D = 0$. El PC envía una trama AUDIO solo si $D \ge 2646$, y recalcula $D$ después de cada envío (cada uno suma 2646 a $E$).
+   bytes; sin crédito, $D = 0$. El PC envía una trama AUDIO solo si $D \ge 5760$, y recalcula $D$ después de cada envío (cada uno suma 5760 a $E$).
 
 La búsqueda en la historia va de la trama más reciente a la más antigua. Con $H = 128$ y `seq` de 16 bits no hay dos tramas con el mismo `seq` en la historia.
 
@@ -317,11 +317,11 @@ La búsqueda en la historia va de la trama más reciente a la más antigua. Con 
 - **Reinicio de la placa:** la placa acepta AUDIO en cualquier sesión, incluida la 0 (la trama AUDIO no lleva sesión; filtrarla rompería la cuenta de $R$). Arranca con `sesion` = 0 y contadores cualesquiera; el PC ve otra sesión, queda sin crédito y envía CONECTAR. El audio que ya iba en camino fue autorizado contra el búfer viejo y cabe en el nuevo, que empieza vacío.
 - **Reinicio o reconexión del PC:** elige una sesión nueva, vacía su historia, envía `00` y CONECTAR, y espera un CREDITO de su sesión. Un CREDITO de una sesión anterior se ignora (no puede confundir un `seq` viejo con uno nuevo).
 
-**Arranque de la reproducción.** La placa empieza a sonar cuando la ocupación llega a `arranque_bytes` (13 bloques, 130 ms). Al empezar, el PC envía tan rápido como se lo permite $D$ (hasta llenar el búfer) y después a medida que llegan créditos.
+**Arranque de la reproducción.** La placa empieza a sonar cuando la ocupación llega a `arranque_bytes` (9 bloques, 90 ms). Al empezar, el PC envía tan rápido como se lo permite $D$ (hasta llenar el búfer) y después a medida que llegan créditos.
 
 ## 8. Secuencia de conexión
 
-1. El PC abre el puerto (4 Mbaud, 8N1, sin DTR ni RTS) y elige una `sesion` al azar distinta de 0.
+1. El PC abre el puerto de la placa (sin DTR ni RTS) y elige una `sesion` al azar distinta de 0.
 2. Envía `00` y CONECTAR(`sesion`), y lo registra en su historia (§7).
 3. La placa responde ESTADO con esa `sesion`. Los CREDITO siguientes la llevan y su `ultima_seq` es la del CONECTAR o posterior.
 4. Con el primer CREDITO válido el PC tiene crédito y puede enviar audio.
@@ -369,13 +369,13 @@ PONG  trama : 81 10 00 08 00 78 56 34 12 40 42 0F 00 2B 24
       enlace: 03 81 10 02 08 08 78 56 34 12 40 42 0F 03 2B 24 00
 ```
 
-**CONECTAR** con `sesion` = `0xCAFE0001`, `seq` = 0, y el primer **CREDITO** (`seq` = `0x0200`): límite 44100 (`0xAC44`), nada recibido, última trama procesada la 0:
+**CONECTAR** con `sesion` = `0xCAFE0001`, `seq` = 0, y el primer **CREDITO** (`seq` = `0x0200`): límite 103680 (`0x019500`, 18 bloques de 5760 B), nada recibido, última trama procesada la 0:
 
 ```text
 CONECTAR trama : 07 00 00 04 00 01 00 FE CA 04 91
          enlace: 02 07 01 02 04 02 01 05 FE CA 04 91 00
-CREDITO  trama : 82 00 02 0E 00 01 00 FE CA 44 AC 00 00 00 00 00 00 00 00 98 85
-         enlace: 02 82 03 02 0E 02 01 05 FE CA 44 AC 01 01 01 01 01 01 01 03 98 85 00
+CREDITO  trama : 82 00 02 0E 00 01 00 FE CA 00 95 01 00 00 00 00 00 00 00 BA 2B
+         enlace: 02 82 03 02 0E 02 01 03 FE CA 03 95 01 01 01 01 01 01 01 03 BA 2B 00
 ```
 
 **ALARMA** búfer vacío, tercera vez, `seq` = `0x0203`: enlace `05 84 03 02 05 03 01 03 01 01 03 F0 42 00`.
@@ -383,18 +383,18 @@ CREDITO  trama : 82 00 02 0E 00 01 00 FE CA 44 AC 00 00 00 00 00 00 00 00 98 85
 **ESTADO** por omisión (Plano, volumen 50 %, preset 0, sesión `0xCAFE0001`), `seq` = 1:
 
 ```text
-carga : 02 00 32 00 01 00 FE CA 44 AC 00 00 56 0A 66 02 01 00 5E 86 00 00 05
+carga : 03 00 32 00 01 00 FE CA 00 77 01 00 80 16 00 95 01 00 80 CA 00 00 05
         00 50 00 00 00 C3 02   01 FA 00 00 00 E8 03   01 E8 03 00 00 E8 03
         01 A0 0F 00 00 E8 03   02 10 27 00 00 C3 02
-trama : 83 01 00 3A 00 <carga> 69 04
-enlace: 03 83 01 02 3A 02 02 02 32 02 01 05 FE CA 44 AC 01 06 56 0A 66 02 01 03
-        5E 86 01 02 05 02 50 01 01 05 C3 02 01 FA 01 01 06 E8 03 01 E8 03 01 06
-        E8 03 01 A0 0F 01 06 E8 03 02 10 27 01 05 C3 02 69 04 00
+trama : 83 01 00 3A 00 <carga> 30 34
+enlace: 03 83 01 02 3A 02 03 02 32 02 01 03 FE CA 03 77 01 03 80 16 03 95 01 03
+        80 CA 01 02 05 02 50 01 01 05 C3 02 01 FA 01 01 06 E8 03 01 E8 03 01 06
+        E8 03 01 A0 0F 01 06 E8 03 02 10 27 01 05 C3 02 30 34 00
 ```
 
-**AUDIO** de silencio (2646 ceros), `seq` = 7: la trama sin COBS empieza `01 07 00 56 0A 00 00 …` y en el enlace ocupa 2655 bytes: `03 01 07 03 56 0A 01 01 01 …` y termina en `… 01 01 03 81 42 00`. Un bloque sin ningún cero (todo `0x55`) ocupa 2665 bytes, el máximo.
+**AUDIO** de silencio (5760 ceros), `seq` = 7: la trama sin COBS empieza `01 07 00 80 16 00 00 …` y en el enlace ocupa 5769 bytes: `03 01 07 03 80 16 01 01 01 …` y termina en `… 01 01 03 9D A1 00`. Un bloque sin ningún cero (todo `0x55`) ocupa 5791 bytes, el máximo.
 
-**Formato de la carga de AUDIO.** 882 muestras intercaladas (izquierda, derecha), cada una un entero de 24 bits con signo en complemento a dos, 3 bytes little endian: la muestra −1 es `FF FF FF`, la escala completa positiva `FF FF 7F` (8 388 607) y la negativa `00 00 80` (−8 388 608).
+**Formato de la carga de AUDIO.** 1920 muestras intercaladas (izquierda, derecha), cada una un entero de 24 bits con signo en complemento a dos, 3 bytes little endian: la muestra −1 es `FF FF FF`, la escala completa positiva `FF FF 7F` (8 388 607) y la negativa `00 00 80` (−8 388 608).
 
 ## 10. Vectores dorados
 

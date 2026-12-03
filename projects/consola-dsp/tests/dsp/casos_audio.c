@@ -20,7 +20,7 @@
 
 SUITE(audio);
 
-/* 1 kHz a −6 dBFS: tabla de 441 muestras, continua entre bloques, igual en los canales. */
+/* 1 kHz a −6 dBFS: tabla de 96 muestras (un ciclo a 96 kHz), continua entre bloques, igual en los canales. */
 PRUEBA(audio, tono_por_tabla)
 {
 	static struct gen_tono g;
@@ -28,7 +28,7 @@ PRUEBA(audio, tono_por_tabla)
 	const double pi = 3.14159265358979323846;
 
 	VERIFICAR_IGUAL(gen_tono_iniciar(&g, GEN_TONO_HZ, CONSOLA_FS_HZ, GEN_AMPLITUD_6DBFS), 0);
-	VERIFICAR_IGUAL(g.largo, 441);
+	VERIFICAR_IGUAL(g.largo, 96);
 	gen_tono_bloque(&g, blq[0], 300, CONSOLA_CANALES); /* bloque corto: cruza el fin de la tabla */
 	gen_tono_bloque(&g, blq[1], 300, CONSOLA_CANALES);
 	/* La salida de 24 bits es la misma tabla · 2^8, con la misma fase. */

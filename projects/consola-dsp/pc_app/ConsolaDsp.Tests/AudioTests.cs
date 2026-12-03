@@ -1,5 +1,5 @@
 // Conversión de audio con los WAV de tools/tonos.py (1 kHz, −6 dBFS, 2 s): cada uno debe
-// salir como 44,1 kHz estéreo de 16 bits, en bloques de 441, con el tono en 1 kHz, la
+// salir como 96 kHz estéreo de 24 bits, en bloques de 960, con el tono en 1 kHz, la
 // amplitud de origen y poco residuo (remuestreo limpio). El MP3 queda para Media
 // Foundation en Windows.
 using ConsolaDsp.Core;
@@ -43,11 +43,11 @@ public class AudioTests(ITestOutputHelper salida)
             }
             bloques++;
         }
-        // 2 s a 44,1 kHz: 200 bloques (el remuestreo puede sumar uno de cola).
+        // 2 s: 200 bloques de 10 ms (el remuestreo puede sumar uno de cola).
         Assert.InRange(bloques, 200, 201);
 
         // Se mide lejos de los bordes (transitorios del archivo y del filtro).
-        var tramo = izq.Skip(4410).Take(44100).ToArray();
+        var tramo = izq.Skip(Config.FsHz / 10).Take(Config.FsHz).ToArray();
         double f = FrecuenciaPorCruces(tramo, Config.FsHz);
         var (amp, snrDb) = Ajuste(tramo, f, Config.FsHz);
         salida.WriteLine($"{archivo}: f = {f:F4} Hz (error {f - FTono:E1} Hz), "

@@ -51,20 +51,33 @@ static CONSOLA_EN_LINEA int32_t por_ganancia(int32_t x, int32_t g)
 /*
  * Un paso del biquad DF-I. Productos Q2.30 × Q31 = Q61, cada uno >> DSP_GUARDA;
  * los numeradores vienen divididos por 2^s y se reescalan multiplicando la suma.
+ *
+ * Realimentación del error de segundo orden: guardo lo que se pierde al redondear la
+ * salida a Q31 (e1, e2) y lo devuelvo al acumulador como 2·e1 − e2. Así el ruido de
+ * redondeo pasa por (1 − z⁻¹)² antes de los polos. Hace falta a 96 kHz: un filtro de
+ * graves en 20 Hz tiene los polos tan cerca de 1 que, sin esto, amplificaba ese ruido
+ * hasta dejar la SNR en 86 dB; con esto vuelve a pasar de 90 dB. Cuesta unas pocas
+ * sumas y desplazamientos por muestra.
  */
 static CONSOLA_EN_LINEA int32_t biquad(const int32_t *c, uint8_t s, int32_t x, int32_t *x1, int32_t *x2,
-			     int32_t *y1, int32_t *y2, uint32_t *saturaciones)
+			     int32_t *y1, int32_t *y2, int32_t *e1, int32_t *e2,
+			     uint32_t *saturaciones)
 {
 	int64_t num = (((int64_t)c[DSP_B0] * x) >> DSP_GUARDA) +
 		      (((int64_t)c[DSP_B1] * *x1) >> DSP_GUARDA) +
 		      (((int64_t)c[DSP_B2] * *x2) >> DSP_GUARDA);
 	int64_t acc = num * ((int64_t)1 << s) -
 		      (((int64_t)c[DSP_A1] * *y1) >> DSP_GUARDA) -
-		      (((int64_t)c[DSP_A2] * *y2) >> DSP_GUARDA);
+		      (((int64_t)c[DSP_A2] * *y2) >> DSP_GUARDA) +
+		      2 * (int64_t)*e1 - (int64_t)*e2;
 	/* De Q(61 − guarda) a Q31, redondeando al más cercano. */
 	const int desplazar = 30 - DSP_GUARDA;
-	int32_t y = saturar((acc + ((int64_t)1 << (desplazar - 1))) >> desplazar, saturaciones);
+	const int64_t yq = (acc + ((int64_t)1 << (desplazar - 1))) >> desplazar;
+	int32_t y = saturar(yq, saturaciones);
 
+	*e2 = *e1;
+	/* El error de redondeo cabe en 27 bits; si saturó, no lo arrastro. */
+	*e1 = (y == yq) ? (int32_t)(acc - yq * ((int64_t)1 << desplazar)) : 0;
 	*x2 = *x1;
 	*x1 = x;
 	*y2 = *y1;
@@ -175,7 +188,7 @@ CONSOLA_RUTA_DURA void dsp_procesar_bloque(struct dsp_estado *st, const struct d
 			for (uint32_t b = 0; b < CONSOLA_NUM_BANDAS; b++) {
 				x = biquad(banco->coef[b], banco->desplaz[b], x, &st->x1[b][c],
 					   &st->x2[b][c], &st->y1[b][c], &st->y2[b][c],
-					   &st->saturaciones);
+					   &st->e1[b][c], &st->e2[b][c], &st->saturaciones);
 			}
 			salida[n * N_CANALES + c] = muestra_a_salida(por_ganancia(x, g_vol));
 		}

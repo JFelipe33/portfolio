@@ -4,7 +4,7 @@
  * Por qué COBS: quita todos los 0x00 de la trama, así que 0x00 queda libre como
  * delimitador. Tras basura, una trama cortada o bytes perdidos, el receptor se
  * resincroniza en el siguiente 0x00 sin ayuda del emisor. El costo es fijo y pequeño:
- * a lo sumo un byte cada 254 (11 bytes en una trama de audio de 2653).
+ * a lo sumo un byte cada 254 (23 bytes en una trama de audio de 5767).
  *
  * Codificación canónica (la de los ejemplos de Wikipedia y de la mayoría de las
  * bibliotecas, la que esperan los vectores dorados): cuando la entrada termina justo

@@ -2,20 +2,15 @@
  * Pines y periféricos del PROCPU (docs/hardware.md). Disjuntos con los del APPCPU
  * (I2S 12/13/14, medición 4, 5 y 17), que van en esp32s3_devkitc_appcpu.overlay.
  *
- *   UART0 TX/RX GPIO 43/44: enlace binario con el PC a 4 Mbaud por el puente CH343 de
- *     la placa; recepción por interrupciones (app_procpu/src/enlace.c).
- *   USB Serial/JTAG: consola de depuración (printk y comandos); deja libre la UART0.
+ *   USB nativo (USB OTG, GPIO 19/20): enlace binario con el PC (app_procpu/src/enlace_usb.c).
+ *     El conector "USB" de la placa deja de ser el USB Serial/JTAG mientras corre el
+ *     firmware: se flashea por el conector "UART".
+ *   UART0 TX/RX GPIO 43/44 (puente CH343, conector "UART"): consola de depuración a
+ *     115200 y flasheo.
  */
 
 #include <zephyr/dt-bindings/gpio/gpio.h>
 #include "consola_shm.dtsi"
-
-/ {
-	chosen {
-		zephyr,console = &usb_serial;
-		zephyr,shell-uart = &usb_serial;
-	};
-};
 
 / {
 	/* Medición con el analizador lógico (docs/RET_final.md): sube al entrar, baja al salir. */
@@ -24,23 +19,18 @@
 		instr_enlace: instr_enlace { gpios = <&gpio0 6 GPIO_ACTIVE_HIGH>; };
 		instr_coef: instr_coef { gpios = <&gpio0 7 GPIO_ACTIVE_HIGH>; };
 		instr_tx: instr_tx { gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>; };
-		instr_isr_uart: instr_isr_uart { gpios = <&gpio0 9 GPIO_ACTIVE_HIGH>; };
+		instr_rx_usb: instr_rx_usb { gpios = <&gpio0 9 GPIO_ACTIVE_HIGH>; };
 		instr_silencio: instr_silencio { gpios = <&gpio0 18 GPIO_ACTIVE_HIGH>; };
 	};
 };
 
 &usb_serial {
-	status = "okay";
+	status = "disabled";
 };
 
-&dma {
+/* USB OTG: la etiqueta zephyr_udc0 la pone el .dts de la placa. */
+&usb_otg {
 	status = "okay";
-};
-
-/* Pines 43/44 del pinctrl de la placa (uart0_default). */
-&uart0 {
-	status = "okay";
-	current-speed = <4000000>;
 };
 
 &ipm0 {

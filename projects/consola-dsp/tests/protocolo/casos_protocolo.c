@@ -440,9 +440,9 @@ PRUEBA(protocolo, ida_y_vuelta_todos_los_mensajes)
 PRUEBA(protocolo, tamanos)
 {
 	/* Los tamaños que promete protocolo.md §3. */
-	VERIFICAR_IGUAL(PROTO_CARGA_MAX, 2646u);
-	VERIFICAR_IGUAL(PROTO_TRAMA_MAX, 2653u);
-	VERIFICAR_IGUAL(PROTO_LINEA_MAX, 2665u);
+	VERIFICAR_IGUAL(PROTO_CARGA_MAX, 5760u);
+	VERIFICAR_IGUAL(PROTO_TRAMA_MAX, 5767u);
+	VERIFICAR_IGUAL(PROTO_LINEA_MAX, 5791u);
 	VERIFICAR_IGUAL(PROTO_CARGA_ESTADO, 58u);
 	/* La peor trama de audio (sin ningún cero) ocupa exactamente PROTO_LINEA_MAX. */
 	memset(pcm, 0x55, sizeof(pcm));
@@ -600,7 +600,7 @@ PRUEBA(protocolo, fuzz_tramas_corruptas)
 		const uint32_t lote = entre(1, 300);
 
 		for (uint32_t i = 0; i < lote && generadas < PRUEBA_FUZZ_TRAMAS; i++) {
-			/* Pocas de audio: son 2665 bytes cada una. */
+			/* Pocas de audio: son 5791 bytes cada una. */
 			const uint8_t tipo = (entre(0, 30) == 0) ? PROTO_AUDIO : tipos[entre(1, N_TIPOS - 1u)];
 			const uint32_t dano = entre(0, 9);
 			size_t n;
@@ -791,7 +791,7 @@ PRUEBA(protocolo, creditos_limite_de_la_placa)
 	static uint8_t memoria[CONSOLA_BUFER_BYTES];
 	static struct consola_rb rb;
 	struct proto_credito c;
-	/* Contador de bloques justo antes de que el de bytes (× 2646) dé la vuelta. */
+	/* Contador de bloques justo antes de que el de bytes (× 5760) dé la vuelta. */
 	const uint32_t inicio = (uint32_t)(0x100000000ull / BLQ) - 2u;
 
 	VERIFICAR_IGUAL(consola_rb_iniciar_en(&rb, memoria, CONSOLA_BUFER_BLOQUES, BLQ, inicio), 0);

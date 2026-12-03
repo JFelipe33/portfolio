@@ -147,7 +147,7 @@ public abstract record Mensaje
 }
 
 /// <summary>
-/// Un bloque de 441 muestras estéreo intercaladas (izquierda, derecha) de 24 bits con
+/// Un bloque de 960 muestras estéreo intercaladas (izquierda, derecha) de 24 bits con
 /// signo (−2^23 … 2^23 − 1), 3 bytes little endian cada una (protocolo v2).
 /// </summary>
 public sealed record MensajeAudio(int[] Muestras) : Mensaje
@@ -290,7 +290,7 @@ public sealed record MensajeEstado(
     AjusteBanda[] Bandas) : Mensaje
 {
     public const int Largo = 23 + 7 * Config.NumBandas; // 58
-    public const byte VersionProtocolo = 2; // 2: AUDIO en PCM de 24 bits
+    public const byte VersionProtocolo = 3; // 2: AUDIO en PCM de 24 bits; 3: 96 kHz, bloques de 960
 
     public bool Silencio => (Banderas & 1) != 0;
     public bool Bypass => (Banderas & 2) != 0;

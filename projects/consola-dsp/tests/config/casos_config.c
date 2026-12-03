@@ -2,7 +2,7 @@
  * Batería de consola_config.h: que los valores derivados salgan de los primarios y que
  * la tabla de bandas sea coherente.
  *
- * No se comparan las cifras del diseño (2646 B, 10 ms) como constantes: cambiar la
+ * No se comparan las cifras del diseño (5760 B, 10 ms) como constantes: cambiar la
  * configuración no debe obligar a tocar las pruebas. Lo que se comprueba son las
  * relaciones, que valen para cualquier configuración válida.
  */
@@ -78,5 +78,5 @@ PRUEBA(config, rangos_de_cada_banda)
 
 PRUEBA(config, bloque_cabe_en_buffer_dma)
 {
-	VERIFICAR(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_UART_RX_BYTES);
+	VERIFICAR(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_ENLACE_RX_BYTES);
 }

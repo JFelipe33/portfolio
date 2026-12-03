@@ -3,21 +3,20 @@
  * los overlays de las dos imágenes: así la dirección es una sola por construcción.
  *
  * Dónde: SRAM1 interna, justo debajo de la imagen del APPCPU. El APPCPU ocupa
- * [ipmmem0 − 128 KiB, ipmmem0) = [0x3fcc5000, 0x3fce5000) con
- * CONFIG_ESP_APPCPU_IRAM_SIZE = CONFIG_ESP_APPCPU_DRAM_SIZE = 0x10000; la región toma
- * los 80 KiB anteriores, [0x3fcb1000, 0x3fcc5000). El PROCPU llena SRAM1 desde abajo y
- * common/compartida.ld comprueba al enlazar que su `_end` no llega aquí. También queda
- * debajo de los búferes de la ROM (0x3fcd7e00), que la ROM usa solo durante el arranque.
+ * [ipmmem0 − 128 KiB, ipmmem0) = [0x3fcc5000, 0x3fce5000); la región toma los 108 KiB
+ * anteriores, [0x3fcaa000, 0x3fcc5000). El PROCPU llena SRAM1 desde abajo (con la pila
+ * USB termina en ~0x3fca8200) y common/compartida.ld comprueba al enlazar que su `_end`
+ * no llega aquí.
  *
- * Tamaño: 25 bloques × 2646 B (24 bits) = 66 150 B de audio + índices + tres bancos
- * (< 70 KiB).
+ * Tamaño: 18 bloques × 5760 B (96 kHz, 24 bits) = 103 680 B de audio + índices + tres
+ * bancos (< 108 KiB). Es lo que cabe entre las dos imágenes: 180 ms de audio.
  */
 
 / {
 	soc {
-		consola_shm: memory@3fcb1000 {
+		consola_shm: memory@3fcaa000 {
 			compatible = "mmio-sram";
-			reg = <0x3fcb1000 0x14000>;
+			reg = <0x3fcaa000 0x1b000>;
 		};
 	};
 };

@@ -17,6 +17,7 @@ Trabajamos por fases. En cada una implementamos una parte, la probamos y la revi
 | S6 | Análisis de tiempo y del búfer | RTA de los dos núcleos y simulación de créditos: todo cumple |
 | S7 | Aplicación de Windows | 31 pruebas, todos los vectores dorados |
 | S8–S10 | Integración y documentos | Las 5 etapas de verificación pasan desde una copia limpia |
+| S11 | Enlace por el USB nativo y audio a 96 kHz / 24 bits | FLAC 24/96 y tono con perillas en la placa: 100 bloques/s, 0 vacíos, 0 errores; RTA con costos medidos en la placa: todo cumple |
 
 ## Lo que encontramos al probar en la placa
 
@@ -27,6 +28,10 @@ Trabajamos por fases. En cada una implementamos una parte, la probamos y la revi
 - **Subimos la calidad a 24 bits.** Probamos la UART a 4, 5 y 6 Mbaud: solo 4 Mbaud funciona con el driver del CH343 en Windows. A 4 Mbaud llevamos 24 bits a 44,1 kHz: en 60 s de audio, con una perilla moviéndose cada 30 ms, tuvimos 0 errores y 0 vacíos.
 - **Pasamos la ruta dura a IRAM por omisión:** el tiempo de cálculo de un bloque bajó de 3,13 a 2,84 ms.
 - **Ojo con las pruebas en Python en Windows:** su bucle se detenía hasta 280 ms y parecía que la placa perdía audio. Con el cliente en C# (`ConsolaDsp.Prueba`), que usa la misma pila que la aplicación, no hubo ningún vacío.
+- **Pasamos el enlace al USB nativo y subimos a 96 kHz.** La UART a 4 Mbaud daba 400 kB/s y 96 kHz con 24 bits piden 580 kB/s. La clase CDC ACM de Zephyr, con un solo paquete de 64 B en cola, solo dio 383 kB/s en la placa. Escribimos una clase propia que se presenta igual a Windows (puerto COM sin instalar nada) pero deja tres transferencias de 4 KiB en cola: 812 kB/s. Con eso el bloque pasó a 960 muestras, la memoria compartida a 108 KiB y el búfer a 18 bloques (180 ms). El conector UART quedó para grabar y para la consola.
+- **A 96 kHz el filtro de graves perdía SNR.** Con los polos tan cerca de 1, el ruido de redondeo del biquad bajaba la SNR a 86 dB. Agregamos realimentación del error de redondeo de segundo orden y volvió a pasar de 90 dB.
+- **El límite ahora es el hardware.** A 96 kHz el bloque tardaba 6,94 ms; compilando con `-O2` bajó a 5,57 ms. En el PROCPU, decodificar COBS y el CRC byte a byte usaba el 18 % de la CPU; con COBS por tramos y CRC con tabla, el 7,7 %. 192 kHz no cabe: serían 1,16 MB/s por el USB (da 812 kB/s) y más de 11 ms de cálculo por bloque de 10 ms.
+- **El problema de `prueba_placa.py` no era solo Python.** Al empezar el audio no registraba la última orden enviada en la historia de créditos, así que no tenía crédito hasta mucho después. Corregido eso y con el CRC y COBS rápidos, envía 100 bloques/s y 0 alarmas.
 
 ## Lo que quitamos
 

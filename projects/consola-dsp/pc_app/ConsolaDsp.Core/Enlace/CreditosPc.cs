@@ -27,7 +27,7 @@ public sealed class CreditosPc
     /// <summary>a − b con signo para contadores de 32 bits que dan la vuelta.</summary>
     public static int Diferencia(uint a, uint b) => unchecked((int)(a - b));
 
-    /// <summary>Registra una trama enviada de cualquier tipo; bytesAudio es 2646 o 0.</summary>
+    /// <summary>Registra una trama enviada de cualquier tipo; bytesAudio es 5760 o 0.</summary>
     public void Enviada(ushort seq, int bytesAudio)
     {
         Enviados = unchecked(Enviados + (uint)bytesAudio);

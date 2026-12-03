@@ -3,7 +3,7 @@
  * PROCPU (UART0 43/44, USB 19/20).
  *
  *   I2S0 hacia el PCM5102A: BCK GPIO 12, LRCK GPIO 13, DATA GPIO 14. Solo TX, maestro,
- *     44,1 kHz con palabras de 32 bits: BCK = 64 × fs = 2,8224 MHz. Sin MCLK:
+ *     96 kHz con palabras de 32 bits: BCK = 64 × fs = 6,144 MHz. Sin MCLK:
  *     el PCM5102A genera su reloj desde BCK (SCK a tierra en el módulo).
  *     GDMA: celda <&dma 3> = canal 1 TX (el único canal que usa el proyecto).
  *   Watchdog: wdt0 (TIMG0 MWDT), que el PROCPU no usa. No wdt1: wdt_esp32.c define

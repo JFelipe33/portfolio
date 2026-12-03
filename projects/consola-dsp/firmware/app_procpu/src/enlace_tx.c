@@ -7,24 +7,23 @@
  * última seq y bloques escritos, un par coherente) y con los bloques consumidos que
  * hay ahora (protocolo.md §7: el límite puede ser más nuevo, nunca más viejo).
  *
- * Es el único que escribe en la UART: una trama a la vez por sondeo (uart_poll_out);
- * las tramas de la placa son cortas (≤ 70 B, < 0,18 ms a 4 Mbaud).
+ * Es el único que envía por el USB: una trama a la vez (enlace_usb_enviar); las tramas
+ * de la placa son cortas (≤ 70 B). Si el PC no está conectado, la trama se pierde y
+ * se cuenta como fallida.
  */
 
 #include <string.h>
 
 #include <zephyr/device.h>
-#include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>
 #include <zephyr/spinlock.h>
 
 #include "compartida.h"
+#include "enlace_usb.h"
 #include "modulos.h"
 
 /* Un solo búfer de salida: la trama más larga de la placa es ESTADO. */
 #define TX_LINEA_MAX (PROTO_COBS_MAX(PROTO_SOBRECARGA_BYTES + PROTO_CARGA_CONTROL_MAX) + 1u)
-
-static const struct device *const uart = DEVICE_DT_GET(DT_NODELABEL(uart0));
 
 K_MSGQ_DEFINE(tx_cola, sizeof(struct proto_msg), CONFIG_CONSOLA_TX_COLA, 4);
 
@@ -52,17 +51,17 @@ static void enviar(struct proto_msg *m)
 	instr_set(&instr_tx, 1);
 	m->seq = tx_seq++;
 	const size_t n = proto_codificar(m, tx_buf, sizeof(tx_buf));
-	bool vencida = false;
 
 	if (n == 0) {
+		instr_set(&instr_tx, 0);
 		return;
 	}
-	for (size_t i = 0; i < n; i++) {
-		uart_poll_out(uart, tx_buf[i]);
-	}
+	/* Espera corta: un hueco en la cola del USB se libera en 1 ms si el PC lee. */
+	const bool fallo = enlace_usb_enviar(tx_buf, n, K_MSEC(2)) != 0;
+
 	K_SPINLOCK(&info_lock) {
 		info.tramas++;
-		info.vencidas += vencida ? 1u : 0u;
+		info.fallidas += fallo ? 1u : 0u;
 		info.creditos += m->tipo == PROTO_CREDITO ? 1u : 0u;
 	}
 	instr_set(&instr_tx, 0);

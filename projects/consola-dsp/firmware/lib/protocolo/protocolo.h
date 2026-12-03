@@ -29,18 +29,18 @@
 
 /* ---- Constantes de la trama (protocolo.md §3) ------------------------------------- */
 
-#define PROTO_VERSION 2u /* 2: AUDIO en PCM de 24 bits */
+#define PROTO_VERSION 3u /* 2: AUDIO en PCM de 24 bits; 3: 96 kHz, bloques de 960 muestras */
 
 #define PROTO_DELIMITADOR 0x00u
 #define PROTO_CABECERA_BYTES 5u /* tipo (1) + secuencia (2) + longitud (2) */
 #define PROTO_CRC_BYTES 2u
 #define PROTO_SOBRECARGA_BYTES (PROTO_CABECERA_BYTES + PROTO_CRC_BYTES)
 
-/* Carga más grande: un bloque de audio (2646 B con los valores del diseño). */
+/* Carga más grande: un bloque de audio (5760 B con los valores del diseño). */
 #define PROTO_CARGA_MAX CONSOLA_BYTES_POR_BLOQUE
-/* Trama sin COBS más grande (cabecera + carga + CRC): 2653 B. */
+/* Trama sin COBS más grande (cabecera + carga + CRC): 5767 B. */
 #define PROTO_TRAMA_MAX (PROTO_SOBRECARGA_BYTES + PROTO_CARGA_MAX)
-/* Bytes en el enlace para la trama más grande, con COBS y el 0x00 final: 2665 B. */
+/* Bytes en el enlace para la trama más grande, con COBS y el 0x00 final: 5791 B. */
 #define PROTO_LINEA_MAX (PROTO_COBS_MAX(PROTO_TRAMA_MAX) + 1u)
 
 /* Cargas de los mensajes de control (protocolo.md §4). */
@@ -59,7 +59,7 @@
 /* La mayor carga de control (ESTADO): cabe en un búfer en la pila. */
 #define PROTO_CARGA_CONTROL_MAX PROTO_CARGA_ESTADO
 
-_Static_assert(PROTO_LINEA_MAX <= CONSOLA_UART_RX_BYTES,
+_Static_assert(PROTO_LINEA_MAX <= CONSOLA_ENLACE_RX_BYTES,
 	       "la trama de audio más larga no cabe en el búfer de recepción");
 _Static_assert(PROTO_CARGA_MAX <= 0xFFFFu, "la longitud de la carga es de 16 bits");
 _Static_assert(PROTO_CARGA_CONTROL_MAX <= PROTO_CARGA_MAX,

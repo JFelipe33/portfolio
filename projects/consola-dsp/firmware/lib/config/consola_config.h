@@ -26,14 +26,14 @@
 #if defined(CONFIG_CONSOLA_FS_HZ)
 #define CONSOLA_FS_HZ CONFIG_CONSOLA_FS_HZ
 #elif !defined(CONSOLA_FS_HZ)
-#define CONSOLA_FS_HZ 44100
+#define CONSOLA_FS_HZ 96000
 #endif
 
-/* Muestras por canal en un bloque: 441 a 44,1 kHz son 10 ms, el periodo del audio. */
+/* Muestras por canal en un bloque: 960 a 96 kHz son 10 ms, el periodo del audio. */
 #if defined(CONFIG_CONSOLA_MUESTRAS_POR_BLOQUE)
 #define CONSOLA_MUESTRAS_POR_BLOQUE CONFIG_CONSOLA_MUESTRAS_POR_BLOQUE
 #elif !defined(CONSOLA_MUESTRAS_POR_BLOQUE)
-#define CONSOLA_MUESTRAS_POR_BLOQUE 441
+#define CONSOLA_MUESTRAS_POR_BLOQUE 960
 #endif
 
 /* Canales del enlace y del DAC (estéreo). */
@@ -58,35 +58,38 @@
 
 /* ---- Búfer circular entre núcleos ------------------------------------------- */
 
-/* Capacidad en bloques: 25 bloques de 10 ms = 250 ms de audio (66 150 B con 24 bits). */
+/* Capacidad en bloques: 18 bloques de 10 ms = 180 ms de audio (103 680 B a 96 kHz y 24
+ * bits). Es lo que cabe en la memoria compartida (boards/consola_shm.dtsi). */
 #if defined(CONFIG_CONSOLA_BUFER_BLOQUES)
 #define CONSOLA_BUFER_BLOQUES CONFIG_CONSOLA_BUFER_BLOQUES
 #elif !defined(CONSOLA_BUFER_BLOQUES)
-#define CONSOLA_BUFER_BLOQUES 25
+#define CONSOLA_BUFER_BLOQUES 18
 #endif
 
 #define CONSOLA_BUFER_BYTES (CONSOLA_BUFER_BLOQUES * CONSOLA_BYTES_POR_BLOQUE)
 /*
  * Bloques que deben estar en el búfer antes de empezar a reproducir: la mitad,
- * redondeada hacia arriba (13 bloques = 130 ms con 25). Con 25 bloques la mitad
- * exacta (125 ms) no es un número entero de bloques; se redondea hacia arriba para
- * no quedar por debajo del margen del diseño.
+ * redondeada hacia arriba (9 bloques = 90 ms con 18).
  */
 #define CONSOLA_ARRANQUE_BLOQUES ((CONSOLA_BUFER_BLOQUES + 1) / 2)
 
 /* ---- Enlace con el PC -------------------------------------------------------- */
 
-#if defined(CONFIG_CONSOLA_UART_BAUDIOS)
-#define CONSOLA_UART_BAUDIOS CONFIG_CONSOLA_UART_BAUDIOS
-#elif !defined(CONSOLA_UART_BAUDIOS)
-#define CONSOLA_UART_BAUDIOS 4000000
-#endif
+/*
+ * El enlace va por el USB nativo del ESP32-S3 (velocidad completa, 12 Mbit/s) con la
+ * clase propia de app_procpu/src/enlace_usb.c. Lo que de verdad pasa por él lo medí en
+ * la placa: 812 kB/s con Windows. Es el límite que fija la calidad del audio.
+ */
+#define CONSOLA_ENLACE_BYTES_S 812000
 
-/* Búfer circular de recepción de la UART: tres tramas de audio; a 4 Mbaud se llena en 20,5 ms (REQ-06). */
-#if defined(CONFIG_CONSOLA_UART_RX_BYTES)
-#define CONSOLA_UART_RX_BYTES CONFIG_CONSOLA_UART_RX_BYTES
-#elif !defined(CONSOLA_UART_RX_BYTES)
-#define CONSOLA_UART_RX_BYTES 8192
+/*
+ * Búfer circular de recepción del enlace: casi tres tramas de audio. Al ritmo del audio
+ * (≈ 580 kB/s) tarda 28 ms en llenarse (REQ-06).
+ */
+#if defined(CONFIG_CONSOLA_ENLACE_RX_BYTES)
+#define CONSOLA_ENLACE_RX_BYTES CONFIG_CONSOLA_ENLACE_RX_BYTES
+#elif !defined(CONSOLA_ENLACE_RX_BYTES)
+#define CONSOLA_ENLACE_RX_BYTES 16384
 #endif
 
 /* Periodo con el que la placa envía el CREDITO (límite acumulado, protocolo.md §7) al PC. */
@@ -126,7 +129,7 @@
 /*
  * Rampa de silencio cuando el búfer se vacía (y de vuelta al sonido cuando vuelve el
  * audio): 104 muestras, la misma duración que la rampa de silencio del PCM5102A
- * (datasheet, §9.3.3), ≈ 2,4 ms a 44,1 kHz.
+ * (datasheet, §9.3.3), ≈ 1,1 ms a 96 kHz.
  */
 #define CONSOLA_RAMPA_SILENCIO_MUESTRAS 104
 
@@ -241,13 +244,13 @@ _Static_assert(CONSOLA_BUFER_BLOQUES >= 2, "el búfer necesita al menos dos bloq
 /* Los contadores del búfer circular son de 32 bits; la capacidad debe caber holgada. */
 _Static_assert(CONSOLA_BUFER_BLOQUES <= 0x7FFFFFFF, "búfer demasiado grande");
 /* Un bloque debe caber entero en el búfer de recepción, con margen para la trama. */
-_Static_assert(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_UART_RX_BYTES,
+_Static_assert(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_ENLACE_RX_BYTES,
 	       "un bloque de audio no cabe en el búfer de recepción");
-/* El audio por bloque no puede exceder lo que la línea transporta en un periodo
- * (10 bits por byte en la UART 8N1). */
-_Static_assert((uint64_t)CONSOLA_BYTES_POR_BLOQUE * 10u * CONSOLA_FS_HZ <=
-		       (uint64_t)CONSOLA_UART_BAUDIOS * CONSOLA_MUESTRAS_POR_BLOQUE,
-	       "la UART no alcanza para el audio con esta configuración");
+/* El audio no puede pasar del 80 % de lo que el USB transporta: el resto es para el
+ * marco de las tramas y para recuperar el búfer tras una pausa del PC. */
+_Static_assert((uint64_t)CONSOLA_BYTES_POR_BLOQUE * CONSOLA_FS_HZ * 10u <=
+		       (uint64_t)CONSOLA_ENLACE_BYTES_S * CONSOLA_MUESTRAS_POR_BLOQUE * 8u,
+	       "el USB no alcanza para el audio con esta configuración");
 _Static_assert(CONSOLA_RAMPA_BAJADA_MUESTRAS >= 1 &&
 		       CONSOLA_RAMPA_BAJADA_MUESTRAS <= CONSOLA_MUESTRAS_POR_BLOQUE,
 	       "la rampa de bajada debe caber en un bloque");

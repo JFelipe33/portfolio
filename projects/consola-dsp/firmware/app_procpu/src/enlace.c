@@ -1,8 +1,9 @@
 /*
- * enlace (hilo enlace_rx, prioridad 2): recepción del PC por la UART0 a 4 Mbaud.
+ * enlace (hilo enlace_rx, prioridad 2): recepción del PC por el USB nativo.
  *
- * La UART recibe por interrupciones: la ISR vacía la FIFO de la UART en un búfer
- * circular de CONSOLA_UART_RX_BYTES y despierta al hilo; el hilo decodifica (COBS, CRC)
+ * La clase USB (enlace_usb.c) me entrega cada transferencia recibida (hasta 4 KiB) en
+ * el hilo de la pila USB; yo la copio en un búfer circular de CONSOLA_ENLACE_RX_BYTES
+ * y despierto al hilo. El hilo decodifica (COBS, CRC)
  * con lib/protocolo y despacha cada trama con lib/protocolo/despacho:
  *   - AUDIO al búfer circular compartido (este hilo es su único productor);
  *   - SILENCIO: marca en la memoria compartida y aviso IPM en el acto, antes de
@@ -11,39 +12,34 @@
  * Tras cada lote deja una instantánea (sesión, última seq, bloques escritos) para el
  * CREDITO que arma enlace_tx (protocolo.md §7).
  *
- * Por qué no DMA: en placa (2026-12-01), con la API asíncrona del driver de ESP32 y la
- * línea llena a 3 Mbaud, los datos llegaban sobrescritos (errores de COBS y CRC) y el
- * audio no pasaba de ~50 bloques/s. Con interrupciones la ISR solo copia de la FIFO
- * (umbral CONFIG_UART_ESP32_RX_FIFO_THRESH) y el búfer circular absorbe la latencia
- * del hilo: CONSOLA_UART_RX_BYTES a 400 kB/s son 20 ms.
+ * Por qué USB y no la UART: la UART del puente CH343 no pasaba de 4 Mbaud en Windows
+ * (400 kB/s), y 96 kHz con 24 bits necesitan 580 kB/s. El USB nativo, con la clase
+ * propia, dio 812 kB/s en la placa. Además el USB tiene control de flujo: si no hay
+ * transferencias en cola, el PC espera (NAK) en vez de perder bytes.
  */
 
 #include <stdatomic.h>
 #include <string.h>
 
 #include <zephyr/device.h>
-#include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>
 #include <zephyr/spinlock.h>
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/ring_buffer.h>
 
 #include "compartida.h"
+#include "enlace_usb.h"
 #include "modulos.h"
 
-BUILD_ASSERT(DT_PROP(DT_NODELABEL(uart0), current_speed) == CONSOLA_UART_BAUDIOS,
-	     "la velocidad de uart0 en el overlay no es CONFIG_CONSOLA_UART_BAUDIOS");
-
-/* Lo que el hilo procesa de una vez (y lo que la ISR lee de la FIFO por vuelta). */
+/* Lo que el hilo procesa de una vez. */
 #define RX_TROZO 256u
 
-static const struct device *const uart = DEVICE_DT_GET(DT_NODELABEL(uart0));
 static const struct gpio_dt_spec instr_enlace = INSTR(instr_enlace);     /* GPIO 6 */
-static const struct gpio_dt_spec instr_isr_uart = INSTR(instr_isr_uart); /* GPIO 9 */
+static const struct gpio_dt_spec instr_rx_usb = INSTR(instr_rx_usb);     /* GPIO 9 */
 static const struct gpio_dt_spec instr_silencio = INSTR(instr_silencio); /* GPIO 18 */
 
-RING_BUF_DECLARE(rx_rb, CONSOLA_UART_RX_BYTES);
-static struct k_spinlock rx_lock; /* ISR (productor) y hilo (consumidor) del rx_rb */
+RING_BUF_DECLARE(rx_rb, CONSOLA_ENLACE_RX_BYTES);
+static struct k_spinlock rx_lock; /* pila USB (productor) y hilo (consumidor) del rx_rb */
 static K_SEM_DEFINE(rx_sem, 0, 1);
 
 static uint8_t trama[PROTO_TRAMA_MAX];
@@ -53,44 +49,26 @@ static struct despacho desp;
 static struct k_spinlock info_lock;
 static struct despacho_instantanea inst; /* bajo info_lock */
 static struct enlace_info info;          /* bajo info_lock (copia para la consola) */
-/* sobrecargas: la FIFO de la UART se desbordó; perdidos: bytes que no cupieron en rx_rb. */
-static atomic_t rx_sobrecargas, rx_perdidos, rx_reinicios, rx_fallas_activar;
+/* perdidos: bytes que no cupieron en rx_rb. */
+static atomic_t rx_perdidos, rx_reinicios, rx_fallas_activar;
 
 /* Tope de la espera inicial al APPCPU antes de recibir. */
 #define ENLACE_ESPERA_APPCPU_MS 500u
 
-/* ---- ISR de la UART ------------------------------------------------------------- */
+/* ---- Recepción USB (hilo de la pila USB) ----------------------------------------- */
 
-static void uart_isr(const struct device *dev, void *user_data)
+static void al_recibir(const uint8_t *datos, size_t n)
 {
-	ARG_UNUSED(user_data);
-	uint8_t tmp[RX_TROZO];
-	bool hubo = false;
+	instr_set(&instr_rx_usb, 1);
+	K_SPINLOCK(&rx_lock) {
+		const uint32_t puestos = ring_buf_put(&rx_rb, datos, (uint32_t)n);
 
-	instr_set(&instr_isr_uart, 1);
-	uart_irq_update(dev);
-	while (uart_irq_rx_ready(dev)) {
-		const int n = uart_fifo_read(dev, tmp, sizeof(tmp));
-
-		if (n <= 0) {
-			break;
+		if (puestos < (uint32_t)n) {
+			atomic_add(&rx_perdidos, (atomic_val_t)(n - puestos));
 		}
-		K_SPINLOCK(&rx_lock) {
-			const uint32_t puestos = ring_buf_put(&rx_rb, tmp, (uint32_t)n);
-
-			if (puestos < (uint32_t)n) {
-				atomic_add(&rx_perdidos, (atomic_val_t)(n - (int)puestos));
-			}
-		}
-		hubo = true;
 	}
-	if (uart_err_check(dev) & UART_ERROR_OVERRUN) {
-		atomic_inc(&rx_sobrecargas);
-	}
-	if (hubo) {
-		k_sem_give(&rx_sem);
-	}
-	instr_set(&instr_isr_uart, 0);
+	k_sem_give(&rx_sem);
+	instr_set(&instr_rx_usb, 0);
 }
 
 /* ---- Despacho: órdenes y respuestas --------------------------------------------- */
@@ -164,17 +142,12 @@ static void enlace_rx(void *p1, void *p2, void *p3)
 	ARG_UNUSED(p3);
 
 	instr_iniciar(&instr_enlace);
-	instr_iniciar(&instr_isr_uart);
+	instr_iniciar(&instr_rx_usb);
 	instr_iniciar(&instr_silencio);
 
 	(void)proto_dec_iniciar(&dec, trama, sizeof(trama));
 	despacho_iniciar(&desp, &consola_shm()->rb, &ops, NULL);
 
-	if (!device_is_ready(uart)) {
-		printk("enlace: la UART0 no admite recepción por interrupciones\n");
-		atomic_inc(&rx_fallas_activar);
-		return;
-	}
 	/*
 	 * Esperamos a que el APPCPU arranque su audio (estado != INICIO), con tope: así la
 	 * carga de los presets desde la flash ya terminó y no corta la recepción.
@@ -185,8 +158,11 @@ static void enlace_rx(void *p1, void *p2, void *p3)
 	     ms += 10u) {
 		k_msleep(10);
 	}
-	uart_irq_callback_user_data_set(uart, uart_isr, NULL);
-	uart_irq_rx_enable(uart);
+	if (enlace_usb_iniciar(al_recibir) != 0) {
+		printk("enlace: el USB no arrancó\n");
+		atomic_inc(&rx_fallas_activar);
+		return;
+	}
 	atomic_inc(&rx_reinicios);
 
 	while (1) {
@@ -237,7 +213,6 @@ void enlace_info(struct enlace_info *out)
 	K_SPINLOCK(&info_lock) {
 		*out = info;
 	}
-	out->rx_sobrecargas = (uint32_t)atomic_get(&rx_sobrecargas);
 	out->rx_perdidos = (uint32_t)atomic_get(&rx_perdidos);
 	out->rx_reinicios = (uint32_t)atomic_get(&rx_reinicios);
 	out->rx_fallas_activar = (uint32_t)atomic_get(&rx_fallas_activar);

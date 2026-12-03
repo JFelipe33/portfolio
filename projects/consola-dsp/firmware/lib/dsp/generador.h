@@ -4,7 +4,7 @@
  * tabla se calcula una vez al iniciar.
  *
  * Largo de la tabla = fs / mcd(f, fs): el menor número de muestras que contiene un
- * número entero de ciclos (441 para 1 kHz a 44,1 kHz, que son 10 ciclos). Así el tono
+ * número entero de ciclos (96 para 1 kHz a 96 kHz, un ciclo). Así el tono
  * no tiene saltos de fase ni deriva, por largo que sea.
  */
 

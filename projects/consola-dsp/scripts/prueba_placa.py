@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pruebas funcionales con la placa conectada por la UART (no forma parte de verificar_todo).
+"""Pruebas funcionales con la placa conectada por su USB nativo (no forma parte de verificar_todo).
 
 Habla el protocolo de `firmware/lib/protocolo/protocolo.md` con la implementación de
 referencia en Python (`tests/ref_protocolo/protocolo_ref.py`) y mide desde el PC:
@@ -7,11 +7,14 @@ conexión y ESTADO, periodo del CREDITO, ida y vuelta de PING, tiempo de ACK de 
 orden (REQ-09 sin la aplicación), PRESET con audio (OCUPADO) y 10 s de audio regulado
 por créditos (vacíos = ALARMA). Lo que pide osciloscopio o analizador queda fuera.
 
-Uso: python scripts/prueba_placa.py [/dev/ttyACM0] [--segundos 10]
+Uso: python scripts/prueba_placa.py [COM17] [--segundos 10]
+Sin puerto, busca la placa por su VID/PID (2FE3:00D5).
 """
 from __future__ import annotations
 
 import argparse
+import binascii
+import functools
 import json
 import math
 import struct
@@ -26,14 +29,22 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "tests" / "ref_protocolo"))
 import protocolo_ref as P  # noqa: E402
 
-BAUDIOS = 4_000_000
+VID_PLACA, PID_PLACA = 0x2FE3, 0x00D5  # enlace_usb.h
+
+
+def buscar_placa() -> str | None:
+    from serial.tools import list_ports
+    for p in list_ports.comports():
+        if p.vid == VID_PLACA and p.pid == PID_PLACA:
+            return p.device
+    return None
 
 
 class Enlace:
-    def __init__(self, puerto: str, baudios: int = BAUDIOS):
+    def __init__(self, puerto: str):
         s = serial.Serial()
-        s.port, s.baudrate, s.timeout = puerto, baudios, 0.002
-        s.dtr = False  # DTR y RTS reinician la placa: se abren sin moverlas
+        s.port, s.baudrate, s.timeout = puerto, 115200, 0.002  # en USB los baudios no importan
+        s.dtr = False
         s.rts = False
         s.open()
         self.s = s
@@ -73,7 +84,7 @@ class Enlace:
         seq = self.seq
         self.seq = (self.seq + 1) & 0xFFFF
         t = time.perf_counter()
-        self.s.write(P.trama(P.TIPOS[nombre], seq, carga))
+        self.s.write(trama_rapida(P.TIPOS[nombre], seq, carga))
         return seq, t
 
     def esperar(self, cond, desde: float, plazo: float = 0.5):
@@ -102,8 +113,32 @@ def orden_con_ack(e: Enlace, nombre: str, campos: dict) -> tuple[float | None, s
     return (ev[0] - t) * 1000, P.NOMBRE_RES[ev[2]["resultado"]]
 
 
+def cobs_rapido(datos: bytes) -> bytes:
+    """COBS como P.cobs_codificar (tras un grupo de 254 al final no va un grupo vacío)."""
+    salida = bytearray()
+    partes = datos.split(b"\x00")
+    for i, parte in enumerate(partes):
+        resto = parte
+        while len(resto) >= 254:
+            salida += b"\xff" + resto[:254]
+            resto = resto[254:]
+        if i < len(partes) - 1 or resto or not parte:
+            salida += bytes([len(resto) + 1]) + resto
+    return bytes(salida)
+
+
+def trama_rapida(tipo: int, seq: int, carga: bytes) -> bytes:
+    """Lo mismo que P.trama, pero a la velocidad que piden 100 bloques de audio por
+    segundo: la referencia calcula el CRC bit a bit y COBS byte a byte (unos 40 ms por
+    trama de audio). binascii.crc_hqx con 0xFFFF es el mismo CRC-16/CCITT-FALSE."""
+    cuerpo = struct.pack("<BHH", tipo, seq, len(carga)) + carga
+    return cobs_rapido(cuerpo + struct.pack("<H", binascii.crc_hqx(cuerpo, 0xFFFF))) + b"\x00"
+
+
+@functools.lru_cache(maxsize=8)
 def tono(bloque: int, f: float = 1000.0, amp: float = 0.5) -> bytes:
-    """Un bloque de tono en PCM de 24 bits (protocolo v2), igual en los dos canales."""
+    """Un bloque de tono en PCM de 24 bits, igual en los dos canales. A 96 kHz un bloque
+    tiene 10 periodos exactos de 1 kHz: todos los bloques son iguales (se llama con 0)."""
     n0 = bloque * P.MUESTRAS_POR_BLOQUE
     m = [int(amp * 8388607 * math.sin(2 * math.pi * f * (n0 + i) / P.FS_HZ))
          for i in range(P.MUESTRAS_POR_BLOQUE)]
@@ -112,16 +147,18 @@ def tono(bloque: int, f: float = 1000.0, amp: float = 0.5) -> bytes:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("puerto", nargs="?", default="/dev/ttyACM0")
+    ap.add_argument("puerto", nargs="?", default=None)
     ap.add_argument("--segundos", type=float, default=10.0)
-    ap.add_argument("--baudios", type=int, default=BAUDIOS)
     a = ap.parse_args()
     r: dict = {}
-    e = Enlace(a.puerto, a.baudios)
+    puerto = a.puerto or buscar_placa()
+    if puerto is None:
+        print("No encuentro la placa (VID 2FE3, PID 00D5). ¿Está conectado el conector USB?")
+        return 1
+    e = Enlace(puerto)
     try:
-        # Abrir el puerto puede reiniciar la placa en algunos puentes USB-UART: se espera
-        # el arranque y se reintenta CONECTAR cada 100 ms, como hace la aplicación.
-        time.sleep(1.5)
+        # Se reintenta CONECTAR cada 100 ms, como hace la aplicación.
+        time.sleep(0.2)
         e.s.write(b"\x00")
         sesion = int(time.time()) & 0x7FFFFFFF or 1
         ev = None
@@ -177,6 +214,10 @@ def main() -> int:
 
         # Audio regulado por créditos.
         pc = P.CreditosPC(sesion)
+        # Punto de partida: la última trama enviada (una orden) sin audio. Sin esto, los
+        # CREDITO traen esa seq, que no está en la historia, y no hay crédito hasta la
+        # primera trama nueva que la placa procese (protocolo.md §7).
+        pc.enviada((e.seq - 1) & 0xFFFF, 0)
         ultimo = 0.0
         bloques = 0
         t0 = time.perf_counter()
@@ -193,7 +234,7 @@ def main() -> int:
                 elif nom == "ALARMA":
                     alarmas.append(c)
             while pc.disponible() >= P.BYTES_AUDIO:
-                seq, _ = e.enviar("AUDIO", carga=tono(bloques))
+                seq, _ = e.enviar("AUDIO", carga=tono(0))
                 pc.enviada(seq, P.BYTES_AUDIO)
                 bloques += 1
             if preset_con_audio is None and time.perf_counter() - t0 > a.segundos / 2:

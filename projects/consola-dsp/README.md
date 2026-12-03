@@ -15,14 +15,14 @@ flowchart LR
   PRO["PROCPU<br/>enlace · filtros · presets"]
   APP["APPCPU<br/>5 filtros + volumen<br/>cada 10 ms"]
   DAC["PCM5102A"]
-  PC -- "UART 4 Mbaud: audio de 24 bits + órdenes" --> PRO
+  PC -- "USB nativo: audio de 24 bits / 96 kHz + órdenes" --> PRO
   PRO -- "memoria compartida + IPM" --> APP
   APP -- "I2S, 32 bits" --> DAC
 ```
 
 ## Qué hace
 
-- Reproduce WAV, MP3, FLAC, AAC/M4A, WMA y OGG. La aplicación los convierte a 24 bits y 44,1 kHz; la placa procesa en 32 bits y el DAC recibe 32 bits.
+- Reproduce WAV, MP3, FLAC, AAC/M4A, WMA y OGG. La aplicación los convierte a 24 bits y 96 kHz (los que ya vienen a 96 kHz pasan sin remuestrear); la placa procesa en 32 bits y el DAC recibe 32 bits a 96 kHz.
 - Muestra una lista de canciones: eliges una carpeta de música y/o agregas archivos sueltos. Al terminar una canción sigue la siguiente.
 - Ecualizador de 5 bandas (±12 dB), volumen, silencio y 8 presets (4 de fábrica y 4 tuyos, guardados en la placa).
 - Si el software del audio se cuelga, el watchdog de hardware reinicia la placa en 30 ms y el DAC se calla solo al perder el reloj.
@@ -40,7 +40,7 @@ consola-dsp/
 ├── pc_app/               # la aplicación de Windows y sus pruebas (ver su README)
 ├── tests/                # pruebas de la biblioteca en el PC, referencias en Python, vectores dorados
 ├── tools/                # análisis de tiempo de respuesta (RTA), simulación de créditos, tonos de prueba
-└── scripts/              # verificar_todo.py, comprobar_iram.py, prueba_placa.py
+└── scripts/              # verificar_todo.py, comprobar_iram.py, grabar.py, prueba_placa.py
 ```
 
 ## Preparar el entorno (una vez)
@@ -55,7 +55,7 @@ Desarrollamos en **WSL2 con Ubuntu**; la aplicación corre en **Windows**.
    ```
 2. Este proyecto **dentro del workspace** (`west build` lo necesita), por ejemplo en `~/zephyrproject/consola-dsp`.
 3. En WSL: CMake, Ninja, `gcc-multilib` y el SDK de .NET 8 (`dotnet-install.sh --channel 8.0`). Si falta libicu, exporta `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` (`verificar_todo.py` ya lo hace).
-4. En Windows: el *.NET 8 Desktop Runtime* y [`usbipd-win`](https://github.com/dorssel/usbipd-win) para pasar la placa a WSL al grabar.
+4. En Windows: el *.NET 8 Desktop Runtime* y Python con `esptool` y `pyserial` (`pip install esptool pyserial`) para grabar la placa.
 
 ## Comprobar que todo está bien
 
@@ -71,37 +71,39 @@ Solo termina en 0 si todo pasa. Los registros quedan en `build/verificar/logs/`.
 ## Armar, grabar y usar
 
 1. **Cablea el DAC** según `docs/hardware.md`: BCK → GPIO 12, LCK → 13, DIN → 14, 3V3 y GND; SCK, FMT, FLT y DEMP a GND.
-2. **Conecta los dos USB** de la placa: UART (audio) y USB (grabar y consola).
+2. **Conecta los dos USB** de la placa: USB (audio) y UART (grabar y consola).
 3. **Graba el firmware:**
    ```sh
-   # PowerShell (Windows): pasa el puerto USB nativo a WSL
-   usbipd list                              # busca "USB JTAG/serial debug unit"
-   usbipd attach --wsl --busid <id>
-   # WSL
+   # WSL: compila las dos imágenes
    west build -p -b esp32s3_devkitc/esp32s3/procpu firmware/app_procpu --sysbuild -d build/consola
-   west flash -d build/consola --esp-device /dev/ttyACM0
-   # PowerShell: devuelve el puerto a Windows
-   usbipd detach --busid <id>
    ```
+   ```powershell
+   # PowerShell (Windows): graba por el conector UART; busca solo el puerto del CH343
+   python \\wsl.localhost\Ubuntu\<ruta del proyecto>\scripts\grabar.py \\wsl.localhost\Ubuntu\<ruta del proyecto>\build\consola
+   ```
+   Se graba por el UART porque, mientras corre el firmware, el conector USB es el enlace de audio y ya no el USB Serial/JTAG de fábrica.
 4. **Publica la aplicación** y ábrela en Windows:
    ```sh
    cd pc_app
    dotnet publish ConsolaDsp.App -c Release -r win-x64 --self-contained false \
        -p:EnableWindowsTargeting=true -o "/mnt/c/Users/<usuario>/Desktop/Consola DSP"
    ```
-   Abre `ConsolaDsp.exe`, elige el puerto del CH343 (el UART), pulsa **Conectar**, elige tu carpeta de música con **Carpeta…** y una canción.
+   Abre `ConsolaDsp.exe`: el puerto de la placa sale elegido solo (la reconoce por su identificador USB). Pulsa **Conectar**, elige tu carpeta de música con **Carpeta…** y una canción.
 
-La **consola de depuración** está en el puerto USB nativo (115200): `estado`, `colgar` (prueba el watchdog), `hilos` y `generador on|off` (con `firmware/conf/generador.conf`).
+La **consola de depuración** está en el puerto del CH343, el conector UART (115200): `estado`, `colgar` (prueba el watchdog), `hilos` y `generador on|off` (con `firmware/conf/generador.conf`).
 
 ## Resultados en placa
 
 | Qué | Resultado |
 |---|---|
-| Tiempo de cálculo de un bloque (plazo 10 ms) | 2,70 ms |
-| Audio de 24 bits a 4 Mbaud | 100 bloques/s, 0 vacíos, 0 errores de trama |
-| Mover una perilla cada 30 ms durante 60 s | 1874 cambios, 0 vacíos, 0 saturaciones |
-| Tono a escala completa con una banda saltando ±12 dB | 0 saturaciones |
-| Confirmación de una orden (plazo 100 ms) | ≤ 5,5 ms |
+| Tiempo de cálculo de un bloque de 960 muestras a 96 kHz (plazo 10 ms) | 5,57 ms (`c_max`) |
+| Capacidad del enlace USB con nuestra clase | 812 kB/s (el audio usa 579 kB/s, el 71 %) |
+| FLAC de 24 bits / 96 kHz durante 25 s | 2502 bloques, 0 vacíos, 0 saturaciones, 0 errores de trama, 0 bytes perdidos |
+| CPU del PROCPU con audio | 88 % libre; `enlace_rx` usa el 7,7 % |
+| `prueba_placa.py`, 30 s de tono regulado por créditos | 100,2 bloques/s, 0 alarmas, 0 errores de trama |
+| Confirmación de 25 órdenes (plazo 100 ms) | ≤ 19,3 ms; la fuera de rango se rechaza |
+| Guardar un preset con audio | responde OCUPADO (no borra la flash mientras suena) |
+| Tono a −0,01 dBFS con la banda de medios saltando ±12 dB cada 30 ms, 60 s | 99,8 bloques/s, 1834 cambios, 0 vacíos, 0 saturaciones; `coef` tarda como mucho 1,58 ms |
 | Audio colgado (`colgar`) | el watchdog reinicia la placa |
 
 Las medidas con el Analog Discovery 2 van en `docs/RET_final.md`.
@@ -109,8 +111,7 @@ Las medidas con el Analog Discovery 2 van en `docs/RET_final.md`.
 ## Cómo continuar
 
 1. **Tomar las capturas del RET** con el Analog Discovery 2 y llenar los ____ de `docs/RET_final.md`. Luego, pasar los C_i medidos a `tools/tareas.yaml` (campo `c_us`) y correr `python tools/rta.py`.
-2. **48 kHz:** a 4 Mbaud cabría 24 bits a 48 kHz. Los pasos están en `docs/diseno.md` §10.
-3. **Transmisión de la placa por interrupciones:** `enlace_tx` usa sondeo y el modelo solo cumple con unos 185 B por ventana de 10 ms.
+2. **Más de 96 kHz no se puede con esta placa:** 192 kHz pedirían 1,16 MB/s (el USB de velocidad completa da 812 kB/s) y más de 11 ms de cálculo por bloque de 10 ms. Los detalles están en `docs/diseno.md` §10.
 
 Reglas que conviene respetar:
 

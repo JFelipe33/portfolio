@@ -41,6 +41,8 @@ PERMITIDAS_EN_FLASH = {
     "dsp_iniciar",            # estado inicial del DSP, antes del primer bloque
     "ciclo_iniciar",          # estado inicial de arranque, antes del primer bloque
     "gen_tono_iniciar",       # tabla del tono (libm), una vez al arrancar
+    "k_sleep",                # solo con K_FOREVER: memoria inválida, I2S que no arranca o
+                              # `colgar` (con -O2 gcc la saca a una copia en la flash)
 }
 PREFIJO = "xtensa-espressif_esp32s3_zephyr-elf-"
 

@@ -7,12 +7,12 @@ menu "Consola DSP: parámetros comunes"
 
 config CONSOLA_FS_HZ
 	int "Frecuencia de muestreo (Hz)"
-	default 44100
+	default 96000
 
 config CONSOLA_MUESTRAS_POR_BLOQUE
-	int "Muestras por canal en un bloque (441 = 10 ms a 44,1 kHz)"
-	default 441
-	range 44 441
+	int "Muestras por canal en un bloque (960 = 10 ms a 96 kHz)"
+	default 960
+	range 96 960
 
 config CONSOLA_CANALES
 	int "Canales"
@@ -20,15 +20,11 @@ config CONSOLA_CANALES
 
 config CONSOLA_BUFER_BLOQUES
 	int "Capacidad del búfer circular compartido, en bloques"
-	default 25
+	default 18
 
-config CONSOLA_UART_BAUDIOS
-	int "Velocidad del enlace con el PC (baudios); debe coincidir con el overlay"
-	default 4000000
-
-config CONSOLA_UART_RX_BYTES
-	int "Búfer circular de recepción de la UART (bytes)"
-	default 8192
+config CONSOLA_ENLACE_RX_BYTES
+	int "Búfer circular de recepción del enlace USB (bytes)"
+	default 16384
 
 
 endmenu

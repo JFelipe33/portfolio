@@ -1,5 +1,5 @@
 /*
- * audio (hilo, prioridad 2): la ruta dura, un bloque de 441 tramas cada 10 ms.
+ * audio (hilo, prioridad 2): la ruta dura, un bloque de 960 tramas cada 10 ms.
  *
  * Lo despierta el I2S: hay CONFIG_CONSOLA_I2S_BLOQUES bloques de salida en circulación
  * y k_mem_slab_alloc espera a que el DMA termine de enviar uno. Por bloque:

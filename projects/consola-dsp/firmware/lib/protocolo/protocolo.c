@@ -343,11 +343,42 @@ bool proto_dec_byte(struct proto_decodificador *d, uint8_t b, struct proto_trama
 size_t proto_dec_alimentar(struct proto_decodificador *d, const uint8_t *datos, size_t n,
 			   struct proto_trama *t, bool *hay)
 {
+	size_t i = 0;
+
 	*hay = false;
-	for (size_t i = 0; i < n; i++) {
-		if (proto_dec_byte(d, datos[i], t)) {
+	while (i < n) {
+		/*
+		 * Camino rápido, con el mismo resultado que proto_dec_byte byte a byte: a 96 kHz
+		 * llegan 580 kB/s y byte a byte enlace_rx usaba el 18 % del PROCPU.
+		 *  - Trama descartada: salto hasta el próximo 0x00.
+		 *  - Dentro de un grupo COBS: los bytes de datos se copian de una vez, hasta el
+		 *    final del grupo o hasta un 0x00 (que cierra la trama y va por el camino lento).
+		 */
+		if (d->descartando) {
+			const uint8_t *cero = memchr(&datos[i], 0, n - i);
+
+			if (cero == NULL) {
+				return n;
+			}
+			i = (size_t)(cero - datos);
+		} else if (d->restante > 0u) {
+			size_t k = n - i < d->restante ? n - i : d->restante;
+			const uint8_t *cero = memchr(&datos[i], 0, k);
+
+			if (cero != NULL) {
+				k = (size_t)(cero - &datos[i]);
+			}
+			if (k > 0u && d->n + k <= d->cap) {
+				memcpy(&d->buf[d->n], &datos[i], k);
+				d->n += k;
+				d->restante = (uint8_t)(d->restante - k);
+				i += k;
+				continue;
+			}
+		}
+		if (proto_dec_byte(d, datos[i++], t)) {
 			*hay = true;
-			return i + 1u;
+			return i;
 		}
 	}
 	return n;

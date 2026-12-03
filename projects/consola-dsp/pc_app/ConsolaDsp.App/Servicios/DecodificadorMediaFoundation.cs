@@ -1,6 +1,6 @@
 // IDecodificador de Windows: Media Foundation vía NAudio abre lo que Windows sepa
 // decodificar (MP3, AAC/M4A, FLAC, WMA, WAV…). La salida es float intercalado con la
-// frecuencia y los canales del archivo; ConversorConsola la lleva a 44,1 kHz estéreo.
+// frecuencia y los canales del archivo; ConversorConsola la lleva a 96 kHz estéreo.
 using System.IO;
 using System.Runtime.InteropServices;
 using ConsolaDsp.Core.Audio;

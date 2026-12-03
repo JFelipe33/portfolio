@@ -3,7 +3,7 @@
  * APPCPU (../app_appcpu) y se comunica por la memoria compartida y avisos IPM.
  *
  * Hilos (diseno.md §7; número menor = más prioridad), cada uno en su módulo:
- *   enlace_rx  2  cada buffer DMA         enlace.c
+ *   enlace_rx  2  cada transferencia USB  enlace.c (la pila USB va en enlace_usb.c)
  *   coef       4  cada cambio             coef.c
  *   enlace_tx  5  cada 10 ms              enlace_tx.c
  *   supervisor 6  cada 50 ms              supervisor.c
@@ -38,8 +38,8 @@ static void ipm_rx(const struct device *dev, void *user_data, uint32_t id, volat
 int main(void)
 {
 	ipm_register_callback(ipm, ipm_rx, NULL);
-	printk("Consola DSP, PROCPU (%s): enlace a %d baudios, búfer de %d bloques en %p\n",
-	       CONFIG_BOARD, CONSOLA_UART_BAUDIOS, CONSOLA_BUFER_BLOQUES, (void *)consola_shm());
+	printk("Consola DSP, PROCPU (%s): enlace por USB a %d Hz, búfer de %d bloques en %p\n",
+	       CONFIG_BOARD, CONSOLA_FS_HZ, CONSOLA_BUFER_BLOQUES, (void *)consola_shm());
 	printk("escriba 'ayuda'\n");
 	return 0;
 }

@@ -6,7 +6,7 @@ rsource "../common/Kconfig.consola"
 menu "Consola DSP: PROCPU"
 
 config CONSOLA_PRIO_ENLACE_RX
-	int "Prioridad de enlace_rx (cada buffer DMA, <= 6,8 ms)"
+	int "Prioridad de enlace_rx (cada transferencia USB recibida)"
 	default 2
 
 config CONSOLA_PRIO_COEF
@@ -39,13 +39,6 @@ config CONSOLA_SUPERVISOR_MS
 config CONSOLA_CONSOLA_MS
 	int "Pausa de la consola entre lecturas (ms)"
 	default 5
-
-config CONSOLA_UART_RX_INACTIVO_US
-	int "Silencio en la línea tras el cual la UART entrega lo recibido (us)"
-	default 200
-	help
-	  Una orden corta no espera a que se llene el buffer de 2048 B: tras este
-	  tiempo sin bytes, el driver entrega lo que haya (UART_RX_RDY).
 
 config CONSOLA_COEF_COLA
 	int "Cambios de coeficientes pendientes antes de responder OCUPADO"

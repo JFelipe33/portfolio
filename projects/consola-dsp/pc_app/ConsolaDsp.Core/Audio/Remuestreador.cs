@@ -1,4 +1,4 @@
-// Remuestreador administrado de cualquier frecuencia a 44,1 kHz, estéreo y por flujo.
+// Remuestreador administrado de cualquier frecuencia a 96 kHz, estéreo y por flujo.
 // Interpolación con sinc de ventana de Kaiser (β = 8): el núcleo se tabula una vez con
 // 512 fases por muestra y se interpola linealmente entre fases. Al bajar de frecuencia el
 // corte baja a fs_salida/2 y el núcleo se ensancha en proporción, para no plegar

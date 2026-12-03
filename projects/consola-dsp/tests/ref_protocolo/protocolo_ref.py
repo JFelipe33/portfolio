@@ -14,23 +14,23 @@ from dataclasses import dataclass, field
 
 # ---- Constantes del diseño (diseno.md §5 y §6), repetidas a propósito --------------
 
-FS_HZ = 44100
-MUESTRAS_POR_BLOQUE = 441
+FS_HZ = 96000
+MUESTRAS_POR_BLOQUE = 960
 CANALES = 2
 BYTES_POR_MUESTRA = 3  # PCM de 24 bits, little endian (protocolo v2)
-BYTES_AUDIO = MUESTRAS_POR_BLOQUE * CANALES * BYTES_POR_MUESTRA  # 2646
-BUFER_BLOQUES = 25
-ARRANQUE_BLOQUES = 13
+BYTES_AUDIO = MUESTRAS_POR_BLOQUE * CANALES * BYTES_POR_MUESTRA  # 5760
+BUFER_BLOQUES = 18
+ARRANQUE_BLOQUES = 9
 NUM_BANDAS = 5
 PRESETS_FABRICA = 4
 PRESETS_USUARIO = 4
-VERSION = 2
+VERSION = 3
 PRESET_NINGUNO = 0xFF  # en ESTADO: ningún preset sin cambios
 
 CABECERA = 5
 CRC = 2
 SOBRECARGA = CABECERA + CRC
-TRAMA_MAX = SOBRECARGA + BYTES_AUDIO  # 2653
+TRAMA_MAX = SOBRECARGA + BYTES_AUDIO  # 5767
 
 SHELF_BAJO, PICO, SHELF_ALTO = 0, 1, 2
 # (tipo, f0 mínima, f0 máxima, q mínima, q máxima), de graves a agudos.

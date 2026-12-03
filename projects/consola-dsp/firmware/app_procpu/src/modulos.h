@@ -3,12 +3,13 @@
  * demás lo leen con estas funciones (copias bajo candado del mismo núcleo).
  *
  *   bufer.c       región compartida (la inicia) y avisos IPM al APPCPU
- *   enlace.c      hilo enlace_rx: UART asíncrona, decodificador, despacho
+ *   enlace.c      hilo enlace_rx: recepción USB, decodificador, despacho
+ *   enlace_usb.c  clase USB propia (CDC ACM con varias transferencias en cola)
  *   enlace_tx.c   hilo enlace_tx: CREDITO cada 10 ms, ACK, PONG, ESTADO, ALARMA
  *   coef.c        hilo coef: ajustes vigentes, cola de cambios, doble banco
  *   presets.c     presets del usuario en flash (settings) y su workqueue
  *   supervisor.c  hilo supervisor: el contador de bloques avanza; alarmas
- *   consola.c     hilo consola de depuración (USB)
+ *   consola.c     hilo consola de depuración (UART0)
  */
 
 #ifndef CONSOLA_MODULOS_H_
@@ -18,7 +19,6 @@
 #include <stdint.h>
 
 #include <zephyr/drivers/gpio.h>
-#include <zephyr/drivers/uart.h>
 
 #include "consola_ipm.h"
 #include "eq_coef/eq_coef.h"
@@ -55,10 +55,9 @@ struct enlace_info {
 	struct proto_errores errores; /* del decodificador */
 	uint32_t tramas;              /* tramas con CRC correcto */
 	uint32_t rx_bytes;
-	uint32_t rx_sobrecargas; /* la FIFO de la UART se desbordó (overrun) */
-	uint32_t rx_perdidos;    /* trozos que no cupieron en la cola del hilo */
+	uint32_t rx_perdidos;    /* bytes que no cupieron en el búfer de recepción */
 	uint32_t rx_reinicios;   /* activaciones de la recepción (la primera incluida) */
-	uint32_t rx_fallas_activar; /* la UART no admite interrupciones */
+	uint32_t rx_fallas_activar; /* el USB no arrancó */
 };
 
 /* Sesión, última seq y bloques escritos, tomados juntos entre dos tramas. */
@@ -73,13 +72,12 @@ void enlace_info(struct enlace_info *info);
  * devuelve false si la cola está llena (se cuenta).
  */
 bool tx_encolar(const struct proto_msg *m);
-/* Eventos TX de la UART (los recibe el callback que instala enlace.c). */
 
 struct tx_info {
 	uint32_t tramas;
 	uint32_t creditos;
 	uint32_t descartadas; /* cola llena */
-	uint32_t vencidas;    /* la UART no terminó a tiempo */
+	uint32_t fallidas;    /* no se pudieron enviar (PC sin conectar o sin leer) */
 };
 void tx_info(struct tx_info *info);
 

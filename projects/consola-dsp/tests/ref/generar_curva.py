@@ -19,7 +19,7 @@ from scipy import signal
 
 import eq_ref
 
-FS = 44100.0
+FS = 96000.0
 TIPOS = [eq_ref.SHELF_BAJO, eq_ref.PICO, eq_ref.PICO, eq_ref.PICO, eq_ref.SHELF_ALTO]
 # (f0 mínima, f0 máxima, q mínima, q máxima), como en protocolo.md §4.2.
 RANGOS = [(20, 500, 707, 707), (50, 2000, 500, 4000), (200, 8000, 500, 4000),

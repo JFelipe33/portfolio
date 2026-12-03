@@ -4,20 +4,6 @@
     "procpu": {
       "tareas": [
         {
-          "nombre": "isr_uart",
-          "prioridad": "isr",
-          "T_us": 160.0,
-          "D_us": 160.0,
-          "J_us": 0.0,
-          "C_us": 20.5,
-          "origen": "estimado",
-          "B_us": 5.0,
-          "R_us": 25.5,
-          "holgura_us": 134.5,
-          "C_max_us": 23,
-          "cumple": true
-        },
-        {
           "nombre": "isr_temporizador",
           "prioridad": "isr",
           "T_us": 1000.0,
@@ -25,10 +11,24 @@
           "J_us": 0.0,
           "C_us": 5.0,
           "origen": "estimado",
-          "B_us": 5.0,
-          "R_us": 30.5,
-          "holgura_us": 9969.5,
-          "C_max_us": 28,
+          "B_us": 40.0,
+          "R_us": 45.0,
+          "holgura_us": 9955.0,
+          "C_max_us": 26,
+          "cumple": true
+        },
+        {
+          "nombre": "isr_usb",
+          "prioridad": "isr",
+          "T_us": 2000.0,
+          "D_us": 2000.0,
+          "J_us": 0.0,
+          "C_us": 10.0,
+          "origen": "estimado",
+          "B_us": 40.0,
+          "R_us": 55.0,
+          "holgura_us": 1945.0,
+          "C_max_us": 53,
           "cumple": true
         },
         {
@@ -39,24 +39,38 @@
           "J_us": 0.0,
           "C_us": 5.0,
           "origen": "estimado",
+          "B_us": 40.0,
+          "R_us": 60.0,
+          "holgura_us": 9940.0,
+          "C_max_us": 227,
+          "cumple": true
+        },
+        {
+          "nombre": "rx_usb",
+          "prioridad": -8,
+          "T_us": 2000.0,
+          "D_us": 2000.0,
+          "J_us": 0.0,
+          "C_us": 96.6,
+          "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 33.5,
-          "holgura_us": 9966.5,
-          "C_max_us": 239,
+          "R_us": 119.6,
+          "holgura_us": 1880.4,
+          "C_max_us": 140,
           "cumple": true
         },
         {
           "nombre": "enlace_rx",
           "prioridad": 2,
-          "T_us": 20480.0,
+          "T_us": 20000.0,
           "D_us": 20000.0,
           "J_us": 0.0,
-          "C_us": 2254.7,
+          "C_us": 3064.0,
           "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 2626.2,
-          "holgura_us": 17373.8,
-          "C_max_us": 2489,
+          "R_us": 3305.3,
+          "holgura_us": 16694.7,
+          "C_max_us": 3286,
           "cumple": true
         },
         {
@@ -68,9 +82,9 @@
           "C_us": 1962.5,
           "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 4885.7,
-          "holgura_us": 3114.3,
-          "C_max_us": 2040,
+          "R_us": 5384.4,
+          "holgura_us": 2615.6,
+          "C_max_us": 2036,
           "cumple": true
         },
         {
@@ -79,12 +93,12 @@
           "T_us": 10000.0,
           "D_us": 10000.0,
           "J_us": 0.0,
-          "C_us": 272.1,
+          "C_us": 233.8,
           "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 9722.8,
-          "holgura_us": 277.2,
-          "C_max_us": 507,
+          "R_us": 9776.4,
+          "holgura_us": 223.6,
+          "C_max_us": 455,
           "cumple": true
         },
         {
@@ -96,9 +110,9 @@
           "C_us": 20.0,
           "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 9742.8,
-          "holgura_us": 40257.2,
-          "C_max_us": 5738,
+          "R_us": 9796.4,
+          "holgura_us": 40203.6,
+          "C_max_us": 7252,
           "cumple": true
         },
         {
@@ -110,9 +124,9 @@
           "C_us": 20.0,
           "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 9783.2,
-          "holgura_us": 90216.8,
-          "C_max_us": 13668,
+          "R_us": 9816.4,
+          "holgura_us": 90183.6,
+          "C_max_us": 17485,
           "cumple": true
         },
         {
@@ -124,13 +138,13 @@
           "C_us": 50.0,
           "origen": "estimado",
           "B_us": 0.0,
-          "R_us": 9830.2,
-          "holgura_us": 90169.8,
-          "C_max_us": 13697,
+          "R_us": 9863.4,
+          "holgura_us": 90136.6,
+          "C_max_us": 17515,
           "cumple": true
         }
       ],
-      "U": 0.8703
+      "U": 0.8348
     },
     "appcpu": {
       "tareas": [
@@ -145,7 +159,7 @@
           "B_us": 10.0,
           "R_us": 15.0,
           "holgura_us": 4985.0,
-          "C_max_us": 4136,
+          "C_max_us": 1985,
           "cumple": true
         },
         {
@@ -159,7 +173,7 @@
           "B_us": 5.0,
           "R_us": 20.0,
           "holgura_us": 9980.0,
-          "C_max_us": 8274,
+          "C_max_us": 3971,
           "cumple": true
         },
         {
@@ -173,7 +187,7 @@
           "B_us": 3.0,
           "R_us": 23.0,
           "holgura_us": 9977.0,
-          "C_max_us": 8269,
+          "C_max_us": 3966,
           "cumple": true
         },
         {
@@ -182,11 +196,11 @@
           "T_us": 10000.0,
           "D_us": 10000.0,
           "J_us": 0.0,
-          "C_us": 1700.3,
+          "C_us": 6003.3,
           "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 1723.3,
-          "holgura_us": 8276.7,
+          "R_us": 6031.3,
+          "holgura_us": 3968.7,
           "C_max_us": 9964,
           "cumple": true
         },
@@ -199,19 +213,19 @@
           "C_us": 10.0,
           "origen": "estimado",
           "B_us": 0.0,
-          "R_us": 1730.3,
-          "holgura_us": 8269.7,
-          "C_max_us": 8274,
+          "R_us": 6038.3,
+          "holgura_us": 3961.7,
+          "C_max_us": 3971,
           "cumple": true
         }
       ],
-      "U": 0.1735,
+      "U": 0.6038,
       "condicion": {
-        "C_audio_us": 1700.3,
+        "C_audio_us": 6003.3,
         "C_isr_us": 25.0,
         "T_us": 10000.0,
-        "U": 0.172533,
-        "meta_U": 0.5,
+        "U": 0.602833,
+        "meta_U": 0.7,
         "cumple": true,
         "cumple_meta": true
       }
@@ -219,21 +233,21 @@
   },
   "riesgos": {
     "req02": {
-      "peor_us": 28210.9,
+      "peor_us": 29919.7,
       "plazo_us": 30000,
       "i2s_bloques": 2,
-      "dac_us": 499,
-      "dac_como": "Retardo de grupo del filtro digital del PCM5102A (latencia normal): 22/fs = 0,5 ms",
+      "dac_us": 230,
+      "dac_como": "Retardo de grupo del filtro digital del PCM5102A (latencia normal): 22/fs = 0,23 ms a 96 kHz",
       "cumple": true
     },
     "req04": {
-      "peor_us": 12826.2,
+      "peor_us": 14305.3,
       "plazo_us": 15000,
       "cumple": true
     },
     "borrado_flash": {
       "B_us": 400000,
-      "R_enlace_rx_us": 402623.2,
+      "R_enlace_rx_us": 403302.3,
       "D_enlace_rx_us": 20000.0,
       "como": "Solo sin audio (guardar con el audio sonando responde OCUPADO). Borrado de un sector de 4 KiB cuando NVS compacta (t_SE típ. ~45 ms, máx. ~400 ms en una NOR SPI de 128 Mbit típica), con las interrupciones no-IRAM del PROCPU apagadas"
     }

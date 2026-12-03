@@ -9,7 +9,7 @@ Fig. 4.17, con bloqueo y jitter de activación):
 
 B_i es la sección no expropiable más larga de las tareas de menor prioridad (con
 spinlocks de un solo núcleo y la flash, una sola sección puede bloquear a i). En el
-APPCPU además comprueba C_audio + C_ISR <= T y la meta U <= 0,5.
+APPCPU además comprueba C_audio + C_ISR <= T y la meta de U de tareas.yaml (meta_u).
 
 Por qué un script y no una hoja: los C_i son estimados (conteo de operaciones) y se
 reemplazan por los medidos con la placa; se vuelve a correr sin tocar
@@ -194,18 +194,18 @@ def riesgos(datos, res, por_nombre, kconf, avisos) -> dict:
     coef = por_nombre[("procpu", "coef")]
     n_i2s = kconf["CONSOLA_I2S_BLOQUES"]
     rx = por_nombre[("procpu", "enlace_rx")]
-    inactivo = kconf["CONSOLA_UART_RX_INACTIVO_US"]
+    usb = rg["latencia_usb_us"]
     # REQ-02 desde el fin de la trama, con tres bancos (coef no espera):
-    # inactividad de la UART + R de enlace_rx + R de coef + hasta 1 bloque a que empiece
+    # latencia del USB + R de enlace_rx + R de coef + hasta 1 bloque a que empiece
     # el siguiente + cola del I2S (N-1 bloques ya entregados suenan antes) + filtro del
     # DAC. Sumar R_rx y R_coef cuenta dos veces la interferencia: conservador.
     r_coef = coef["R_us"] if coef["R_us"] is not None else math.inf
-    req02 = (inactivo + rx["R_us"] + r_coef + bloque + (n_i2s - 1) * bloque
+    req02 = (usb + rx["R_us"] + r_coef + bloque + (n_i2s - 1) * bloque
              + rg["dac_retardo_us"])
-    # REQ-04 desde el fin de la trama hasta que empieza el bloque silenciado: inactividad
-    # de la UART + R de enlace_rx (marca `silencio`) + hasta 1 bloque a que el audio lo
+    # REQ-04 desde el fin de la trama hasta que empieza el bloque silenciado: latencia
+    # del USB + R de enlace_rx (marca `silencio`) + hasta 1 bloque a que el audio lo
     # lea al empezar el siguiente (ese bloque baja el volumen a 0 con su rampa).
-    req04 = inactivo + rx["R_us"] + bloque
+    req04 = usb + rx["R_us"] + bloque
     # Borrado de la flash: bloquearía a enlace_rx con las interrupciones apagadas. Solo
     # ocurre sin audio (guardar con el audio sonando responde OCUPADO): informativo.
     r_borrado = rx["R_us"] - rx["B_us"] + rg["borrado_flash_us"]
@@ -258,17 +258,18 @@ def informe(res: dict) -> str:
                   f" \\le T = {ms(c['T_us'])}" " \\ \\text{ms}$$", "",
                   f"Cumple: {'sí' if c['cumple'] else '**no**'}. "
                   f"$U_{{APPCPU}} = {c['U']:.3f}$".replace(".", ",") +
-                  f" (meta $\\le 0{{,}}5$: {'sí' if c['cumple_meta'] else '**no**'})."]
+                  f" (meta $\\le {str(c['meta_U']).replace('.', '{,}')}$: "
+                  f"{'sí' if c['cumple_meta'] else '**no**'})."]
         l.append("")
     rg = res["riesgos"]
     r2, r4, bf = rg["req02"], rg["req04"], rg["borrado_flash"]
     l += ["## Presupuestos de extremo a extremo y riesgos", "",
           "| Caso | Peor caso | Plazo | Cumple |", "| --- | --- | --- | --- |",
-          f"| REQ-02 desde el fin de la trama: inactividad de la UART + $R$ de `enlace_rx` + "
+          f"| REQ-02 desde el fin de la trama: latencia del USB + $R$ de `enlace_rx` + "
           f"$R$ de `coef` + hasta 1 bloque + cola del I2S ({r2['i2s_bloques'] - 1} bloque) + filtro "
           f"del DAC | {ms(r2['peor_us'])} | {ms(r2['plazo_us'])} | "
           f"{'sí' if r2['cumple'] else '**no**'} |",
-          f"| REQ-04 desde el fin de la trama hasta el bloque silenciado: inactividad de la UART "
+          f"| REQ-04 desde el fin de la trama hasta el bloque silenciado: latencia del USB "
           f"+ $R$ de `enlace_rx` + hasta 1 bloque | {ms(r4['peor_us'])} | {ms(r4['plazo_us'])} | {'sí' if r4['cumple'] else '**no**'} |",
           f"| `enlace_rx` con un borrado de sector de la flash (solo sin audio) | "
           f"{ms(bf['R_enlace_rx_us'])} | {ms(bf['D_enlace_rx_us'])} | no aplica con audio |", "",

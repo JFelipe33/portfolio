@@ -9,9 +9,9 @@ public static class Trama
 {
     public const int Cabecera = 5;
     public const int Sobrecarga = Cabecera + 2;                    // 7
-    public const int Maxima = Sobrecarga + Config.BytesAudio;       // 2653
+    public const int Maxima = Sobrecarga + Config.BytesAudio;       // 5767
 
-    /// <summary>Tamaño máximo en el enlace: COBS más el 0x00 (2665 con AUDIO).</summary>
+    /// <summary>Tamaño máximo en el enlace: COBS más el 0x00 (5791 con AUDIO).</summary>
     public static readonly int MaximaEnlace = Cobs.TamanoMaximo(Maxima) + 1;
 
     /// <summary>Cabecera + carga + CRC, antes de COBS.</summary>

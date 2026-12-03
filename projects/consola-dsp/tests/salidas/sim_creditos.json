@@ -3,150 +3,150 @@
   "escenarios": {
     "sin pausas": {
       "corta": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 60,
-        "bloques": 5990,
+        "bloques": 5992,
         "vacios": 0,
         "desbordes": 0,
         "p_vacio": 0.0,
-        "nivel_min_bloques": 12,
-        "nivel_medio_bloques": 23.63,
-        "p_vacio_cota95": 0.0005008,
-        "t_trama_ms": 6.662
+        "nivel_min_bloques": 8,
+        "nivel_medio_bloques": 16.56,
+        "p_vacio_cota95": 0.0005007,
+        "t_trama_ms": 7.132
       },
       "larga": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 600,
-        "bloques": 59990,
+        "bloques": 59992,
         "vacios": 0,
         "desbordes": 0,
         "p_vacio": 0.0,
-        "nivel_min_bloques": 12,
-        "nivel_medio_bloques": 23.65,
+        "nivel_min_bloques": 8,
+        "nivel_medio_bloques": 16.56,
         "p_vacio_cota95": 5e-05,
-        "t_trama_ms": 6.662
+        "t_trama_ms": 7.132
       },
-      "bufer_minimo": 7
+      "bufer_minimo": 6
     },
     "pausas de 50 ms": {
       "corta": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 60,
-        "bloques": 5991,
+        "bloques": 5993,
         "vacios": 0,
         "desbordes": 0,
         "p_vacio": 0.0,
-        "nivel_min_bloques": 12,
-        "nivel_medio_bloques": 23.58,
-        "p_vacio_cota95": 0.0005008,
-        "t_trama_ms": 6.662
+        "nivel_min_bloques": 9,
+        "nivel_medio_bloques": 16.5,
+        "p_vacio_cota95": 0.0005006,
+        "t_trama_ms": 7.132
       },
       "larga": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 600,
-        "bloques": 59991,
+        "bloques": 59993,
         "vacios": 0,
         "desbordes": 0,
         "p_vacio": 0.0,
-        "nivel_min_bloques": 12,
-        "nivel_medio_bloques": 23.58,
+        "nivel_min_bloques": 9,
+        "nivel_medio_bloques": 16.5,
         "p_vacio_cota95": 5e-05,
-        "t_trama_ms": 6.662
+        "t_trama_ms": 7.132
       },
       "bufer_minimo": 9
     },
     "pausas de 100 ms": {
       "corta": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 60,
-        "bloques": 5991,
+        "bloques": 5993,
         "vacios": 0,
         "desbordes": 0,
         "p_vacio": 0.0,
-        "nivel_min_bloques": 12,
-        "nivel_medio_bloques": 23.47,
-        "p_vacio_cota95": 0.0005008,
-        "t_trama_ms": 6.662
+        "nivel_min_bloques": 5,
+        "nivel_medio_bloques": 16.18,
+        "p_vacio_cota95": 0.0005006,
+        "t_trama_ms": 7.132
       },
       "larga": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 600,
-        "bloques": 59991,
+        "bloques": 59993,
         "vacios": 0,
         "desbordes": 0,
         "p_vacio": 0.0,
-        "nivel_min_bloques": 10,
-        "nivel_medio_bloques": 23.42,
+        "nivel_min_bloques": 5,
+        "nivel_medio_bloques": 16.22,
         "p_vacio_cota95": 5e-05,
-        "t_trama_ms": 6.662
+        "t_trama_ms": 7.132
       },
-      "bufer_minimo": 12
+      "bufer_minimo": 13
     },
     "pausas de 200 ms": {
       "corta": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 60,
-        "bloques": 5991,
-        "vacios": 0,
+        "bloques": 5890,
+        "vacios": 12,
         "desbordes": 0,
-        "p_vacio": 0.0,
-        "nivel_min_bloques": 2,
-        "nivel_medio_bloques": 22.03,
-        "p_vacio_cota95": 0.0005008,
-        "t_trama_ms": 6.662
+        "p_vacio": 0.002037,
+        "nivel_min_bloques": 0,
+        "nivel_medio_bloques": 16.14,
+        "p_vacio_cota95": null,
+        "t_trama_ms": 7.132
       },
       "larga": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 600,
-        "bloques": 59991,
-        "vacios": 0,
+        "bloques": 59075,
+        "vacios": 107,
         "desbordes": 0,
-        "p_vacio": 0.0,
-        "nivel_min_bloques": 2,
-        "nivel_medio_bloques": 22.57,
-        "p_vacio_cota95": 5e-05,
-        "t_trama_ms": 6.662
+        "p_vacio": 0.001811,
+        "nivel_min_bloques": 0,
+        "nivel_medio_bloques": 16.17,
+        "p_vacio_cota95": null,
+        "t_trama_ms": 7.132
       },
       "bufer_minimo": 23
     },
     "mezcla 50/100/200": {
       "corta": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 60,
-        "bloques": 5991,
-        "vacios": 0,
+        "bloques": 5984,
+        "vacios": 1,
         "desbordes": 0,
-        "p_vacio": 0.0,
-        "nivel_min_bloques": 2,
-        "nivel_medio_bloques": 23.4,
-        "p_vacio_cota95": 0.0005008,
-        "t_trama_ms": 6.662
+        "p_vacio": 0.000167,
+        "nivel_min_bloques": 0,
+        "nivel_medio_bloques": 16.38,
+        "p_vacio_cota95": null,
+        "t_trama_ms": 7.132
       },
       "larga": {
-        "bufer_bloques": 25,
-        "arranque_bloques": 13,
+        "bufer_bloques": 18,
+        "arranque_bloques": 9,
         "duracion_s": 600,
-        "bloques": 59991,
-        "vacios": 0,
+        "bloques": 59899,
+        "vacios": 11,
         "desbordes": 0,
-        "p_vacio": 0.0,
-        "nivel_min_bloques": 2,
-        "nivel_medio_bloques": 23.39,
-        "p_vacio_cota95": 5e-05,
-        "t_trama_ms": 6.662
+        "p_vacio": 0.000184,
+        "nivel_min_bloques": 0,
+        "nivel_medio_bloques": 16.37,
+        "p_vacio_cota95": null,
+        "t_trama_ms": 7.132
       },
       "bufer_minimo": 22
     }
   },
   "desbordes_total": 0,
-  "t_trama_ms": 6.662
+  "t_trama_ms": 7.132
 }
