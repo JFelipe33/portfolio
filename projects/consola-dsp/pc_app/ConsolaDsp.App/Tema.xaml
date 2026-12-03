@@ -1,0 +1,350 @@
+<!-- Tema claro de la consola (propuesta B): colores, tipografía y plantillas de los controles. Los
+     colores tienen nombre de función (Fondo, Panel, Acento) para cambiarlos en un lugar. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Color x:Key="ColorFondo">#FFEEF1F5</Color>
+    <Color x:Key="ColorPanel">#FFFFFFFF</Color>
+    <Color x:Key="ColorPanelAlto">#FFF4F6F9</Color>
+    <Color x:Key="ColorBorde">#FFD9DEE5</Color>
+    <Color x:Key="ColorTexto">#FF2B2F36</Color>
+    <Color x:Key="ColorTextoSuave">#FF6B7480</Color>
+    <Color x:Key="ColorAcento">#FF1F6FC0</Color>
+    <Color x:Key="ColorAcentoClaro">#FF4A90D9</Color>
+    <Color x:Key="ColorRojo">#FFE03B3B</Color>
+    <Color x:Key="ColorVerde">#FF2EAA4F</Color>
+    <Color x:Key="ColorAmbar">#FFD99A1E</Color>
+
+    <SolidColorBrush x:Key="Fondo" Color="{StaticResource ColorFondo}" />
+    <SolidColorBrush x:Key="Panel" Color="{StaticResource ColorPanel}" />
+    <SolidColorBrush x:Key="PanelAlto" Color="{StaticResource ColorPanelAlto}" />
+    <SolidColorBrush x:Key="Borde" Color="{StaticResource ColorBorde}" />
+    <SolidColorBrush x:Key="Texto" Color="{StaticResource ColorTexto}" />
+    <SolidColorBrush x:Key="TextoSuave" Color="{StaticResource ColorTextoSuave}" />
+    <SolidColorBrush x:Key="Acento" Color="{StaticResource ColorAcento}" />
+    <SolidColorBrush x:Key="AcentoClaro" Color="{StaticResource ColorAcentoClaro}" />
+    <SolidColorBrush x:Key="Rojo" Color="{StaticResource ColorRojo}" />
+    <SolidColorBrush x:Key="Verde" Color="{StaticResource ColorVerde}" />
+    <SolidColorBrush x:Key="Ambar" Color="{StaticResource ColorAmbar}" />
+
+    <FontFamily x:Key="Fuente">Segoe UI Variable Text, Segoe UI</FontFamily>
+
+    <Style x:Key="Tarjeta" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Panel}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Borde}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}" />
+    </Style>
+
+    <Style x:Key="TextoSecundario" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- Botones -->
+    <Style x:Key="BotonBase" TargetType="ButtonBase">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="Background" Value="{StaticResource PanelAlto}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Borde}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Border x:Name="Caja" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Caja" Property="BorderBrush" Value="{StaticResource AcentoClaro}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Caja" Property="BorderBrush" Value="{StaticResource AcentoClaro}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Button" BasedOn="{StaticResource BotonBase}" />
+
+    <Style x:Key="BotonPrincipal" TargetType="Button" BasedOn="{StaticResource BotonBase}">
+        <Setter Property="Background" Value="{StaticResource Acento}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Acento}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="BotonRedondo" TargetType="Button">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Background" Value="{StaticResource Acento}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Ellipse x:Name="Circulo" Fill="{TemplateBinding Background}" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Circulo" Property="Fill" Value="{StaticResource AcentoClaro}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Circulo" Property="Stroke" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Interruptor" TargetType="ToggleButton" BasedOn="{StaticResource BotonBase}">
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="#1FE03B3B" />
+                <Setter Property="BorderBrush" Value="{StaticResource Rojo}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="InterruptorAcento" TargetType="ToggleButton" BasedOn="{StaticResource BotonBase}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="10,5" />
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="#261F6FC0" />
+                <Setter Property="BorderBrush" Value="{StaticResource Acento}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Deslizadores -->
+    <Style x:Key="BotonPista" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Perilla" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Ellipse x:Name="Punto" Width="16" Height="16" Fill="White" Stroke="{StaticResource Acento}" StrokeThickness="3" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Punto" Property="Fill" Value="{StaticResource AcentoClaro}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="AsaVolumen" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Width="34" Height="22" CornerRadius="6" Background="{StaticResource PanelAlto}"
+                            BorderBrush="{StaticResource AcentoClaro}" BorderThickness="1.5">
+                        <Rectangle Width="14" Height="2.5" Fill="{StaticResource Texto}" RadiusX="1" RadiusY="1" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DeslizadorProgreso" TargetType="Slider">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Height="20">
+                        <Border Height="5" CornerRadius="2.5" Background="{StaticResource Borde}" VerticalAlignment="Center" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="5" CornerRadius="2.5" Background="{StaticResource Acento}" VerticalAlignment="Center" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource BotonPista}" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource Perilla}" />
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DeslizadorVolumen" TargetType="Slider">
+        <Setter Property="Orientation" Value="Vertical" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Width="44">
+                        <Border Width="6" CornerRadius="3" Background="{StaticResource Borde}" HorizontalAlignment="Center" />
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Width="6" CornerRadius="3" HorizontalAlignment="Center">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                                                        <GradientStop Color="{StaticResource ColorAcento}" Offset="0" />
+                                                        <GradientStop Color="{StaticResource ColorAcentoClaro}" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource BotonPista}" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Style="{StaticResource AsaVolumen}" />
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Lista desplegable de puertos -->
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MinWidth" Value="92" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      Focusable="False" ClickMode="Press">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Caja" Background="{StaticResource PanelAlto}" BorderBrush="{StaticResource Borde}"
+                                            BorderThickness="1" CornerRadius="7">
+                                        <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                                              Data="M0,0 L4,4 L8,0" Stroke="{StaticResource TextoSuave}" StrokeThickness="1.5" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Caja" Property="BorderBrush" Value="{StaticResource AcentoClaro}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter Margin="10,6,28,6" IsHitTestVisible="False" VerticalAlignment="Center"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                        <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
+                               Focusable="False" PopupAnimation="Fade">
+                            <Border Background="{StaticResource PanelAlto}" BorderBrush="{StaticResource Borde}" BorderThickness="1"
+                                    CornerRadius="7" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    MaxHeight="240" Margin="0,4,0,0">
+                                <ScrollViewer>
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Caja" Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Caja" Property="Background" Value="#261F6FC0" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Lista de presets -->
+    <Style x:Key="ListaPresets" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+
+    <Style TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource Texto}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Caja" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                            CornerRadius="7" Padding="10,6" Margin="0,2">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Caja" Property="Background" Value="{StaticResource PanelAlto}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Caja" Property="Background" Value="#261F6FC0" />
+                            <Setter TargetName="Caja" Property="BorderBrush" Value="{StaticResource Acento}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

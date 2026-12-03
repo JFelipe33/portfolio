@@ -1,0 +1,60 @@
+# Parámetros del PROCPU. Las prioridades son las de diseno.md §7 (número menor =
+# más prioridad), por plazo, como en firmware/kernel del curso.
+
+rsource "../common/Kconfig.consola"
+
+menu "Consola DSP: PROCPU"
+
+config CONSOLA_PRIO_ENLACE_RX
+	int "Prioridad de enlace_rx (cada buffer DMA, <= 6,8 ms)"
+	default 2
+
+config CONSOLA_PRIO_COEF
+	int "Prioridad de coef (cada cambio)"
+	default 4
+
+config CONSOLA_PRIO_ENLACE_TX
+	int "Prioridad de enlace_tx (cada 10 ms)"
+	default 5
+
+config CONSOLA_PRIO_SUPERVISOR
+	int "Prioridad del supervisor (cada 50 ms)"
+	default 6
+
+config CONSOLA_PRIO_PRESETS
+	int "Prioridad de la workqueue de presets (escritura en flash)"
+	default 7
+	help
+	  No está en la tabla de §7: guardar un preset escribe la flash (milisegundos)
+	  y no debe retrasar ni el enlace ni el supervisor; va por encima de la consola.
+
+config CONSOLA_PRIO_CONSOLA
+	int "Prioridad de la consola (cada 5 ms)"
+	default 9
+
+config CONSOLA_SUPERVISOR_MS
+	int "Periodo del supervisor (ms)"
+	default 50
+
+config CONSOLA_CONSOLA_MS
+	int "Pausa de la consola entre lecturas (ms)"
+	default 5
+
+config CONSOLA_UART_RX_INACTIVO_US
+	int "Silencio en la línea tras el cual la UART entrega lo recibido (us)"
+	default 200
+	help
+	  Una orden corta no espera a que se llene el buffer de 2048 B: tras este
+	  tiempo sin bytes, el driver entrega lo que haya (UART_RX_RDY).
+
+config CONSOLA_COEF_COLA
+	int "Cambios de coeficientes pendientes antes de responder OCUPADO"
+	default 8
+
+config CONSOLA_TX_COLA
+	int "Respuestas pendientes para enlace_tx (ACK, PONG, ESTADO, ALARMA)"
+	default 16
+
+endmenu
+
+source "Kconfig.zephyr"

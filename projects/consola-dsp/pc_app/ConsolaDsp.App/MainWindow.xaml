@@ -1,0 +1,261 @@
+<!-- Ventana única, propuesta B (diseno.md §8): barra superior de reproducción y
+     conexión; a la izquierda la lista de canciones (carpeta de música y agregadas);
+     en el centro la curva con 5 puntos y perillas; a la derecha volumen, Silenciar y presets. -->
+<Window x:Class="ConsolaDsp.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:ConsolaDsp.App.Controles"
+        xmlns:vm="clr-namespace:ConsolaDsp.App.ViewModels"
+        Title="Consola DSP" Width="1440" Height="760" MinWidth="1240" MinHeight="640"
+        Background="{StaticResource Fondo}" FontFamily="{StaticResource Fuente}"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Barra superior -->
+        <Border Style="{StaticResource Tarjeta}" Padding="14,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Content="Agregar canciones" Style="{StaticResource BotonPrincipal}" Command="{Binding AbrirCmd}"
+                        ToolTip="Agrega una o varias canciones a la lista (MP3, WAV, FLAC, AAC…)" />
+                <TextBlock Grid.Column="1" Margin="14,0" VerticalAlignment="Center" FontSize="15"
+                           Text="{Binding NombreArchivo}" TextTrimming="CharacterEllipsis" ToolTip="{Binding NombreArchivo}" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource BotonRedondo}" Margin="0,0,10,0" Command="{Binding AnteriorCmd}"
+                            ToolTip="Canción anterior" AutomationProperties.Name="Anterior">
+                        <Path Data="M0,0 H2.5 V14 H0 Z M13,0 L3.5,7 L13,14 Z" Fill="White" />
+                    </Button>
+                    <Button Style="{StaticResource BotonRedondo}" Command="{Binding ReproducirCmd}" ToolTip="{Binding TextoReproducir}"
+                            AutomationProperties.Name="{Binding TextoReproducir}">
+                        <ContentControl>
+                            <ContentControl.Style>
+                                <Style TargetType="ContentControl">
+                                    <Setter Property="Content">
+                                        <Setter.Value>
+                                            <Path Data="M0,0 L13,8 L0,16 Z" Fill="White" Margin="3,0,0,0" />
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Reproduciendo}" Value="True">
+                                            <Setter Property="Content">
+                                                <Setter.Value>
+                                                    <Path Data="M0,0 H4.5 V16 H0 Z M8.5,0 H13 V16 H8.5 Z" Fill="White" />
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ContentControl.Style>
+                        </ContentControl>
+                    </Button>
+                    <Button Style="{StaticResource BotonRedondo}" Margin="10,0,0,0" Command="{Binding DetenerCmd}"
+                            ToolTip="Detener" AutomationProperties.Name="Detener">
+                        <Rectangle Width="13" Height="13" Fill="White" RadiusX="2" RadiusY="2" />
+                    </Button>
+                    <Button Style="{StaticResource BotonRedondo}" Margin="10,0,0,0" Command="{Binding SiguienteCmd}"
+                            ToolTip="Canción siguiente" AutomationProperties.Name="Siguiente">
+                        <Path Data="M0,0 L9.5,7 L0,14 Z M10.5,0 H13 V14 H10.5 Z" Fill="White" />
+                    </Button>
+                </StackPanel>
+
+                <Grid Grid.Column="3" Margin="18,0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding TiempoActual}" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" />
+                    <Slider Grid.Column="1" Margin="10,0" Style="{StaticResource DeslizadorProgreso}" Minimum="0"
+                            Maximum="{Binding DuracionS}" Value="{Binding PosicionS}" AutomationProperties.Name="Posición" />
+                    <TextBlock Grid.Column="2" Text="{Binding TiempoTotal}" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" />
+                </Grid>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding Puertos}" SelectedItem="{Binding PuertoElegido}" ToolTip="Puerto de la placa"
+                              AutomationProperties.Name="Puerto" />
+                    <Button Content="⟳" Margin="6,0,0,0" Padding="10,6" Command="{Binding ActualizarPuertosCmd}" ToolTip="Buscar puertos" />
+                    <Button Content="{Binding TextoBotonConectar}" Margin="6,0,14,0" Padding="12,6" Command="{Binding ConectarCmd}" />
+                    <TextBlock Text="{Binding TextoConexion}" VerticalAlignment="Center" FontSize="14" />
+                    <Ellipse Width="11" Height="11" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource TextoSuave}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Conectando}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource Ambar}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Conectado}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource Verde}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="270" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="250" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Biblioteca: canciones agregadas y carpeta de música -->
+            <Border Margin="0,0,14,0" Style="{StaticResource Tarjeta}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Canciones" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Grid.Row="1" Margin="0,2,0,8" Style="{StaticResource TextoSecundario}"
+                               Text="{Binding TextoBiblioteca}" TextTrimming="CharacterEllipsis" />
+                    <ListBox Grid.Row="2" Style="{StaticResource ListaPresets}" ItemsSource="{Binding Canciones}"
+                             SelectedItem="{Binding CancionElegida}" AutomationProperties.Name="Canciones"
+                             VirtualizingPanel.IsVirtualizing="True">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:CancionItem}">
+                                <TextBlock Text="{Binding Nombre}" FontSize="13" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Ruta}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <WrapPanel Grid.Row="3" Margin="0,8,0,0">
+                        <Button Content="Carpeta…" Padding="10,5" Margin="0,0,6,6" Command="{Binding ElegirCarpetaCmd}"
+                                ToolTip="Elige una carpeta: todas sus canciones salen en la lista" />
+                        <Button Content="⟳" Padding="10,5" Margin="0,0,6,6" Command="{Binding ActualizarBibliotecaCmd}"
+                                ToolTip="Vuelve a leer la carpeta de música" />
+                        <Button Content="Quitar" Padding="10,5" Margin="0,0,6,6" Command="{Binding QuitarCancionCmd}"
+                                ToolTip="Quita de la lista la canción agregada a mano" />
+                    </WrapPanel>
+                </Grid>
+            </Border>
+
+            <!-- Curva y perillas -->
+            <Border Grid.Column="1" Style="{StaticResource Tarjeta}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel LastChildFill="False">
+                        <TextBlock DockPanel.Dock="Left" Text="Ecualizador" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Left" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource TextoSecundario}"
+                                   Text="Arrastra los puntos o gira las perillas" />
+                        <ToggleButton DockPanel.Dock="Right" Content="Modo avanzado" Style="{StaticResource InterruptorAcento}"
+                                      IsChecked="{Binding ModoAvanzado}"
+                                      ToolTip="Mueve la frecuencia con el ratón (izquierda/derecha) y la Q con la rueda" />
+                        <ToggleButton DockPanel.Dock="Right" Margin="0,0,8,0" Content="Ecualizador apagado" Style="{StaticResource InterruptorAcento}"
+                                      IsChecked="{Binding Bypass}" Visibility="{Binding ModoAvanzado, Converter={StaticResource Visible}}"
+                                      ToolTip="Escucha el audio sin ecualizar para comparar" />
+                    </DockPanel>
+
+                    <c:CurvaEcualizador Grid.Row="1" Margin="0,10,0,6" MinHeight="220"
+                                        Bandas="{Binding Bandas}" ModoAvanzado="{Binding ModoAvanzado}" />
+
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding Bandas}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:BandaViewModel}">
+                                <StackPanel HorizontalAlignment="Center" Margin="4,0">
+                                    <TextBlock Text="{Binding Nombre}" HorizontalAlignment="Center" FontSize="14" />
+                                    <c:Perilla Width="88" Height="88" Margin="0,6" Valor="{Binding GananciaDb}"
+                                               AutomationProperties.Name="{Binding Nombre}" />
+                                    <TextBlock Text="{Binding GananciaTexto}" HorizontalAlignment="Center" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding DetalleTexto}" HorizontalAlignment="Center" Style="{StaticResource TextoSecundario}"
+                                               Visibility="{Binding DataContext.ModoAvanzado, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource Visible}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+
+            <!-- Volumen, silencio y presets -->
+            <Border Grid.Column="2" Margin="14,0,0,0" Style="{StaticResource Tarjeta}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" MinHeight="150" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding TextoVolumen}" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Text="Volumen" Style="{StaticResource TextoSecundario}" FontSize="13" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <Slider Grid.Row="1" Margin="0,12" HorizontalAlignment="Center" Style="{StaticResource DeslizadorVolumen}"
+                            Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1"
+                            Value="{Binding VolumenPct}" AutomationProperties.Name="Volumen" />
+                    <ToggleButton Grid.Row="2" Style="{StaticResource Interruptor}" IsChecked="{Binding Silenciado}" HorizontalAlignment="Stretch">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource Rojo}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Silenciar" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <TextBlock Grid.Row="3" Margin="2,16,0,4" Text="Presets" FontSize="14" FontWeight="SemiBold" />
+                    <ListBox Grid.Row="4" Style="{StaticResource ListaPresets}" ItemsSource="{Binding Presets}"
+                             SelectedItem="{Binding PresetElegido}" AutomationProperties.Name="Presets">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:PresetItem}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Guardar" FontSize="11" Padding="8,2"
+                                            Visibility="{Binding EsUsuario, Converter={StaticResource Visible}}"
+                                            Command="{Binding DataContext.GuardarPresetCmd, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="Guarda aquí el ecualizador actual (con la reproducción en pausa)" />
+                                    <TextBlock Text="{Binding Nombre}" VerticalAlignment="Center" FontSize="13" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Mensaje corto: qué pasó y qué hacer -->
+        <Border Grid.Row="2" Margin="0,12,0,0" CornerRadius="8" Padding="14,8"
+                Visibility="{Binding HayMensaje, Converter={StaticResource Visible}}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="#1A1F6FC0" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Acento}" />
+                    <Setter Property="BorderThickness" Value="1" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MensajeEsError}" Value="True">
+                            <Setter Property="Background" Value="#1AE03B3B" />
+                            <Setter Property="BorderBrush" Value="{StaticResource Rojo}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding Mensaje}" FontSize="14" TextWrapping="Wrap" />
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,23 @@
+# Suites ztest de firmware/lib en native_sim: la misma batería que el nivel gcc.
+#
+# Alcance de este nivel: lógica e integración con el kernel de Zephyr. En native_sim
+# los hilos se alternan solo donde ceden (no corren en paralelo), así que las fallas
+# de orden de memoria entre núcleos no aparecen aquí: las detecta el nivel gcc
+# (tests/CMakeLists.txt) con ThreadSanitizer sobre hilos realmente paralelos.
+common:
+  tags: consola_lib
+  platform_allow:
+    - native_sim
+  integration_platforms:
+    - native_sim
+  harness: ztest
+  # La prueba de hilos mueve 10^6 bloques; en native_sim los hilos se alternan.
+  timeout: 300
+tests:
+  consola.lib:
+    tags: q31
+  # La misma batería con el procesamiento en float (experimento).
+  consola.lib.float:
+    tags: float
+    extra_args:
+      - EXTRA_CFLAGS=-DCONSOLA_DSP_FLOAT=1

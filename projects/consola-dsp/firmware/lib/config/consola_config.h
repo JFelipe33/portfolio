@@ -1,0 +1,260 @@
+/*
+ * Parámetros de la consola: el único lugar donde se fijan.
+ *
+ * Por qué así: el firmware de los dos núcleos, las pruebas del PC y el simulador
+ * comparten estas cifras; si cada uno tuviera las suyas, un cambio (por ejemplo, otra
+ * frecuencia de muestreo) dejaría a uno desincronizado sin que nada lo detectara.
+ * Solo los valores primarios se escriben a mano; todo lo demás (bytes por bloque,
+ * periodo, tamaño del búfer) se deriva de ellos.
+ *
+ * Cada valor primario puede venir de tres sitios, en este orden:
+ *   1. Kconfig del firmware (CONFIG_CONSOLA_<NOMBRE>), cuando existe.
+ *   2. Una definición previa (-DCONSOLA_<NOMBRE>=... desde CMake o el simulador).
+ *   3. El valor por omisión de este archivo, que es el del diseño (diseno.md).
+ *
+ * C11 puro, sin Zephyr: leer una macro CONFIG_ no crea dependencia de Zephyr.
+ */
+
+#ifndef CONSOLA_CONFIG_H_
+#define CONSOLA_CONFIG_H_
+
+#include <stdint.h>
+
+/* ---- Audio ------------------------------------------------------------------ */
+
+/* Frecuencia de muestreo del DAC y del enlace (Hz). */
+#if defined(CONFIG_CONSOLA_FS_HZ)
+#define CONSOLA_FS_HZ CONFIG_CONSOLA_FS_HZ
+#elif !defined(CONSOLA_FS_HZ)
+#define CONSOLA_FS_HZ 44100
+#endif
+
+/* Muestras por canal en un bloque: 441 a 44,1 kHz son 10 ms, el periodo del audio. */
+#if defined(CONFIG_CONSOLA_MUESTRAS_POR_BLOQUE)
+#define CONSOLA_MUESTRAS_POR_BLOQUE CONFIG_CONSOLA_MUESTRAS_POR_BLOQUE
+#elif !defined(CONSOLA_MUESTRAS_POR_BLOQUE)
+#define CONSOLA_MUESTRAS_POR_BLOQUE 441
+#endif
+
+/* Canales del enlace y del DAC (estéreo). */
+#if defined(CONFIG_CONSOLA_CANALES)
+#define CONSOLA_CANALES CONFIG_CONSOLA_CANALES
+#elif !defined(CONSOLA_CANALES)
+#define CONSOLA_CANALES 2
+#endif
+
+/* Bytes por muestra en el enlace (PCM de 16 bits). Fijo por el protocolo. */
+#define CONSOLA_BYTES_POR_MUESTRA 2
+
+/* Derivados del audio. */
+#define CONSOLA_BYTES_POR_BLOQUE \
+	(CONSOLA_MUESTRAS_POR_BLOQUE * CONSOLA_CANALES * CONSOLA_BYTES_POR_MUESTRA)
+/* Periodo de un bloque en µs (redondeado hacia abajo: 10000 µs con los valores del diseño). */
+#define CONSOLA_PERIODO_BLOQUE_US \
+	((uint32_t)(((uint64_t)CONSOLA_MUESTRAS_POR_BLOQUE * 1000000u) / CONSOLA_FS_HZ))
+
+/* ---- Búfer circular entre núcleos ------------------------------------------- */
+
+/* Capacidad en bloques: 25 bloques de 10 ms = 250 ms de audio. */
+#if defined(CONFIG_CONSOLA_BUFER_BLOQUES)
+#define CONSOLA_BUFER_BLOQUES CONFIG_CONSOLA_BUFER_BLOQUES
+#elif !defined(CONSOLA_BUFER_BLOQUES)
+#define CONSOLA_BUFER_BLOQUES 25
+#endif
+
+#define CONSOLA_BUFER_BYTES (CONSOLA_BUFER_BLOQUES * CONSOLA_BYTES_POR_BLOQUE)
+/*
+ * Bloques que deben estar en el búfer antes de empezar a reproducir: la mitad,
+ * redondeada hacia arriba (13 bloques = 130 ms con 25). Con 25 bloques la mitad
+ * exacta (125 ms) no es un número entero de bloques; se redondea hacia arriba para
+ * no quedar por debajo del margen del diseño.
+ */
+#define CONSOLA_ARRANQUE_BLOQUES ((CONSOLA_BUFER_BLOQUES + 1) / 2)
+
+/* ---- Enlace con el PC -------------------------------------------------------- */
+
+#if defined(CONFIG_CONSOLA_UART_BAUDIOS)
+#define CONSOLA_UART_BAUDIOS CONFIG_CONSOLA_UART_BAUDIOS
+#elif !defined(CONSOLA_UART_BAUDIOS)
+#define CONSOLA_UART_BAUDIOS 3000000
+#endif
+
+/* Tamaño de cada uno de los dos buffers de recepción por DMA (REQ-06). */
+#if defined(CONFIG_CONSOLA_UART_DMA_BYTES)
+#define CONSOLA_UART_DMA_BYTES CONFIG_CONSOLA_UART_DMA_BYTES
+#elif !defined(CONSOLA_UART_DMA_BYTES)
+#define CONSOLA_UART_DMA_BYTES 2048
+#endif
+
+/* Periodo con el que la placa envía el CREDITO (límite acumulado, protocolo.md §7) al PC. */
+#define CONSOLA_CREDITO_PERIODO_US CONSOLA_PERIODO_BLOQUE_US
+
+/* ---- Ecualizador -------------------------------------------------------------- */
+
+#define CONSOLA_NUM_BANDAS 5
+
+/* Ganancia en centésimas de dB (la unidad del protocolo). */
+#define CONSOLA_GANANCIA_MAX_CDB 1200 /* ±12 dB */
+#define CONSOLA_GANANCIA_PASO_CDB 50  /* pasos de 0,5 dB */
+
+/* Q en milésimas (la unidad del protocolo). */
+#define CONSOLA_Q_SHELF_MIL 707 /* 0,707 fija en los shelf */
+#define CONSOLA_Q_MIN_MIL 500   /* 0,5 */
+#define CONSOLA_Q_MAX_MIL 4000  /* 4 */
+#define CONSOLA_Q_PICO_DEF_MIL 1000 /* 1,0: no lo fija el diseño; valor neutro del rango */
+
+/*
+ * Volumen: 0 % es silencio exacto (ganancia 0); de 1 % a 100 % se lleva en línea
+ * recta en dB de −60 dB a 0 dB.
+ */
+#define CONSOLA_VOLUMEN_MIN_CDB (-6000)
+#define CONSOLA_VOLUMEN_MAX_PCT 100
+/* Volumen al arrancar, antes de que el PC envíe el suyo (no lo fija el diseño). */
+#define CONSOLA_VOLUMEN_DEF_PCT 50
+
+/* Presets (diseno.md §6): de fábrica (Plano, Voz, Graves+, Brillante), numerados
+ * 0..3, y del usuario, numerados a continuación (4..7). Solo los del usuario se guardan. */
+#define CONSOLA_PRESETS_FABRICA 4
+#define CONSOLA_PRESETS_USUARIO 4
+
+/* ---- Procesamiento del audio (APPCPU) --------------------------------------------- */
+
+/* Aritmética del procesamiento: Q31 (0, la del diseño) o float (1, experimento). */
+#if defined(CONFIG_CONSOLA_DSP_FLOAT)
+#define CONSOLA_DSP_FLOAT 1
+#elif !defined(CONSOLA_DSP_FLOAT)
+#define CONSOLA_DSP_FLOAT 0
+#endif
+
+/*
+ * Rampa de silencio cuando el búfer se vacía (y de vuelta al sonido cuando vuelve el
+ * audio): 104 muestras, la misma duración que la rampa de silencio del PCM5102A
+ * (datasheet, §9.3.3), ≈ 2,4 ms a 44,1 kHz.
+ */
+#define CONSOLA_RAMPA_SILENCIO_MUESTRAS 104
+
+/*
+ * Preamplificación automática (la calcula el PROCPU con cada cambio): se evalúa la
+ * ganancia de la cadena en CONSOLA_PREAMP_PUNTOS frecuencias espaciadas en escala
+ * logarítmica desde CONSOLA_PREAMP_F_MIN_HZ hasta Nyquist (incluido), más la f0 de cada
+ * banda; los CONSOLA_PREAMP_REFINAR mayores máximos locales se refinan con
+ * CONSOLA_PREAMP_ITERACIONES pasos de sección áurea (la rejilla sola perdía hasta
+ * 3,9 dB en un pico de Q = 4 cerca de 16 kHz). Se atenúa lo necesario para que ningún
+ * tramo de la cadena pase de 0 dB, más un margen fijo de 3 dB.
+ *
+ * El margen se aplica SIEMPRE, también con el ecualizador plano o en bypass (antes la
+ * identidad pasaba sin margen). Razones:
+ *  - las grabaciones comerciales llegan a 0 dBFS y el ecualizador cambia la fase: con
+ *    un realce o un corte el pico de la señal sube por encima de la entrada aunque la
+ *    respuesta en régimen no pase de 0 dB (encendidos de golpe: hasta +0,67 dB);
+ *  - al mover una perilla la preamplificación cambia con una rampa; mientras baja, el
+ *    filtro nuevo ya suena (sobrepaso de la nueva ganancia durante la bajada);
+ *  - con el margen igual para todo, pasar de plano a no plano (o tocar bypass) ya no
+ *    cambia el nivel de golpe: antes saltaba 0,5 dB y se oía como un pequeño corte;
+ *  - a volumen máximo la salida queda en −3 dBFS (≈ 1,5 Vrms del PCM5102A en vez de
+ *    2,1 Vrms), lo que ya no satura la entrada de la mayoría de los amplificadores.
+ * En 32 bits de salida, 3 dB no cuestan resolución: la entrada es de 16 bits.
+ */
+#define CONSOLA_PREAMP_PUNTOS 128
+#define CONSOLA_PREAMP_F_MIN_HZ 10
+#define CONSOLA_PREAMP_REFINAR 5
+#define CONSOLA_PREAMP_ITERACIONES 20
+#ifndef CONSOLA_PREAMP_MARGEN_CDB
+#define CONSOLA_PREAMP_MARGEN_CDB 300 /* 3 dB */
+#endif
+
+/*
+ * Rampa de la preamplificación cuando BAJA (se realza una banda): en vez de repartirse
+ * en todo el bloque (10 ms), llega a la nueva en CONSOLA_RAMPA_BAJADA_MUESTRAS.
+ * Los coeficientes nuevos se aplican al empezar el bloque (REQ-03); si la ganancia de
+ * entrada tardara en bajar, durante ese tiempo la cadena tendría el realce nuevo con la
+ * atenuación vieja y recortaría. En placa (tono a escala completa, banda de −12 a +12 dB
+ * de golpe) una bajada de 32 muestras todavía dio 6 recortes: con 1 la preamplificación
+ * cambia en la misma muestra que los coeficientes. Cuando sube (se baja una banda) la
+ * rampa sigue siendo de todo el bloque: subir despacio no puede saturar.
+ */
+#define CONSOLA_RAMPA_BAJADA_MUESTRAS 1
+
+enum consola_tipo_banda {
+	CONSOLA_BANDA_SHELF_BAJO = 0,
+	CONSOLA_BANDA_PICO = 1,
+	CONSOLA_BANDA_SHELF_ALTO = 2,
+};
+
+/* Límites y valores por omisión de una banda (diseno.md §6). */
+struct consola_banda_def {
+	const char *nombre;
+	enum consola_tipo_banda tipo;
+	uint32_t f0_def_hz;
+	uint32_t f0_min_hz;
+	uint32_t f0_max_hz;
+	uint16_t q_def_mil;
+	uint16_t q_min_mil;
+	uint16_t q_max_mil;
+};
+
+/*
+ * Tabla de bandas, de graves a agudos. Se define una sola vez (consola_config.c) y
+ * allí una comprobación en compilación exige que tenga CONSOLA_NUM_BANDAS filas.
+ */
+#define CONSOLA_BANDAS_INIT                                                                \
+	{                                                                                  \
+		{"Graves", CONSOLA_BANDA_SHELF_BAJO, 80, 20, 500,                            \
+		 CONSOLA_Q_SHELF_MIL, CONSOLA_Q_SHELF_MIL, CONSOLA_Q_SHELF_MIL},             \
+		{"Medios-graves", CONSOLA_BANDA_PICO, 250, 50, 2000,                         \
+		 CONSOLA_Q_PICO_DEF_MIL, CONSOLA_Q_MIN_MIL, CONSOLA_Q_MAX_MIL},              \
+		{"Medios", CONSOLA_BANDA_PICO, 1000, 200, 8000,                              \
+		 CONSOLA_Q_PICO_DEF_MIL, CONSOLA_Q_MIN_MIL, CONSOLA_Q_MAX_MIL},              \
+		{"Medios-agudos", CONSOLA_BANDA_PICO, 4000, 1000, 16000,                     \
+		 CONSOLA_Q_PICO_DEF_MIL, CONSOLA_Q_MIN_MIL, CONSOLA_Q_MAX_MIL},              \
+		{"Agudos", CONSOLA_BANDA_SHELF_ALTO, 10000, 2000, 20000,                     \
+		 CONSOLA_Q_SHELF_MIL, CONSOLA_Q_SHELF_MIL, CONSOLA_Q_SHELF_MIL},             \
+	}
+
+extern const struct consola_banda_def consola_bandas[CONSOLA_NUM_BANDAS];
+
+/* ---- Ruta dura ----------------------------------------------------------------- */
+
+/*
+ * Atributo de las funciones de la ruta dura del APPCPU (dsp_procesar_bloque_n, lectura
+ * del búfer). Vacío en el PC; el firmware del APPCPU lo define (CONFIG_APP_HARD_PATH_IRAM) para
+ * ponerlas en IRAM (`__attribute__((section(".iram1.consola")))`), sin que la
+ * biblioteca dependa de Zephyr.
+ */
+#ifndef CONSOLA_RUTA_DURA
+#define CONSOLA_RUTA_DURA
+#endif
+
+/*
+ * Ayudantes de la ruta dura que deben expandirse siempre: una copia suelta de una
+ * función `static inline` quedaría en la flash aunque quien la llama esté en IRAM.
+ */
+#if defined(__GNUC__)
+#define CONSOLA_EN_LINEA inline __attribute__((always_inline))
+#else
+#define CONSOLA_EN_LINEA inline
+#endif
+
+/* ---- Comprobaciones en compilación --------------------------------------------- */
+
+_Static_assert(CONSOLA_FS_HZ > 0, "frecuencia de muestreo inválida");
+_Static_assert(CONSOLA_MUESTRAS_POR_BLOQUE > 0, "bloque vacío");
+_Static_assert(CONSOLA_CANALES >= 1, "sin canales");
+_Static_assert(CONSOLA_BUFER_BLOQUES >= 2, "el búfer necesita al menos dos bloques");
+/* Los contadores del búfer circular son de 32 bits; la capacidad debe caber holgada. */
+_Static_assert(CONSOLA_BUFER_BLOQUES <= 0x7FFFFFFF, "búfer demasiado grande");
+/* Un bloque debe caber entero en un buffer de recepción, con margen para la trama. */
+_Static_assert(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_UART_DMA_BYTES,
+	       "un bloque de audio no cabe en un buffer DMA de recepción");
+/* El audio por bloque no puede exceder lo que la línea transporta en un periodo
+ * (10 bits por byte en la UART 8N1). */
+_Static_assert((uint64_t)CONSOLA_BYTES_POR_BLOQUE * 10u * CONSOLA_FS_HZ <=
+		       (uint64_t)CONSOLA_UART_BAUDIOS * CONSOLA_MUESTRAS_POR_BLOQUE,
+	       "la UART no alcanza para el audio con esta configuración");
+_Static_assert(CONSOLA_RAMPA_BAJADA_MUESTRAS >= 1 &&
+		       CONSOLA_RAMPA_BAJADA_MUESTRAS <= CONSOLA_MUESTRAS_POR_BLOQUE,
+	       "la rampa de bajada debe caber en un bloque");
+_Static_assert(CONSOLA_GANANCIA_MAX_CDB % CONSOLA_GANANCIA_PASO_CDB == 0,
+	       "el paso de ganancia debe dividir el rango");
+
+#endif /* CONSOLA_CONFIG_H_ */

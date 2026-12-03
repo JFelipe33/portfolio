@@ -1,0 +1,58 @@
+/*
+ * Pines y periféricos del APPCPU, la ruta dura (docs/hardware.md). Disjuntos con los del
+ * PROCPU (UART0 43/44, USB 19/20).
+ *
+ *   I2S0 hacia el PCM5102A: BCK GPIO 12, LRCK GPIO 13, DATA GPIO 14. Solo TX, maestro,
+ *     44,1 kHz con palabras de 32 bits: BCK = 64 × fs = 2,8224 MHz. Sin MCLK:
+ *     el PCM5102A genera su reloj desde BCK (SCK a tierra en el módulo).
+ *     GDMA: celda <&dma 3> = canal 1 TX; el canal 0 es de la UART del PROCPU.
+ *   XSMT GPIO 21: en bajo silencia; la resistencia de 10 kΩ lo deja bajo en reinicio.
+ *   Watchdog: wdt0 (TIMG0 MWDT), que el PROCPU no usa. No wdt1: wdt_esp32.c define
+ *     la instancia 1 con DT_INST(1), que solo existe si wdt0 también está habilitado.
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pinctrl/esp32s3-pinctrl.h>
+#include "consola_shm.dtsi"
+
+/ {
+	salidas {
+		compatible = "gpio-leds";
+		xsmt: xsmt { gpios = <&gpio0 21 GPIO_ACTIVE_HIGH>; };
+	};
+};
+
+&pinctrl {
+	i2s0_consola: i2s0_consola {
+		group1 {
+			pinmux = <I2S0_O_BCK_GPIO12>,
+				 <I2S0_O_WS_GPIO13>,
+				 <I2S0_O_SD_GPIO14>;
+			output-enable;
+		};
+	};
+};
+
+&dma {
+	status = "okay";
+	/* Solo los canales 0 y 1 (RX/TX): el driver reserva una interrupción por entrada y
+	 * con las 10 el APPCPU se quedaba sin líneas libres y el GDMA no arrancaba
+	 * (comprobado en placa, 2026-12-01). */
+	interrupts = <66 0 0x100>, <71 0 0x100>, <67 0 0x100>, <72 0 0x100>;
+};
+
+&i2s0 {
+	status = "okay";
+	pinctrl-0 = <&i2s0_consola>;
+	pinctrl-names = "default";
+	dmas = <&dma 3>;
+	dma-names = "tx";
+};
+
+&wdt0 {
+	status = "okay";
+};
+
+&ipm0 {
+	status = "okay";
+};

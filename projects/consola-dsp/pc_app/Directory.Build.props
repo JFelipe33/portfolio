@@ -1,0 +1,13 @@
+<Project>
+  <!-- Reglas comunes de los tres proyectos: ninguna advertencia pasa (S7). -->
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- En modo invariante (WSL sin libicu) los satélites de NuGet dan NETSDK1188. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,39 @@
+# Parámetros comunes a las dos imágenes. Los lee firmware/lib/config/consola_config.h
+# (CONFIG_CONSOLA_*): las dos imágenes deben compilarse con los mismos valores, porque
+# definen la forma de la memoria compartida (common/compartida.h comprueba el tamaño y
+# el APPCPU compara la firma que deja el PROCPU).
+
+menu "Consola DSP: parámetros comunes"
+
+config CONSOLA_FS_HZ
+	int "Frecuencia de muestreo (Hz)"
+	default 44100
+
+config CONSOLA_MUESTRAS_POR_BLOQUE
+	int "Muestras por canal en un bloque (441 = 10 ms a 44,1 kHz)"
+	default 441
+	range 44 441
+
+config CONSOLA_CANALES
+	int "Canales"
+	default 2
+
+config CONSOLA_BUFER_BLOQUES
+	int "Capacidad del búfer circular compartido, en bloques"
+	default 25
+
+config CONSOLA_UART_BAUDIOS
+	int "Velocidad del enlace con el PC (baudios); debe coincidir con el overlay"
+	default 3000000
+
+config CONSOLA_UART_DMA_BYTES
+	int "Tamaño de cada uno de los dos buffers de recepción por DMA"
+	default 2048
+
+config CONSOLA_DSP_FLOAT
+	bool "Procesamiento en float (experimento)"
+	help
+	  Cambia el tipo de los coeficientes del banco compartido. Lo fija sysbuild
+	  (SB_CONFIG_CONSOLA_DSP_FLOAT) en las dos imágenes a la vez.
+
+endmenu

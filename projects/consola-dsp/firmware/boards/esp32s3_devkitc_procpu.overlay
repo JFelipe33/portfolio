@@ -1,0 +1,38 @@
+/*
+ * Pines y periféricos del PROCPU (docs/hardware.md). Disjuntos con los del APPCPU
+ * (I2S 12/13/14, XSMT 21), que van en esp32s3_devkitc_appcpu.overlay.
+ *
+ *   UART0 TX/RX GPIO 43/44: enlace binario con el PC a 3 Mbaud por el puente CH343 de
+ *     la placa; recepción por interrupciones (app_procpu/src/enlace.c).
+ *   USB Serial/JTAG: consola de depuración (printk y comandos); deja libre la UART0.
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include "consola_shm.dtsi"
+
+/ {
+	chosen {
+		zephyr,console = &usb_serial;
+		zephyr,shell-uart = &usb_serial;
+	};
+};
+
+&usb_serial {
+	status = "okay";
+};
+
+&dma {
+	status = "okay";
+};
+
+/* Pines 43/44 del pinctrl de la placa (uart0_default). */
+&uart0 {
+	status = "okay";
+	current-speed = <3000000>;
+	dmas = <&dma 0>, <&dma 1>;
+	dma-names = "rx", "tx";
+};
+
+&ipm0 {
+	status = "okay";
+};

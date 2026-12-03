@@ -1,0 +1,49 @@
+{
+  "f_tono_hz": 1000,
+  "duracion_s": 2,
+  "amplitud_dbfs": -6.0,
+  "archivos": [
+    {
+      "archivo": "tono_1k_44k1_estereo_16.wav",
+      "fs_hz": 44100,
+      "canales": 2,
+      "bits": 16,
+      "sha256": "206dbf9c9d410350705e5ab0faee0c6b37c266d97f123f9430f5ffc850ef6629"
+    },
+    {
+      "archivo": "tono_1k_44k1_mono_16.wav",
+      "fs_hz": 44100,
+      "canales": 1,
+      "bits": 16,
+      "sha256": "b6c7d5a7e706f15b886efbaa0f4e5fd2ec4139fb9bc257e9e5e3dc155f266073"
+    },
+    {
+      "archivo": "tono_1k_48k_estereo_16.wav",
+      "fs_hz": 48000,
+      "canales": 2,
+      "bits": 16,
+      "sha256": "42027c7080f39ffff705dd0c45a76c71e819763d385c43cd6be54009ada3a4c9"
+    },
+    {
+      "archivo": "tono_1k_96k_estereo_16.wav",
+      "fs_hz": 96000,
+      "canales": 2,
+      "bits": 16,
+      "sha256": "a7fb42dca45d45e7da11367eff1bd2573957193e8521d901acf085565870edc1"
+    },
+    {
+      "archivo": "tono_1k_44k1_estereo_24.wav",
+      "fs_hz": 44100,
+      "canales": 2,
+      "bits": 24,
+      "sha256": "6ecf19a581f861523ffa7bdeae1aa4cb42cb247618f168b30a5b2e0c062ae165"
+    },
+    {
+      "archivo": "tono_1k_44k1_estereo.mp3",
+      "fs_hz": 44100,
+      "canales": 2,
+      "kbps": 192,
+      "sha256": null
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Cliente de consola sin interfaz: reproduce un WAV por el puerto serie con el mismo
+       núcleo que la aplicación (ConsolaDsp.Core) y mide el enlace con la placa conectada. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ConsolaDsp.Core\ConsolaDsp.Core.csproj" />
+  </ItemGroup>
+</Project>

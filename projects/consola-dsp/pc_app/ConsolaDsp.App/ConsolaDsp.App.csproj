@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Aplicación de Windows (WPF, MVVM). En WSL solo se compila, con
+       -p:EnableWindowsTargeting=true; se ejecuta en Windows. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ConsolaDsp.App</RootNamespace>
+    <AssemblyName>ConsolaDsp</AssemblyName>
+    <!-- WPF necesita la cultura real para los teclados y fuentes; el texto se formatea a mano. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Media Foundation (MP3, FLAC, AAC, …) vía NAudio. -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ConsolaDsp.Core\ConsolaDsp.Core.csproj" />
+  </ItemGroup>
+</Project>

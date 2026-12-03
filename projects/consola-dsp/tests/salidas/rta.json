@@ -1,0 +1,243 @@
+{
+  "cpu_hz": 240000000,
+  "nucleos": {
+    "procpu": {
+      "tareas": [
+        {
+          "nombre": "isr_uart",
+          "prioridad": "isr",
+          "T_us": 213.0,
+          "D_us": 213.0,
+          "J_us": 0.0,
+          "C_us": 20.5,
+          "origen": "estimado",
+          "B_us": 5.0,
+          "R_us": 25.5,
+          "holgura_us": 187.5,
+          "C_max_us": 30,
+          "cumple": true
+        },
+        {
+          "nombre": "isr_temporizador",
+          "prioridad": "isr",
+          "T_us": 1000.0,
+          "D_us": 10000.0,
+          "J_us": 0.0,
+          "C_us": 5.0,
+          "origen": "estimado",
+          "B_us": 5.0,
+          "R_us": 30.5,
+          "holgura_us": 9969.5,
+          "C_max_us": 56,
+          "cumple": true
+        },
+        {
+          "nombre": "isr_ipm",
+          "prioridad": "isr",
+          "T_us": 10000.0,
+          "D_us": 10000.0,
+          "J_us": 0.0,
+          "C_us": 5.0,
+          "origen": "estimado",
+          "B_us": 3.0,
+          "R_us": 33.5,
+          "holgura_us": 9966.5,
+          "C_max_us": 520,
+          "cumple": true
+        },
+        {
+          "nombre": "enlace_rx",
+          "prioridad": 2,
+          "T_us": 27307.0,
+          "D_us": 27000.0,
+          "J_us": 0.0,
+          "C_us": 2254.7,
+          "origen": "estimado",
+          "B_us": 3.0,
+          "R_us": 2523.7,
+          "holgura_us": 24476.3,
+          "C_max_us": 2770,
+          "cumple": true
+        },
+        {
+          "nombre": "coef",
+          "prioridad": 4,
+          "T_us": 3333.0,
+          "D_us": 8000.0,
+          "J_us": 0.0,
+          "C_us": 1962.5,
+          "origen": "estimado",
+          "B_us": 3.0,
+          "R_us": 4721.7,
+          "holgura_us": 3278.3,
+          "C_max_us": 2133,
+          "cumple": true
+        },
+        {
+          "nombre": "enlace_tx",
+          "prioridad": 5,
+          "T_us": 10000.0,
+          "D_us": 10000.0,
+          "J_us": 0.0,
+          "C_us": 319.6,
+          "origen": "estimado",
+          "B_us": 3.0,
+          "R_us": 9442.2,
+          "holgura_us": 557.8,
+          "C_max_us": 834,
+          "cumple": true
+        },
+        {
+          "nombre": "supervisor",
+          "prioridad": 6,
+          "T_us": 50000.0,
+          "D_us": 50000.0,
+          "J_us": 0.0,
+          "C_us": 20.0,
+          "origen": "estimado",
+          "B_us": 3.0,
+          "R_us": 9462.2,
+          "holgura_us": 40537.8,
+          "C_max_us": 9322,
+          "cumple": true
+        },
+        {
+          "nombre": "presets_wq",
+          "prioridad": 7,
+          "T_us": 100000.0,
+          "D_us": 100000.0,
+          "J_us": 0.0,
+          "C_us": 20.0,
+          "origen": "estimado",
+          "B_us": 3.0,
+          "R_us": 9482.2,
+          "holgura_us": 90517.8,
+          "C_max_us": 18624,
+          "cumple": true
+        },
+        {
+          "nombre": "consola",
+          "prioridad": 9,
+          "T_us": 5000.0,
+          "D_us": 100000.0,
+          "J_us": 0.0,
+          "C_us": 50.0,
+          "origen": "estimado",
+          "B_us": 0.0,
+          "R_us": 9529.2,
+          "holgura_us": 90470.8,
+          "C_max_us": 18655,
+          "cumple": true
+        }
+      ],
+      "U": 0.8157
+    },
+    "appcpu": {
+      "tareas": [
+        {
+          "nombre": "isr_ipm",
+          "prioridad": "isr",
+          "T_us": 5000.0,
+          "D_us": 5000.0,
+          "J_us": 0.0,
+          "C_us": 5.0,
+          "origen": "estimado",
+          "B_us": 10.0,
+          "R_us": 15.0,
+          "holgura_us": 4985.0,
+          "C_max_us": 4136,
+          "cumple": true
+        },
+        {
+          "nombre": "isr_i2s",
+          "prioridad": "isr",
+          "T_us": 10000.0,
+          "D_us": 10000.0,
+          "J_us": 0.0,
+          "C_us": 10.0,
+          "origen": "estimado",
+          "B_us": 5.0,
+          "R_us": 20.0,
+          "holgura_us": 9980.0,
+          "C_max_us": 8274,
+          "cumple": true
+        },
+        {
+          "nombre": "isr_temporizador",
+          "prioridad": "isr",
+          "T_us": 10000.0,
+          "D_us": 10000.0,
+          "J_us": 0.0,
+          "C_us": 5.0,
+          "origen": "estimado",
+          "B_us": 3.0,
+          "R_us": 23.0,
+          "holgura_us": 9977.0,
+          "C_max_us": 8269,
+          "cumple": true
+        },
+        {
+          "nombre": "audio",
+          "prioridad": 2,
+          "T_us": 10000.0,
+          "D_us": 10000.0,
+          "J_us": 0.0,
+          "C_us": 1700.3,
+          "origen": "estimado",
+          "B_us": 3.0,
+          "R_us": 1723.3,
+          "holgura_us": 8276.7,
+          "C_max_us": 9964,
+          "cumple": true
+        },
+        {
+          "nombre": "avisos",
+          "prioridad": 5,
+          "T_us": 10000.0,
+          "D_us": 10000.0,
+          "J_us": 0.0,
+          "C_us": 10.0,
+          "origen": "estimado",
+          "B_us": 0.0,
+          "R_us": 1730.3,
+          "holgura_us": 8269.7,
+          "C_max_us": 8274,
+          "cumple": true
+        }
+      ],
+      "U": 0.1735,
+      "condicion": {
+        "C_audio_us": 1700.3,
+        "C_isr_us": 25.0,
+        "T_us": 10000.0,
+        "U": 0.172533,
+        "meta_U": 0.5,
+        "cumple": true,
+        "cumple_meta": true
+      }
+    }
+  },
+  "riesgos": {
+    "req02": {
+      "peor_us": 27944.4,
+      "plazo_us": 30000,
+      "i2s_bloques": 2,
+      "dac_us": 499,
+      "dac_como": "Retardo de grupo del filtro digital del PCM5102A (latencia normal): 22/fs = 0,5 ms",
+      "cumple": true
+    },
+    "req04": {
+      "peor_us": 2738.7,
+      "plazo_us": 5000,
+      "cumple": true
+    },
+    "borrado_flash": {
+      "B_us": 400000,
+      "R_enlace_rx_us": 402520.7,
+      "D_enlace_rx_us": 27000.0,
+      "como": "Solo sin audio (guardar con el audio sonando responde OCUPADO). Borrado de un sector de 4 KiB cuando NVS compacta (t_SE típ. ~45 ms, máx. ~400 ms en una NOR SPI de 128 Mbit típica), con las interrupciones no-IRAM del PROCPU apagadas"
+    }
+  },
+  "errores": [],
+  "advertencias": []
+}

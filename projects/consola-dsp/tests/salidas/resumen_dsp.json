@@ -1,0 +1,37 @@
+{
+  "float": {
+    "barrido: error máximo frente a la curva (dB)": 0.003657382880529525,
+    "cambio de banco: SNR frente a DF-I en doble (dB)": 80.37859152757049,
+    "coeficientes: combinaciones probadas": 31850,
+    "coeficientes: error máximo (LSB Q2.30 o ulp)": 0.5579907465726137,
+    "preamplificación: casos verificados contra el máximo verdadero": 365,
+    "preamplificación: error máximo frente a la regla (dB)": 8.642367824073832e-07,
+    "preamplificación: subestimación máxima frente a 10^5 puntos (dB)": 5.884283884294409e-05,
+    "ruido: SNR Brillante (dB, peor canal)": 134.2773426234491,
+    "ruido: SNR Graves+ (dB, peor canal)": 78.97956906889918,
+    "ruido: SNR Plano (dB, peor canal)": 151.4793733893327,
+    "ruido: SNR Voz (dB, peor canal)": 85.15614744893155,
+    "ruido: SNR graves_en_f0_minima (dB, peor canal)": 54.32546514791193,
+    "ruido: SNR mínima (dB)": 54.32546514791193,
+    "ruido: SNR todo_+12 (dB, peor canal)": 89.71278060717535,
+    "ruido: SNR todo_-12 (dB, peor canal)": 81.27039582948643
+  },
+  "q31": {
+    "barrido: error máximo frente a la curva (dB)": 3.805478019058839e-05,
+    "cambio de banco: SNR frente a DF-I en doble (dB)": 119.3137328354966,
+    "coeficientes: combinaciones con algún LSB distinto": 0,
+    "coeficientes: combinaciones probadas": 31850,
+    "coeficientes: error máximo (LSB Q2.30 o ulp)": 0.0,
+    "preamplificación: casos verificados contra el máximo verdadero": 365,
+    "preamplificación: error máximo frente a la regla (dB)": 7.838756890504442e-07,
+    "preamplificación: subestimación máxima frente a 10^5 puntos (dB)": 5.918401034439825e-05,
+    "ruido: SNR Brillante (dB, peor canal)": 171.42348940438632,
+    "ruido: SNR Graves+ (dB, peor canal)": 118.59045839778915,
+    "ruido: SNR Plano (dB, peor canal)": 181.8980309258793,
+    "ruido: SNR Voz (dB, peor canal)": 126.44584508874927,
+    "ruido: SNR graves_en_f0_minima (dB, peor canal)": 92.26764416593204,
+    "ruido: SNR mínima (dB)": 92.26764416593204,
+    "ruido: SNR todo_+12 (dB, peor canal)": 116.99611195073257,
+    "ruido: SNR todo_-12 (dB, peor canal)": 121.59096689998319
+  }
+}

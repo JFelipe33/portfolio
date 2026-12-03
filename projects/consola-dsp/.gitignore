@@ -1,0 +1,15 @@
+build/
+build_*/
+twister-out*/
+bin/
+obj/
+.vs/
+*.user
+.venv/
+__pycache__/
+*.pyc
+tests/salidas/*.wav
+tests/salidas/tonos/*.wav
+tests/salidas/tonos/*.mp3
+TestResults/
+.pytest_cache/
