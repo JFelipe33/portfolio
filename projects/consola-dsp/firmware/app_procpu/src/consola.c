@@ -7,7 +7,6 @@
  *   estado           contadores de todos los módulos y de la memoria compartida
  *   generador on|off tono interno de 1 kHz en el APPCPU (conf/generador.conf)
  *   colgar           el audio deja de alimentar el watchdog (prueba del watchdog)
- *   bandas N         biquads por bloque, 0..20 (más de 5 son la identidad)
  *   hilos            pilas y uso de CPU de cada hilo
  *
  * Las órdenes al APPCPU se escriben en la memoria compartida (un solo escritor: este
@@ -80,8 +79,8 @@ static void mostrar_estado(void)
 	       atomic_load(&shm->banco_visto), c.us_ultimo, c.us_max);
 	printk("supervisor: vueltas=%u bloques/periodo=%u detenido=%d detenciones=%u\n",
 	       s.vueltas, s.bloques_ultimo_periodo, s.detenido, s.detenciones);
-	printk("depuracion: generador=%u bandas=%u colgar=%u\n", atomic_load(&shm->generador),
-	       atomic_load(&shm->bandas_activas), atomic_load(&shm->colgar));
+	printk("depuracion: generador=%u colgar=%u\n", atomic_load(&shm->generador),
+	       atomic_load(&shm->colgar));
 }
 
 static bool on_off(const char *arg, bool *valor)
@@ -99,7 +98,7 @@ static void ejecutar(char *linea)
 	bool v;
 
 	if (strcmp(linea, "ayuda") == 0 || strcmp(linea, "help") == 0) {
-		printk("comandos: estado, generador on|off, colgar, bandas N, hilos\n");
+		printk("comandos: estado, generador on|off, colgar, hilos\n");
 	} else if (strcmp(linea, "estado") == 0) {
 		mostrar_estado();
 	} else if (strncmp(linea, "generador ", 10) == 0 && on_off(linea + 10, &v)) {
@@ -108,17 +107,6 @@ static void ejecutar(char *linea)
 	} else if (strcmp(linea, "colgar") == 0) {
 		orden_appcpu(&shm->colgar, 1u);
 		printk("colgar: el watchdog debe morder en <= 30 ms\n");
-	} else if (strncmp(linea, "bandas ", 7) == 0) {
-		/* strtol y no atoi: "bandas x" no vale 0 y un número enorme no desborda. */
-		char *fin;
-		const long n = strtol(linea + 7, &fin, 10);
-
-		if (fin != linea + 7 && *fin == '\0' && n >= 0 && n <= DSP_BANDAS_MAX) {
-			orden_appcpu(&shm->bandas_activas, (uint32_t)n);
-			printk("bandas = %ld\n", n);
-		} else {
-			printk("bandas: de 0 a %d\n", DSP_BANDAS_MAX);
-		}
 #ifdef CONFIG_THREAD_ANALYZER
 	} else if (strcmp(linea, "hilos") == 0) {
 		thread_analyzer_print(0);

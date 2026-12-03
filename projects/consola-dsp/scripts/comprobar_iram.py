@@ -23,10 +23,10 @@ from pathlib import Path
 
 IRAM = (0x40370000, 0x403E0000)
 RUTA_DURA = [
-    "audio", "dsp_procesar_bloque_n", "seguridad_xsmt", "seguridad_alimentar",
+    "audio", "dsp_procesar_bloque", "seguridad_alimentar",
     "seguridad_avisar_vacio", "i2s_esp32_write", "ipm_rx", "wdt_mordida",
     "consola_rb_mirar", "consola_rb_liberar", "consola_rb_ocupados",
-    "ciclo_bloque", "ciclo_xsmt",
+    "ciclo_bloque",
 ]
 # Obligatorias solo si su opción está activa en el .config de la imagen (al lado del ELF).
 CONDICIONALES = {"gen_tono_bloque": "CONFIG_CONSOLA_GENERADOR"}
@@ -39,7 +39,7 @@ PERMITIDAS_EN_FLASH = {
     "i2s_rearrancar",         # rearranque tras un error del I2S (se cuenta en i2s_reinicios)
     "seguridad_wdt_arrancar", # arranca el watchdog una vez, antes del primer bloque
     "dsp_iniciar",            # estado inicial del DSP, antes del primer bloque
-    "ciclo_iniciar",          # estado inicial de arranque/XSMT, antes del primer bloque
+    "ciclo_iniciar",          # estado inicial de arranque, antes del primer bloque
     "gen_tono_iniciar",       # tabla del tono (libm), una vez al arrancar
 }
 PREFIJO = "xtensa-espressif_esp32s3_zephyr-elf-"

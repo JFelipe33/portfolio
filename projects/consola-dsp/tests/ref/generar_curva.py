@@ -1,4 +1,4 @@
-"""Vectores de la curva que dibuja la aplicación (S7), calculados con la referencia scipy.
+"""Vectores de la curva que dibuja la aplicación, calculados con la referencia scipy.
 
 La aplicación dibuja la suma en dB de las cinco bandas, sin preamplificación ni volumen,
 de 20 Hz a 20 kHz. Este script la calcula con eq_ref.rbj y scipy.signal.sosfreqz (código

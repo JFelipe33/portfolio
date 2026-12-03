@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Análisis de tiempo de respuesta (RTA) de los dos núcleos (diseño §4, plan S6).
+Análisis de tiempo de respuesta (RTA) de los dos núcleos (diseño §4).
 
 Lee tools/tareas.yaml y, para cada núcleo, itera hasta un punto fijo (Buttazzo,
 Fig. 4.17, con bloqueo y jitter de activación):
@@ -202,9 +202,10 @@ def riesgos(datos, res, por_nombre, kconf, avisos) -> dict:
     r_coef = coef["R_us"] if coef["R_us"] is not None else math.inf
     req02 = (inactivo + rx["R_us"] + r_coef + bloque + (n_i2s - 1) * bloque
              + rg["dac_retardo_us"])
-    # REQ-04 desde el fin de la trama: inactividad de la UART + enlace_rx + ISR del APPCPU.
-    isr_ipm = por_nombre[("appcpu", "isr_ipm")]
-    req04 = inactivo + rx["R_us"] + isr_ipm["R_us"]
+    # REQ-04 desde el fin de la trama hasta que empieza el bloque silenciado: inactividad
+    # de la UART + R de enlace_rx (marca `silencio`) + hasta 1 bloque a que el audio lo
+    # lea al empezar el siguiente (ese bloque baja el volumen a 0 con su rampa).
+    req04 = inactivo + rx["R_us"] + bloque
     # Borrado de la flash: bloquearía a enlace_rx con las interrupciones apagadas. Solo
     # ocurre sin audio (guardar con el audio sonando responde OCUPADO): informativo.
     r_borrado = rx["R_us"] - rx["B_us"] + rg["borrado_flash_us"]
@@ -267,8 +268,8 @@ def informe(res: dict) -> str:
           f"$R$ de `coef` + hasta 1 bloque + cola del I2S ({r2['i2s_bloques'] - 1} bloque) + filtro "
           f"del DAC | {ms(r2['peor_us'])} | {ms(r2['plazo_us'])} | "
           f"{'sí' if r2['cumple'] else '**no**'} |",
-          f"| REQ-04 desde el fin de la trama: inactividad de la UART + $R$ de `enlace_rx` + ISR "
-          f"del IPM | {ms(r4['peor_us'])} | {ms(r4['plazo_us'])} | {'sí' if r4['cumple'] else '**no**'} |",
+          f"| REQ-04 desde el fin de la trama hasta el bloque silenciado: inactividad de la UART "
+          f"+ $R$ de `enlace_rx` + hasta 1 bloque | {ms(r4['peor_us'])} | {ms(r4['plazo_us'])} | {'sí' if r4['cumple'] else '**no**'} |",
           f"| `enlace_rx` con un borrado de sector de la flash (solo sin audio) | "
           f"{ms(bf['R_enlace_rx_us'])} | {ms(bf['D_enlace_rx_us'])} | no aplica con audio |", "",
           f"Filtro del DAC: {r2['dac_como']}.", "",

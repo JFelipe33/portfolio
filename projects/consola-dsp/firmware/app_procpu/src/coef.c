@@ -8,7 +8,7 @@
  * cambios pendientes de una vez (varios seguidos dan un solo banco, calculado con los
  * ajustes más nuevos) y:
  *   1. elige el banco libre: ni el activo ni el que el APPCPU dijo usar
- *      (`banco_visto`); con tres bancos siempre hay uno y no espera (S6, REQ-02);
+ *      (`banco_visto`); con tres bancos siempre hay uno y no espera;
  *   2. calcula el banco completo (RBJ en double, Q2.30, preamplificación en float)
  *      con eq_banco_construir, directo en ese banco de la memoria compartida;
  *   3. publica el índice en una sola escritura atómica con release (en Xtensa, `memw`
@@ -31,6 +31,8 @@ struct coef_cambio {
 	uint8_t tipo; /* enum proto_tipo de la orden */
 	uint16_t seq;
 };
+static const struct gpio_dt_spec instr_coef = INSTR(instr_coef);
+
 K_MSGQ_DEFINE(coef_cola, sizeof(struct coef_cambio), CONFIG_CONSOLA_COEF_COLA, 4);
 
 
@@ -114,6 +116,7 @@ static void construir_y_publicar(struct consola_compartida *shm)
 
 	coef_ajustes(&aj, &p); /* los más nuevos: varios cambios seguidos dan un banco */
 
+	instr_set(&instr_coef, 1); /* GPIO 7 */
 	const uint32_t t0 = k_cycle_get_32();
 	struct dsp_banco *b = &shm->banco[libre];
 	const int rc = eq_banco_construir(&aj, b);
@@ -124,6 +127,8 @@ static void construir_y_publicar(struct consola_compartida *shm)
 		bancos_publicar(&shm->banco_activo, libre); /* seq_cst: ver bancos.h */
 	}
 	const uint32_t us = (uint32_t)k_cyc_to_us_floor32(k_cycle_get_32() - t0);
+
+	instr_set(&instr_coef, 0);
 
 
 	K_SPINLOCK(&lock) {
@@ -145,6 +150,7 @@ static void coef_hilo(void *p1, void *p2, void *p3)
 
 	struct consola_compartida *shm = consola_shm();
 
+	instr_iniciar(&instr_coef);
 	eq_preamp_preparar(CONSOLA_FS_HZ); /* rejilla de la preamplificación, una vez */
 	construir_y_publicar(shm); /* primer banco: ajustes por omisión */
 

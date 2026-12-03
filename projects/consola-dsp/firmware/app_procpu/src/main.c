@@ -20,7 +20,6 @@
 
 #include "compartida.h"
 #include "consola_ipm.h"
-#include "gdma_reparto.h"
 #include "modulos.h"
 
 static const struct device *const ipm = DEVICE_DT_GET(DT_NODELABEL(ipm0));
@@ -35,19 +34,6 @@ static void ipm_rx(const struct device *dev, void *user_data, uint32_t id, volat
 		supervisor_despertar();
 	}
 }
-
-/*
- * Justo después del driver DMA (PRE_KERNEL_1, CONFIG_DMA_INIT_PRIORITY): desde ahí la
- * ISR de este núcleo podría borrar el estado del canal ajeno (gdma_reparto.h).
- */
-BUILD_ASSERT(CONFIG_DMA_INIT_PRIORITY < 41, "gdma_reparto debe correr después del DMA");
-static int gdma_reparto(void)
-{
-	/* El canal del I2S es del APPCPU: sus interrupciones no se atienden aquí. */
-	gdma_soltar_canal(GDMA_CANAL_APPCPU);
-	return 0;
-}
-SYS_INIT(gdma_reparto, PRE_KERNEL_1, 41);
 
 int main(void)
 {

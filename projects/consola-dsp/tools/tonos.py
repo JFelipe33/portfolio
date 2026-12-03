@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Tonos de prueba de 1 kHz en varios formatos para las pruebas de conversión de
-la aplicación (S7).
+la aplicación.
 
 La aplicación debe convertir cualquier formato a 44,1 kHz estéreo de 16 bits. Si un
 archivo de 48 kHz se reprodujera sin remuestrear, el tono saldría en

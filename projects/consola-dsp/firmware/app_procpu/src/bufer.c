@@ -31,7 +31,7 @@ static const struct device *const ipm = DEVICE_DT_GET(DT_NODELABEL(ipm0));
  * (1, 0, 0, 0, 0), sin preamplificación y con volumen 0 (estado seguro) hasta que coef
  * publique el primer banco calculado. No usa eq_coef (double) porque PRE_KERNEL_1 corre
  * sobre la pila de interrupciones. Secuencia 1: el APPCPU trata un banco con
- * secuencia 0 como no iniciado (S5).
+ * secuencia 0 como no iniciado.
  */
 static void banco_plano(struct dsp_banco *b)
 {
@@ -39,18 +39,10 @@ static void banco_plano(struct dsp_banco *b)
 		for (unsigned int k = 0; k < DSP_NUM_COEF; k++) {
 			b->coef[i][k] = 0;
 		}
-#if CONSOLA_DSP_FLOAT
-		b->coef[i][DSP_B0] = 1.0f;
-#else
 		b->coef[i][DSP_B0] = DSP_Q30_UNO;
-#endif
 		b->desplaz[i] = 0;
 	}
-#if CONSOLA_DSP_FLOAT
-	b->preamp = 1.0f;
-#else
 	b->preamp = DSP_Q31_UNO;
-#endif
 	b->volumen = 0;
 	b->secuencia = 1u;
 }
@@ -67,10 +59,8 @@ static int bufer_iniciar(void)
 	/* Activo y visto = 0: el primer banco de coef irá al 1 (ni activo ni visto). */
 	atomic_store_explicit(&shm->banco_activo, 0u, memory_order_relaxed);
 	atomic_store_explicit(&shm->banco_visto, 0u, memory_order_relaxed);
-	atomic_store_explicit(&shm->bandas_activas, CONSOLA_NUM_BANDAS, memory_order_relaxed);
 	shm->version = CONSOLA_SHM_VERSION;
 	shm->tamano = sizeof(*shm);
-	shm->dsp_float = CONSOLA_DSP_FLOAT;
 	/* Todo lo anterior queda visible antes que la firma. */
 	__atomic_store_n(&shm->firma, CONSOLA_SHM_FIRMA, __ATOMIC_RELEASE);
 	return 0;

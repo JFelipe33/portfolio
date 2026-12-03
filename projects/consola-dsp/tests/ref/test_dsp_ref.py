@@ -1,15 +1,13 @@
 """Biblioteca DSP en C frente a la referencia independiente (eq_ref.py, scipy).
 
-Criterios (01_plan_ejecucion.md, S2):
+Criterios:
   - coeficientes: error ≤ 1 LSB de Q2.30 (y a lo sumo el 0,1 % con 1 LSB, para que
-    truncar no pase por redondear) o ≤ 1 ulp de float32 (float), y el
-    mismo desplazamiento de numeradores que elige la referencia;
+    truncar no pase por redondear) y el mismo desplazamiento de numeradores que elige la referencia;
   - barrido de 9 tonos por preset: ganancia medida frente a la curva teórica ≤ ±0,1 dB;
   - ruido blanco frente a scipy.signal.sosfilt en doble: SNR ≥ 90 dB (Q31);
   - cambio de banco a mitad: frente a un DF-I en doble con los estados conservados,
     SNR ≥ 90 dB (Q31);
   - preamplificación igual a la de la regla del diseño (≤ 0,01 dB) y sin saturaciones.
-La variante float tiene sus propios umbrales de SNR (ver abajo).
 """
 
 from __future__ import annotations
@@ -24,22 +22,8 @@ import eq_ref
 
 TOL_LSB_Q31 = 1
 TOL_FRACCION_DISTINTOS = 0.001  # Q31: a lo sumo 1 de cada 1000 combinaciones con 1 LSB
-TOL_ULP_FLOAT = 1
 TOL_BARRIDO_DB = 0.1
 SNR_MIN_Q31_DB = 90.0
-# Variante float (experimento). ATENCIÓN: la variante float NO cumple el criterio
-# de 90 dB del plan (S2) en graves; estos umbrales son de regresión (detectan que
-# empeore), no de aceptación. Por qué: float32 tiene 24 bits de mantisa y en un DF-I
-# con polos casi sobre el círculo unidad (shelf de graves) su redondeo se amplifica
-# por la recursión; Q31 tiene 31 bits y acumulador de 64. Medido en S2: presets y
-# extremos de 79 a 134 dB; el peor caso, shelf de graves a +12 dB en su frecuencia
-# mínima (20 Hz), 57,0 dB (peor canal), frente a 96,5 dB de Q31 en el mismo caso. En
-# S3 la rejilla de la preamplificación llega hasta Nyquist; la preamplificación de
-# ese caso cambia en el redondeo y el mismo caso da 56,0 dB en float (95,5 dB en Q31):
-# el ruido de redondeo de esta recursión varía ~1 dB con cambios mínimos del
-# coeficiente. Los umbrales dejan unos 3 dB bajo lo medido.
-SNR_MIN_FLOAT_DB = 75.0
-SNR_MIN_FLOAT_DB_CASO = {"graves_en_f0_minima": 53.0}
 TOL_PREAMP_DB = 0.01
 # El máximo que estima la regla del diseño no debe quedar por debajo del máximo
 # verdadero de la curva (rejilla densa de 10^5 puntos) en más de esto.
@@ -47,13 +31,11 @@ TOL_SUBESTIMACION_DB = 0.05
 
 
 def escala(datos) -> float:
-    """Valor de salida que corresponde a 1,0: 2^31 en las dos variantes (salida de 32 bits)."""
+    """Valor de salida que corresponde a 1,0: 2^31 (salida de 32 bits)."""
     return 2.0**31
 
 
 def snr_min(datos, caso: str = "") -> float:
-    if datos["variante"] == "float":
-        return SNR_MIN_FLOAT_DB_CASO.get(caso, SNR_MIN_FLOAT_DB)
     return SNR_MIN_Q31_DB
 
 
@@ -65,28 +47,22 @@ def test_coeficientes_frente_a_rbj(datos, anotar):
     for e in datos["coeficientes"]:
         ref = eq_ref.biquad_banda(tipos[e["banda"]], e["f0"], e["g"], e["q"], fs)
         c = np.array(e["c"], dtype=float)
-        if datos["variante"] == "q31":
-            cuant = eq_ref.cuantizar_q230(ref)
-            assert cuant is not None, f"la referencia no cabe en Q2.30: {e}"
-            esperado, s = cuant
-            assert e["desplaz"] == s, f"desplazamiento distinto: {e} (ref {s})"
-            error = np.max(np.abs(c - esperado))
-            assert error <= TOL_LSB_Q31, f"{error} LSB en {e}"
-            distintos += int(error > 0)
-        else:
-            ulp = np.spacing(np.abs(ref).astype(np.float32)).astype(float)
-            error = float(np.max(np.abs(c - ref) / ulp))
-            assert error <= TOL_ULP_FLOAT, f"{error} ulp en {e}"
+        cuant = eq_ref.cuantizar_q230(ref)
+        assert cuant is not None, f"la referencia no cabe en Q2.30: {e}"
+        esperado, s = cuant
+        assert e["desplaz"] == s, f"desplazamiento distinto: {e} (ref {s})"
+        error = np.max(np.abs(c - esperado))
+        assert error <= TOL_LSB_Q31, f"{error} LSB en {e}"
+        distintos += int(error > 0)
         peor = max(peor, float(error))
     total = len(datos["coeficientes"])
     # ≤ 1 LSB no distingue redondear de truncar (truncar también yerra < 1 LSB). Los dos
     # lados redondean al par más cercano, así que solo un empate desplazado por el ruido
     # del double puede dar 1 LSB; truncar haría diferir a cerca de la mitad.
     assert distintos <= TOL_FRACCION_DISTINTOS * total, f"{distintos} de {total} difieren"
-    anotar("coeficientes: error máximo (LSB Q2.30 o ulp)", peor)
+    anotar("coeficientes: error máximo (LSB Q2.30)", peor)
     anotar("coeficientes: combinaciones probadas", total)
-    if datos["variante"] == "q31":
-        anotar("coeficientes: combinaciones con algún LSB distinto", distintos)
+    anotar("coeficientes: combinaciones con algún LSB distinto", distintos)
 
 
 def preamp_ref(datos, ajustes) -> float:

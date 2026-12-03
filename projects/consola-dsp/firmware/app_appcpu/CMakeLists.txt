@@ -1,4 +1,4 @@
-# Imagen del APPCPU: la ruta dura del audio (I2S, cadena de lib/dsp, XSMT, watchdog).
+# Imagen del APPCPU: la ruta dura del audio (I2S, cadena de lib/dsp, watchdog).
 cmake_minimum_required(VERSION 3.20.0)
 
 set(CONSOLA_FW ${CMAKE_CURRENT_LIST_DIR}/..)

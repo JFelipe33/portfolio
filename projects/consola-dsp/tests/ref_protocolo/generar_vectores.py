@@ -2,7 +2,7 @@
 """Genera los vectores dorados del protocolo en tests/vectores/*.json.
 
 Usa solo protocolo_ref.py (implementación independiente del C). Los vectores los leen
-las pruebas del C (tests/protocolo, a través de vectores_a_c.py) y, en S7, las del C#.
+las pruebas del C (tests/protocolo, a través de vectores_a_c.py) y las del C#.
 Son deterministas: el azar sale de un xorshift32 con semilla fija, sin depender del
 módulo random de Python ni de la versión del intérprete.
 

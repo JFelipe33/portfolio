@@ -1,6 +1,6 @@
 """Configuración de pytest para la comparación de la biblioteca DSP con la referencia.
 
-  pytest tests/ref --vectores <q31.json> [--vectores <float.json>] [--salidas <carpeta>]
+  pytest tests/ref --vectores <q31.json> [--salidas <carpeta>]
 
 Cada archivo de vectores (de tests/dsp/exportar_dsp.c) se prueba por separado. Sin
 --vectores es un error, no una omisión: un verde sin datos no demuestra nada.

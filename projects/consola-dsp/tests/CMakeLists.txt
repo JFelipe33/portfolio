@@ -7,8 +7,6 @@
 #                           accesos fuera de límites, desbordes con signo, alineación
 #   pruebas_lib_tsan        Q31 con ThreadSanitizer: carreras de datos en la prueba de
 #                           hilos (valida que el orden acquire/release es suficiente)
-#   pruebas_lib_float       procesamiento en float (experimento), -O2
-#   pruebas_lib_float_asan  float con ASan + UBSan
 # Una variante de sanitizador se omite, con aviso, si el compilador no la soporta.
 #
 # Protocolo (firmware/lib/protocolo): la batería de cada variante incluye casos_vectores.c,
@@ -16,10 +14,9 @@
 # configurar, ver baterias.cmake); protocolo_python prueba la referencia que los genera.
 #
 # Comparación con la referencia independiente (Python + scipy, tests/ref):
-#   exportar_dsp / exportar_dsp_float  escriben los vectores (JSON) en la carpeta de
-#                                      compilación
-#   referencia_python                  pytest sobre los dos archivos; deja la gráfica
-#                                      y el resumen en tests/salidas/
+#   exportar_dsp       escribe los vectores (JSON) en la carpeta de compilación
+#   referencia_python  pytest sobre ese archivo; deja la gráfica y el resumen en
+#                      tests/salidas/
 # Los fixtures de CTest fuerzan el orden: pytest corre después de exportar.
 #
 # Todo con -Wall -Wextra -Werror: una advertencia rompe la compilación (primera
@@ -78,17 +75,14 @@ function(soporta variable opciones)
   check_c_source_compiles("int main(void) { return 0; }" ${variable})
 endfunction()
 
-set(FLOAT -DCONSOLA_DSP_FLOAT=1)
 set(SAN_DIRECCIONES -fsanitize=address,undefined -fno-sanitize-recover=all
     -fno-omit-frame-pointer)
 
 variante(pruebas_lib -O2)
-variante(pruebas_lib_float -O2 ${FLOAT})
 
 soporta(HAY_ASAN "-fsanitize=address,undefined")
 if(HAY_ASAN)
   variante(pruebas_lib_asan -O1 ${SAN_DIRECCIONES})
-  variante(pruebas_lib_float_asan -O1 ${FLOAT} ${SAN_DIRECCIONES})
 else()
   message(STATUS "Sin ASan/UBSan en este compilador: se omiten las variantes _asan")
 endif()
@@ -106,17 +100,14 @@ endif()
 
 set(FUENTES_EXPORTAR ${CONSOLA_LIB_FUENTES} ${PRUEBAS_DIR}/dsp/exportar_dsp.c)
 set(VECTORES_Q31 ${CMAKE_BINARY_DIR}/vectores_dsp_q31.json)
-set(VECTORES_FLOAT ${CMAKE_BINARY_DIR}/vectores_dsp_float.json)
 
 ejecutable(exportar_dsp "${FUENTES_EXPORTAR}" -O2)
-ejecutable(exportar_dsp_float "${FUENTES_EXPORTAR}" -O2 ${FLOAT})
 add_test(NAME exportar_dsp COMMAND exportar_dsp ${VECTORES_Q31})
-add_test(NAME exportar_dsp_float COMMAND exportar_dsp_float ${VECTORES_FLOAT})
-set_tests_properties(exportar_dsp exportar_dsp_float PROPERTIES FIXTURES_SETUP vectores_dsp)
+set_tests_properties(exportar_dsp PROPERTIES FIXTURES_SETUP vectores_dsp)
 
 add_test(NAME referencia_python
   COMMAND ${Python3_EXECUTABLE} -m pytest -q -p no:cacheprovider ${PRUEBAS_DIR}/ref
-          --vectores ${VECTORES_Q31} --vectores ${VECTORES_FLOAT}
+          --vectores ${VECTORES_Q31}
           --salidas ${PRUEBAS_DIR}/salidas)
 set_tests_properties(referencia_python PROPERTIES FIXTURES_REQUIRED vectores_dsp)
 

@@ -9,8 +9,8 @@
  *   2. decide con lib/dsp/ciclo.c: arranque con medio búfer, bloque del búfer o vacío
  *      (rampa a silencio, `vacios`, aviso IPM al supervisor);
  *   3. procesa directo desde la ranura del búfer compartido, sin copiarla, con
- *      `bandas_activas` biquads, o el tono interno de prueba si `generador`;
- *   4. entrega el bloque al I2S; si fue a tiempo es sano: XSMT según ciclo_xsmt y
+ *      los 5 biquads, o el tono interno de prueba si `generador`;
+ *   4. entrega el bloque al I2S; si fue a tiempo es sano y
  *      alimenta el watchdog;
  *   5. publica `bloques`, `estado`, `saturaciones` y el tiempo de cálculo máximo.
  * Con `colgar` (consola de depuración) deja de alimentar el watchdog y se detiene.
@@ -30,9 +30,6 @@
 #include "dsp/dsp.h"
 #include "dsp/generador.h"
 
-#if CONSOLA_DSP_FLOAT
-#include <xtensa/config/tie.h>
-#endif
 
 #define N_MUESTRAS (CONSOLA_MUESTRAS_POR_BLOQUE * CONSOLA_CANALES)
 /* 32 bits por muestra en el bus: BCK = 2 × 32 × fs. */
@@ -147,9 +144,13 @@ CONSOLA_RUTA_DURA static void calcular(struct consola_compartida *shm, int32_t *
 		ciclo_bloque(&ciclo, consola_rb_ocupados(&shm->rb), generador);
 	const uint8_t *entrada = NULL;
 
+	/* SILENCIO (REQ-04): el volumen baja a 0 con la rampa de este mismo bloque. */
+	st.silenciar = atomic_load_explicit(&shm->silencio, memory_order_acquire) != 0u;
 	if (paso.vacio) {
 		atomic_store_explicit(&shm->vacios, ciclo.vacios, memory_order_release);
+		pin_set(PIN_VACIO, 1);
 		seguridad_avisar_vacio(); /* el IPM sale desde otro hilo: ipm_send está en flash */
+		pin_set(PIN_VACIO, 0);
 	}
 #ifdef CONFIG_CONSOLA_GENERADOR
 	if (generador) {
@@ -160,8 +161,7 @@ CONSOLA_RUTA_DURA static void calcular(struct consola_compartida *shm, int32_t *
 	if (paso.consumir) {
 		entrada = consola_rb_mirar(&shm->rb); /* sin copia: la ranura compartida */
 	}
-	dsp_procesar_bloque_n(&st, banco, entrada, salida,
-			      atomic_load_explicit(&shm->bandas_activas, memory_order_relaxed));
+	dsp_procesar_bloque(&st, banco, entrada, salida);
 	if (paso.consumir && entrada != NULL) {
 		(void)consola_rb_liberar(&shm->rb);
 	}
@@ -177,22 +177,12 @@ CONSOLA_RUTA_DURA static void audio(void *p1, void *p2, void *p3)
 	uint32_t bloques = 0;
 	uint32_t c_max_us = 0;
 
-	/* Región de otra versión o I2S que no arranca: quedarse en silencio (XSMT abajo). */
+	/* Región de otra versión o I2S que no arranca: quedarse en silencio (sin reloj de I2S). */
 	if (!consola_shm_valida(shm)) {
 		atomic_store(&shm->appcpu_arranque, -1);
 		k_sleep(K_FOREVER);
 	}
 	atomic_store(&shm->appcpu_arranque, 1);
-#if CONSOLA_DSP_FLOAT
-	/* Habilita el coprocesador FPU (CP0) en este núcleo; sin esto, la primera
-	 * instrucción de punto flotante es una excepción.
-	 */
-	uint32_t cp;
-
-	__asm__ volatile("rsr.cpenable %0" : "=r"(cp));
-	cp |= BIT(XCHAL_CP_ID_FPU);
-	__asm__ volatile("wsr.cpenable %0; rsync" ::"r"(cp));
-#endif
 	dsp_iniciar(&st);
 	ciclo_iniciar(&ciclo);
 #ifdef CONFIG_CONSOLA_GENERADOR
@@ -210,10 +200,10 @@ CONSOLA_RUTA_DURA static void audio(void *p1, void *p2, void *p3)
 
 		if (k_mem_slab_alloc(&i2s_bloques, &bloque, K_MSEC(I2S_ESPERA_MS)) != 0) {
 			/* El I2S no devolvió un bloque a tiempo: no sano, sin alimentar. */
-			seguridad_xsmt(ciclo_xsmt(&ciclo, false, true, CONFIG_CONSOLA_XSMT_BLOQUES_SANOS));
 			i2s_rearrancar(shm);
 			continue;
 		}
+		pin_set(PIN_AUDIO, 1); /* GPIO 4: C del audio en el analizador */
 		const uint32_t t0 = k_cycle_get_32();
 
 		calcular(shm, bloque);
@@ -224,10 +214,6 @@ CONSOLA_RUTA_DURA static void audio(void *p1, void *p2, void *p3)
 		if (!sano) {
 			k_mem_slab_free(&i2s_bloques, bloque);
 		}
-		const bool silencio =
-			atomic_load_explicit(&shm->silencio, memory_order_acquire) != 0u;
-
-		seguridad_xsmt(ciclo_xsmt(&ciclo, sano, silencio, CONFIG_CONSOLA_XSMT_BLOQUES_SANOS));
 		if (sano) {
 			seguridad_alimentar();
 		}
@@ -236,12 +222,13 @@ CONSOLA_RUTA_DURA static void audio(void *p1, void *p2, void *p3)
 		atomic_store_explicit(&shm->saturaciones, st.saturaciones, memory_order_relaxed);
 		atomic_store_explicit(&shm->estado, ciclo.estado, memory_order_relaxed);
 		atomic_store_explicit(&shm->bloques, ++bloques, memory_order_release);
+		pin_set(PIN_AUDIO, 0);
 
 		if (!sano) {
 			i2s_rearrancar(shm);
 		}
 		if (atomic_load_explicit(&shm->colgar, memory_order_relaxed) != 0u) {
-			/* Sin alimentar, el watchdog baja XSMT a los 15 ms y reinicia a los 30. */
+			/* Sin alimentar, el watchdog reinicia el chip a los 30 ms: el I2S se queda sin reloj. */
 			while (1) {
 				k_sleep(K_FOREVER);
 			}

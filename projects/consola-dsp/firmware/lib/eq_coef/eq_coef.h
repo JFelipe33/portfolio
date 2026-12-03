@@ -102,7 +102,7 @@ double eq_volumen_lineal(uint8_t pct);
 
 /*
  * Construye el banco completo a partir de los ajustes (que se limitan en una copia).
- * No toca banco->secuencia: la administra el doble banco (S4/S5).
+ * No toca banco->secuencia: la administran los tres bancos (lib/dsp/bancos.h).
  * Devuelve 0, o −1 si algún coeficiente no se pudo cuantizar.
  */
 int eq_banco_construir(const struct eq_ajustes *aj, struct dsp_banco *banco);

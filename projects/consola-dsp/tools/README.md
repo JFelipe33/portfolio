@@ -1,15 +1,13 @@
-# tools/
+# Herramientas de análisis
 
-Herramientas de análisis (plan S6). Cada script corre sin argumentos y escribe sus
-resultados, deterministas, en `tests/salidas/`; `scripts/verificar_todo.py` los
-ejecuta todos en la etapa `tools` (obligatoria desde S6).
+Cada script corre sin argumentos y escribe sus resultados en `tests/salidas/`. `scripts/verificar_todo.py` los corre todos.
 
-| Archivo | Qué hace | Salida |
-| --- | --- | --- |
-| `tareas.yaml` | Tareas de los dos núcleos: prioridad (comprobada contra Kconfig), T, D, J, C (estimado o medido, con su origen) y sección no expropiable | — |
-| `rta.py` | RTA con bloqueo y jitter del PROCPU y del APPCPU, condición $C_{audio} + C_{ISR} \le T$, holguras, C máximo admisible, presupuestos de REQ-02 y REQ-04. Sale con 1 si algo no es planificable | `rta.md`, `rta.json` |
-| `prueba_rta.py` | Comprueba `rta.py` contra ejemplos de libro calculados a mano (también con pytest) | — |
-| `sim_creditos.py` | Eventos discretos: PC con retrasos de cola larga y pausas de 50/100/200 ms contra el búfer, con el algoritmo de crédito de `tests/ref_protocolo`. Sale con 1 si el búfer se desborda | `sim_creditos.md`, `.json` |
-| `tonos.py` | Tonos de 1 kHz para las pruebas de conversión de la aplicación: mono, 48 kHz, 96 kHz, 24 bits y MP3 (si hay ffmpeg con libmp3lame) | `tonos/` (WAV y MP3 no versionados) |
+| Archivo | Qué hace |
+|---|---|
+| `tareas.yaml` | Las tareas de los dos núcleos con su prioridad, periodo, plazo y tiempo de cómputo (C) |
+| `rta.py` | Análisis de tiempo de respuesta con bloqueo, más los presupuestos de REQ-02 y REQ-04. Termina con error si algo no cumple. Escribe `rta.md` |
+| `prueba_rta.py` | Comprueba `rta.py` contra ejemplos de libro calculados a mano |
+| `sim_creditos.py` | Simula un PC que se atrasa al enviar y comprueba que el búfer de la placa nunca se desborde ni se vacíe. Escribe `sim_creditos.md` |
+| `tonos.py` | Genera tonos de 1 kHz en varios formatos para las pruebas de la aplicación |
 
-Al medir con la placa: reemplazar `c_us` y `origen: medido` en `tareas.yaml` y volver a correr `rta.py`.
+Cuando tengas los C_i medidos con el Analog Discovery 2, cámbialos en `tareas.yaml` (campos `c_us` y `origen: medido`) y vuelve a correr `python tools/rta.py`.

@@ -59,20 +59,12 @@ static int32_t salida[N * C];
 
 static void escribir_coef(dsp_coef_t c)
 {
-#if CONSOLA_DSP_FLOAT
-	fprintf(f, "%.9g", (double)c);
-#else
 	fprintf(f, "%ld", (long)c);
-#endif
 }
 
 static double ganancia_real(dsp_ganancia_t g)
 {
-#if CONSOLA_DSP_FLOAT
-	return (double)g;
-#else
 	return ldexp((double)g, -31);
-#endif
 }
 
 static void construir(const struct eq_ajustes *aj)
@@ -294,7 +286,7 @@ static void exportar_ruido(void)
 
 /* ---- Muestreo de la preamplificación ---------------------------------------------- */
 
-/* Frecuencias donde la rejilla logarítmica sola quedaba más lejos del pico (revisión S2). */
+/* Frecuencias donde la rejilla logarítmica sola quedaba más lejos del pico. */
 static const uint32_t f0_dificiles[] = {63, 7963, 15525, 16000};
 
 static void escribir_preamp(const struct eq_ajustes *aj, int *primero)
@@ -430,7 +422,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	fprintf(f, "{\"variante\": \"%s\", \"fs\": %d, \"n_bloque\": %d,\n",
-		CONSOLA_DSP_FLOAT ? "float" : "q31", CONSOLA_FS_HZ, N);
+		"q31", CONSOLA_FS_HZ, N);
 	fprintf(f, "\"preamp_puntos\": %d, \"preamp_f_min\": %d, \"preamp_margen_cdb\": %d,\n",
 		CONSOLA_PREAMP_PUNTOS, CONSOLA_PREAMP_F_MIN_HZ, CONSOLA_PREAMP_MARGEN_CDB);
 	fprintf(f, "\"rampa_bajada\": %d,\n", CONSOLA_RAMPA_BAJADA_MUESTRAS);

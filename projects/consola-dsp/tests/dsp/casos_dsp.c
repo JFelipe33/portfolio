@@ -7,8 +7,6 @@
  * Lo que se compara contra una referencia independiente (coeficientes frente a
  * Python, respuesta en frecuencia, ruido frente a scipy, cambio de banco frente a un
  * DF-I en doble) vive en tests/ref/ y usa los vectores de tests/dsp/exportar_dsp.c.
- *
- * Compila igual en Q31 y en float (CONSOLA_DSP_FLOAT); solo cambian las tolerancias.
  */
 
 #include "comun/prueba.h"
@@ -32,15 +30,9 @@
  * fijo de la preamplificación; la tolerancia
  * cubre el redondeo de las ganancias. Q31: unos pocos LSB. Float: 24 bits de mantisa.
  */
-#if CONSOLA_DSP_FLOAT
-#define TOL_IDENTIDAD 1024
-#define TOL_PASO 2048
-#define UNO_BANCO 1.0f
-#else
 #define TOL_IDENTIDAD 2
 #define TOL_PASO 128
 #define UNO_BANCO DSP_Q31_UNO
-#endif
 
 SUITE(dsp);
 
@@ -141,6 +133,34 @@ PRUEBA(dsp, plano_a_volumen_maximo_es_transparente)
 		VERIFICAR(dif(salida[i], identidad_esperada(entrada[i])) <= TOL_IDENTIDAD);
 	}
 	VERIFICAR_IGUAL(st.saturaciones, 0u);
+}
+
+PRUEBA(dsp, silencio_baja_en_un_bloque_sin_escalon)
+{
+	uint32_t n0 = 0u;
+
+	ajustes_preset(0u, 100u);
+	dsp_iniciar(&st);
+	for (int b = 0; b < 3; b++) {
+		llenar_seno(1000.0, 20000.0, &n0, 1);
+		procesar();
+	}
+	st.silenciar = true;
+	llenar_seno(1000.0, 20000.0, &n0, 1);
+	procesar();
+	/* La última muestra del bloque ya es 0 y la rampa no tiene saltos. */
+	for (unsigned int c = 0; c < C; c++) {
+		VERIFICAR_IGUAL(salida[(N - 1) * C + c], 0);
+	}
+	llenar_seno(1000.0, 20000.0, &n0, 1);
+	procesar();
+	for (unsigned int i = 0; i < N * C; i++) {
+		VERIFICAR_IGUAL(salida[i], 0);
+	}
+	st.silenciar = false; /* vuelve con la rampa del bloque siguiente */
+	llenar_seno(1000.0, 20000.0, &n0, 1);
+	procesar();
+	VERIFICAR(salida[(N - 1) * C] != 0 || salida[(N - 2) * C] != 0);
 }
 
 PRUEBA(dsp, entrada_de_24_bits)
@@ -267,7 +287,6 @@ PRUEBA(dsp, rampa_de_volumen_sin_saltos)
 		for (unsigned int c = 0; c < C; c++) {
 			verificar_rampa_lineal(c);
 			/* La rampa llega exactamente al objetivo en la última muestra. */
-#if !CONSOLA_DSP_FLOAT
 			const int32_t pre = (int32_t)(((int64_t)dsp_s16_a_q31(16384) * banco.preamp +
 							((int64_t)1 << 30)) >>
 						       31);
@@ -275,7 +294,6 @@ PRUEBA(dsp, rampa_de_volumen_sin_saltos)
 			VERIFICAR_IGUAL(salida[(N - 1) * C + c],
 					(int32_t)(((int64_t)pre * banco.volumen + ((int64_t)1 << 30)) >>
 						  31));
-#endif
 		}
 	}
 }
@@ -428,7 +446,7 @@ PRUEBA(dsp, mas_menos_12_db_a_escala_completa_no_satura)
 	}
 	/*
 	 * Picos angostos (Q = 4, +12 dB) en los extremos de cada banda de pico y donde la
-	 * rejilla de 128 puntos sola caía más lejos del pico (revisión S2: 63 Hz daba 22
+	 * rejilla de 128 puntos sola caía más lejos del pico (en la revisión: 63 Hz daba 22
 	 * saturaciones, 7963 Hz 2282 y 15 525 Hz 4174). Tono en la propia f0.
 	 */
 	VERIFICAR_IGUAL(pico_angosto(1u, 50u), 0u);
@@ -585,14 +603,12 @@ PRUEBA(dsp, cuantizacion_con_desplazamiento)
 	VERIFICAR_IGUAL(q[DSP_B0], DSP_Q30_UNO);
 	VERIFICAR_IGUAL(q[DSP_B1], q[DSP_A1]);
 	VERIFICAR_IGUAL(q[DSP_B2], q[DSP_A2]);
-#if !CONSOLA_DSP_FLOAT
 	/* En el banco, una banda a 0 dB es la identidad exacta. */
 	ajustes_preset(0u, 100u);
 	VERIFICAR_IGUAL(banco.coef[2][DSP_B0], DSP_Q30_UNO);
 	VERIFICAR_IGUAL(banco.coef[2][DSP_B1], 0);
 	VERIFICAR_IGUAL(banco.coef[2][DSP_A1], 0);
 	VERIFICAR_IGUAL(banco.coef[2][DSP_A2], 0);
-#endif
 	/* Shelf bajo de +12 dB en 80 Hz: los numeradores caben (b1 ≈ −2 justo). */
 	eq_rbj(CONSOLA_BANDA_SHELF_BAJO, 80.0, 12.0, 0.707, CONSOLA_FS_HZ, &d);
 	VERIFICAR_IGUAL(eq_cuantizar(&d, q, &s), 0);

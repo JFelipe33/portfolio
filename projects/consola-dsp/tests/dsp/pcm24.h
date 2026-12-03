@@ -27,10 +27,4 @@ static inline void dsp_bloque16(struct dsp_estado *st, const struct dsp_banco *b
 	dsp_procesar_bloque(st, banco, pcm24_de16(entrada), salida);
 }
 
-static inline void dsp_bloque16_n(struct dsp_estado *st, const struct dsp_banco *banco,
-				  const int16_t *entrada, int32_t *salida, uint32_t n)
-{
-	dsp_procesar_bloque_n(st, banco, pcm24_de16(entrada), salida, n);
-}
-
 #endif /* PRUEBAS_PCM24_H_ */

@@ -82,11 +82,11 @@
 #define CONSOLA_UART_BAUDIOS 4000000
 #endif
 
-/* Unidad del búfer de recepción de la UART (el búfer circular es 4 veces esto, REQ-06). */
-#if defined(CONFIG_CONSOLA_UART_DMA_BYTES)
-#define CONSOLA_UART_DMA_BYTES CONFIG_CONSOLA_UART_DMA_BYTES
-#elif !defined(CONSOLA_UART_DMA_BYTES)
-#define CONSOLA_UART_DMA_BYTES 4096
+/* Búfer circular de recepción de la UART: tres tramas de audio; a 4 Mbaud se llena en 20,5 ms (REQ-06). */
+#if defined(CONFIG_CONSOLA_UART_RX_BYTES)
+#define CONSOLA_UART_RX_BYTES CONFIG_CONSOLA_UART_RX_BYTES
+#elif !defined(CONSOLA_UART_RX_BYTES)
+#define CONSOLA_UART_RX_BYTES 8192
 #endif
 
 /* Periodo con el que la placa envía el CREDITO (límite acumulado, protocolo.md §7) al PC. */
@@ -122,12 +122,6 @@
 
 /* ---- Procesamiento del audio (APPCPU) --------------------------------------------- */
 
-/* Aritmética del procesamiento: Q31 (0, la del diseño) o float (1, experimento). */
-#if defined(CONFIG_CONSOLA_DSP_FLOAT)
-#define CONSOLA_DSP_FLOAT 1
-#elif !defined(CONSOLA_DSP_FLOAT)
-#define CONSOLA_DSP_FLOAT 0
-#endif
 
 /*
  * Rampa de silencio cuando el búfer se vacía (y de vuelta al sonido cuando vuelve el
@@ -219,7 +213,7 @@ extern const struct consola_banda_def consola_bandas[CONSOLA_NUM_BANDAS];
 /* ---- Ruta dura ----------------------------------------------------------------- */
 
 /*
- * Atributo de las funciones de la ruta dura del APPCPU (dsp_procesar_bloque_n, lectura
+ * Atributo de las funciones de la ruta dura del APPCPU (dsp_procesar_bloque, lectura
  * del búfer). Vacío en el PC; el firmware del APPCPU lo define (CONFIG_APP_HARD_PATH_IRAM) para
  * ponerlas en IRAM (`__attribute__((section(".iram1.consola")))`), sin que la
  * biblioteca dependa de Zephyr.
@@ -246,9 +240,9 @@ _Static_assert(CONSOLA_CANALES >= 1, "sin canales");
 _Static_assert(CONSOLA_BUFER_BLOQUES >= 2, "el búfer necesita al menos dos bloques");
 /* Los contadores del búfer circular son de 32 bits; la capacidad debe caber holgada. */
 _Static_assert(CONSOLA_BUFER_BLOQUES <= 0x7FFFFFFF, "búfer demasiado grande");
-/* Un bloque debe caber entero en un buffer de recepción, con margen para la trama. */
-_Static_assert(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_UART_DMA_BYTES,
-	       "un bloque de audio no cabe en un buffer DMA de recepción");
+/* Un bloque debe caber entero en el búfer de recepción, con margen para la trama. */
+_Static_assert(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_UART_RX_BYTES,
+	       "un bloque de audio no cabe en el búfer de recepción");
 /* El audio por bloque no puede exceder lo que la línea transporta en un periodo
  * (10 bits por byte en la UART 8N1). */
 _Static_assert((uint64_t)CONSOLA_BYTES_POR_BLOQUE * 10u * CONSOLA_FS_HZ <=

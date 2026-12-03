@@ -39,7 +39,7 @@ Cumple: sí, $U_{APPCPU} = 0,173$ (meta $\le 0{,}5$: sí).
 | Caso | Peor caso | Plazo | Cumple |
 | --- | --- | --- | --- |
 | REQ-02 desde el fin de la trama: inactividad de la UART + $R$ de `enlace_rx` + $R$ de `coef` + hasta 1 bloque + cola del I2S (1 bloque) + filtro del DAC | 28,211 | 30,000 | sí |
-| REQ-04 desde el fin de la trama: inactividad de la UART + $R$ de `enlace_rx` + ISR del IPM | 2,841 | 5,000 | sí |
+| REQ-04 desde el fin de la trama hasta el bloque silenciado: inactividad de la UART + $R$ de `enlace_rx` + hasta 1 bloque | 12,826 | 15,000 | sí |
 | `enlace_rx` con un borrado de sector de la flash (solo sin audio) | 402,623 | 20,000 | no aplica con audio |
 
 Filtro del DAC: Retardo de grupo del filtro digital del PCM5102A (latencia normal): 22/fs = 0,5 ms.

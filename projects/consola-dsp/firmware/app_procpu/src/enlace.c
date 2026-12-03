@@ -34,11 +34,13 @@
 BUILD_ASSERT(DT_PROP(DT_NODELABEL(uart0), current_speed) == CONSOLA_UART_BAUDIOS,
 	     "la velocidad de uart0 en el overlay no es CONFIG_CONSOLA_UART_BAUDIOS");
 
-#define CONSOLA_UART_RX_BYTES (2u * CONSOLA_UART_DMA_BYTES) /* 8192 B: tres tramas de audio */
 /* Lo que el hilo procesa de una vez (y lo que la ISR lee de la FIFO por vuelta). */
 #define RX_TROZO 256u
 
 static const struct device *const uart = DEVICE_DT_GET(DT_NODELABEL(uart0));
+static const struct gpio_dt_spec instr_enlace = INSTR(instr_enlace);     /* GPIO 6 */
+static const struct gpio_dt_spec instr_isr_uart = INSTR(instr_isr_uart); /* GPIO 9 */
+static const struct gpio_dt_spec instr_silencio = INSTR(instr_silencio); /* GPIO 18 */
 
 RING_BUF_DECLARE(rx_rb, CONSOLA_UART_RX_BYTES);
 static struct k_spinlock rx_lock; /* ISR (productor) y hilo (consumidor) del rx_rb */
@@ -65,6 +67,7 @@ static void uart_isr(const struct device *dev, void *user_data)
 	uint8_t tmp[RX_TROZO];
 	bool hubo = false;
 
+	instr_set(&instr_isr_uart, 1);
 	uart_irq_update(dev);
 	while (uart_irq_rx_ready(dev)) {
 		const int n = uart_fifo_read(dev, tmp, sizeof(tmp));
@@ -87,6 +90,7 @@ static void uart_isr(const struct device *dev, void *user_data)
 	if (hubo) {
 		k_sem_give(&rx_sem);
 	}
+	instr_set(&instr_isr_uart, 0);
 }
 
 /* ---- Despacho: órdenes y respuestas --------------------------------------------- */
@@ -100,8 +104,10 @@ static int orden(void *ctx, const struct proto_msg *m)
 		const uint32_t activo = m->u.silencio.activo ? 1u : 0u;
 
 		/* Primero el estado seguro: marca y aviso; los ajustes y el banco, después. */
+		instr_set(&instr_silencio, 1);
 		atomic_store_explicit(&shm->silencio, activo, memory_order_release);
 		appcpu_avisar(CONSOLA_IPM_SILENCIO, activo);
+		instr_set(&instr_silencio, 0);
 	} else if (m->tipo == PROTO_PRESET && m->u.preset.operacion == PROTO_PRESET_GUARDAR) {
 		if (m->u.preset.numero < CONSOLA_PRESETS_FABRICA) {
 			return PROTO_RES_RANGO;
@@ -157,6 +163,10 @@ static void enlace_rx(void *p1, void *p2, void *p3)
 	ARG_UNUSED(p2);
 	ARG_UNUSED(p3);
 
+	instr_iniciar(&instr_enlace);
+	instr_iniciar(&instr_isr_uart);
+	instr_iniciar(&instr_silencio);
+
 	(void)proto_dec_iniciar(&dec, trama, sizeof(trama));
 	despacho_iniciar(&desp, &consola_shm()->rb, &ops, NULL);
 
@@ -166,9 +176,8 @@ static void enlace_rx(void *p1, void *p2, void *p3)
 		return;
 	}
 	/*
-	 * El APPCPU conecta en su núcleo las interrupciones del GDMA al iniciar su driver y las
-	 * suelta un instante después (gdma_reparto.h); además, la carga de los presets ya
-	 * terminó. Se espera a que su audio arranque (estado != INICIO), con tope.
+	 * Esperamos a que el APPCPU arranque su audio (estado != INICIO), con tope: así la
+	 * carga de los presets desde la flash ya terminó y no corta la recepción.
 	 */
 	for (uint32_t ms = 0; ms < ENLACE_ESPERA_APPCPU_MS &&
 			      atomic_load_explicit(&consola_shm()->estado, memory_order_acquire) ==
@@ -184,6 +193,7 @@ static void enlace_rx(void *p1, void *p2, void *p3)
 		uint32_t bytes = 0;
 
 		(void)k_sem_take(&rx_sem, K_FOREVER);
+		instr_set(&instr_enlace, 1);
 		while (1) {
 			uint8_t *p;
 			uint32_t n;
@@ -207,6 +217,7 @@ static void enlace_rx(void *p1, void *p2, void *p3)
 			info.tramas = dec.tramas;
 			info.rx_bytes += bytes;
 		}
+		instr_set(&instr_enlace, 0);
 	}
 }
 K_THREAD_DEFINE(enlace_rx_tid, 2048, enlace_rx, NULL, NULL, NULL, CONFIG_CONSOLA_PRIO_ENLACE_RX, 0,

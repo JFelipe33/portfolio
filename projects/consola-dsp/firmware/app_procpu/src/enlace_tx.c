@@ -45,8 +45,11 @@ bool tx_encolar(const struct proto_msg *m)
 	return false;
 }
 
+static const struct gpio_dt_spec instr_tx = INSTR(instr_tx); /* GPIO 8 */
+
 static void enviar(struct proto_msg *m)
 {
+	instr_set(&instr_tx, 1);
 	m->seq = tx_seq++;
 	const size_t n = proto_codificar(m, tx_buf, sizeof(tx_buf));
 	bool vencida = false;
@@ -62,6 +65,7 @@ static void enviar(struct proto_msg *m)
 		info.vencidas += vencida ? 1u : 0u;
 		info.creditos += m->tipo == PROTO_CREDITO ? 1u : 0u;
 	}
+	instr_set(&instr_tx, 0);
 }
 
 /* Completa un ESTADO pedido por enlace_rx o presets con los ajustes vigentes. */
@@ -82,6 +86,8 @@ static void enlace_tx(void *p1, void *p2, void *p3)
 	ARG_UNUSED(p3);
 
 	const struct consola_rb *rb = &consola_shm()->rb;
+
+	instr_iniciar(&instr_tx);
 	int64_t proximo = k_uptime_ticks();
 	const int64_t periodo = (int64_t)k_us_to_ticks_ceil64(CONSOLA_CREDITO_PERIODO_US);
 

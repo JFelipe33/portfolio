@@ -27,14 +27,13 @@
  * - Búfer vacío (entrada NULL): se repite la última muestra de entrada (sin escalón
  *   a la entrada de los filtros) y la salida baja a cero en
  *   CONSOLA_RAMPA_SILENCIO_MUESTRAS muestras; cuando vuelve el audio, sube igual.
- *
- * CONSOLA_DSP_FLOAT = 1 cambia la aritmética a float de simple precisión con la
- * misma interfaz (experimento: cuánto cuesta el float emulado).
+
  */
 
 #ifndef CONSOLA_DSP_H_
 #define CONSOLA_DSP_H_
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -52,50 +51,40 @@ enum { DSP_B0 = 0, DSP_B1, DSP_B2, DSP_A1, DSP_A2, DSP_NUM_COEF };
 /* Desplazamiento máximo de los numeradores: |b| < 2 · 2^2 = 8 (refuerzos de hasta +12 dB). */
 #define DSP_DESPLAZ_MAX 2
 
-#if CONSOLA_DSP_FLOAT
-typedef float dsp_muestra_t;
-typedef float dsp_coef_t;
-typedef float dsp_ganancia_t;
-#else
 typedef int32_t dsp_muestra_t;  /* Q31 */
 typedef int32_t dsp_coef_t;     /* Q2.30 */
 typedef int32_t dsp_ganancia_t; /* Q31, de 0 a DSP_Q31_UNO */
-#endif
 
 /*
  * Banco de coeficientes: lo escribe el PROCPU completo (en el banco inactivo) y el
  * APPCPU lo lee al empezar cada bloque. Todo lo que el APPCPU necesita está aquí,
  * ya calculado.
  */
-/*
- * Biquads por muestra que admite dsp_procesar_bloque_n (para ver cómo crece C con el número de
- * bandas, con 0, 1, 5, 10 y 20). Las bandas más allá de CONSOLA_NUM_BANDAS son la
- * identidad exacta: cuestan lo mismo que una banda real y no cambian el audio.
- */
-#define DSP_BANDAS_MAX 20
 
 struct dsp_banco {
 	dsp_coef_t coef[CONSOLA_NUM_BANDAS][DSP_NUM_COEF];
-	/* Q31: los numeradores b están divididos por 2^desplaz[banda]. En float, 0. */
+	/* Los numeradores b están divididos por 2^desplaz[banda]. */
 	uint8_t desplaz[CONSOLA_NUM_BANDAS];
 	/* Atenuación previa a los filtros (≤ 1) para que ningún tramo de la cadena sature. */
 	dsp_ganancia_t preamp;
 	/* Ganancia del volumen (≤ 1); 0 = silencio exacto. */
 	dsp_ganancia_t volumen;
-	/* Número de secuencia del banco (lo usa el doble banco entre núcleos, S4/S5). */
+	/* Número de secuencia del banco (lo usan los tres bancos entre núcleos). */
 	uint32_t secuencia;
 };
 
 /* Estado del procesamiento: vive en el APPCPU y no se comparte. */
 struct dsp_estado {
 	/* Historia de cada biquad, por banda y canal: x[n−1], x[n−2], y[n−1], y[n−2]. */
-	dsp_muestra_t x1[DSP_BANDAS_MAX][CONSOLA_CANALES];
-	dsp_muestra_t x2[DSP_BANDAS_MAX][CONSOLA_CANALES];
-	dsp_muestra_t y1[DSP_BANDAS_MAX][CONSOLA_CANALES];
-	dsp_muestra_t y2[DSP_BANDAS_MAX][CONSOLA_CANALES];
+	dsp_muestra_t x1[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
+	dsp_muestra_t x2[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
+	dsp_muestra_t y1[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
+	dsp_muestra_t y2[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
 	/* Ganancias aplicadas al final del bloque anterior (punto de partida de las rampas). */
 	dsp_ganancia_t preamp_actual;
 	dsp_ganancia_t volumen_actual;
+	/* SILENCIO del usuario: el volumen baja a 0 con la rampa del bloque (lo fija el llamador). */
+	bool silenciar;
 	/* Rampa de silencio por búfer vacío: 1 = sonando, 0 = en silencio. */
 	dsp_ganancia_t desvanecer;
 	/* Última muestra de entrada de cada canal (se repite mientras el búfer está vacío). */
@@ -118,7 +107,7 @@ void dsp_iniciar(struct dsp_estado *st);
  * `salida` en 32 bits con signo, justificados a la izquierda (el formato del I2S).
  * Ruta dura: sin double, divisiones, libm ni malloc.
  *
- * Contrato con el llamador (doble banco entre núcleos, S5, REQ-03): leer el índice del
+ * Contrato con el llamador (tres bancos entre núcleos, REQ-03): leer el índice del
  * banco activo una sola vez al empezar el bloque y pasar ese puntero. La función lee
  * `banco` durante todo el bloque; si el llamador volviera a leer el índice a mitad, un
  * bloque podría mezclar coeficientes viejos y nuevos.
@@ -126,13 +115,6 @@ void dsp_iniciar(struct dsp_estado *st);
 void dsp_procesar_bloque(struct dsp_estado *st, const struct dsp_banco *banco,
 			 const uint8_t *entrada, int32_t *salida);
 
-/*
- * Igual, con `n_bandas` biquads por muestra (0..DSP_BANDAS_MAX; se limita): las
- * primeras min(n, CONSOLA_NUM_BANDAS) son las del banco, las demás la identidad.
- * dsp_procesar_bloque equivale a n_bandas = CONSOLA_NUM_BANDAS.
- */
-void dsp_procesar_bloque_n(struct dsp_estado *st, const struct dsp_banco *banco,
-			   const uint8_t *entrada, int32_t *salida, uint32_t n_bandas);
 
 /* ---- Conversiones (16 / 24 bits ↔ Q31 ↔ 32 bits) ----------------------------------- */
 

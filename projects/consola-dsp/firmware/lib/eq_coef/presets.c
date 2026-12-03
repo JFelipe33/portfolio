@@ -1,6 +1,6 @@
 /*
  * Presets de fábrica: el único lugar donde se definen (diseno.md §6). Los cuatro
- * del usuario se guardan en la flash con settings (S4).
+ * del usuario se guardan en la flash con settings.
  *
  * Cómo se eligieron (criterios usuales de ecualización, sin pretensión de "sonido"):
  *   Plano      todo a 0 dB en las frecuencias por omisión: la cadena es la identidad.

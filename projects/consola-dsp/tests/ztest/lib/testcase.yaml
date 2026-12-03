@@ -16,8 +16,3 @@ common:
 tests:
   consola.lib:
     tags: q31
-  # La misma batería con el procesamiento en float (experimento).
-  consola.lib.float:
-    tags: float
-    extra_args:
-      - EXTRA_CFLAGS=-DCONSOLA_DSP_FLOAT=1

@@ -7,8 +7,9 @@
  * un dato; a lo sumo retrasa la reacción hasta el próximo bloque.
  *
  * El id también se pisa (ipm_esp32.c escribe un solo dest_cpu_msg_id): un BANCO justo
- * después de un SILENCIO borra el id SILENCIO. Por eso la ISR del APPCPU (S5) debe leer
- * `shm->silencio` ante CUALQUIER aviso, sin filtrar por id; el id es solo diagnóstico.
+ * después de un SILENCIO borra el id SILENCIO. Por eso el APPCPU no depende del id: el
+ * hilo de audio lee `silencio` y `banco_activo` de la memoria compartida al empezar
+ * cada bloque. El id es solo diagnóstico.
  */
 
 #ifndef CONSOLA_IPM_H_
@@ -16,9 +17,9 @@
 
 enum consola_ipm_id {
 	/* PROCPU → APPCPU */
-	CONSOLA_IPM_SILENCIO = 1,   /* cambió `silencio`: la ISR baja XSMT en el acto */
+	CONSOLA_IPM_SILENCIO = 1,   /* cambió `silencio`: lo aplica el bloque siguiente del audio */
 	CONSOLA_IPM_BANCO = 2,      /* cambió `banco_activo` (se usa al empezar el bloque) */
-	CONSOLA_IPM_DEPURACION = 3, /* cambió una orden de depuración (generador, colgar, bandas) */
+	CONSOLA_IPM_DEPURACION = 3, /* cambió una orden de depuración (generador, colgar) */
 	/* APPCPU → PROCPU */
 	CONSOLA_IPM_ALARMA = 0x81, /* el audio contó un vacío del búfer: despierta al supervisor */
 };

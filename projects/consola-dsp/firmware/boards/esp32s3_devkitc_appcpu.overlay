@@ -5,8 +5,7 @@
  *   I2S0 hacia el PCM5102A: BCK GPIO 12, LRCK GPIO 13, DATA GPIO 14. Solo TX, maestro,
  *     44,1 kHz con palabras de 32 bits: BCK = 64 × fs = 2,8224 MHz. Sin MCLK:
  *     el PCM5102A genera su reloj desde BCK (SCK a tierra en el módulo).
- *     GDMA: celda <&dma 3> = canal 1 TX; el canal 0 es de la UART del PROCPU.
- *   XSMT GPIO 21: en bajo silencia; la resistencia de 10 kΩ lo deja bajo en reinicio.
+ *     GDMA: celda <&dma 3> = canal 1 TX (el único canal que usa el proyecto).
  *   Watchdog: wdt0 (TIMG0 MWDT), que el PROCPU no usa. No wdt1: wdt_esp32.c define
  *     la instancia 1 con DT_INST(1), que solo existe si wdt0 también está habilitado.
  */
@@ -16,9 +15,12 @@
 #include "consola_shm.dtsi"
 
 / {
-	salidas {
+	/* Medición con el analizador lógico (docs/RET_final.md): sube al entrar, baja al salir. */
+	instr {
 		compatible = "gpio-leds";
-		xsmt: xsmt { gpios = <&gpio0 21 GPIO_ACTIVE_HIGH>; };
+		instr_audio: instr_audio { gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>; };
+		instr_isr: instr_isr { gpios = <&gpio0 5 GPIO_ACTIVE_HIGH>; };
+		instr_vacio: instr_vacio { gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>; };
 	};
 };
 

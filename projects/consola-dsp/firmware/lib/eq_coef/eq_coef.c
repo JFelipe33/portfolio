@@ -157,7 +157,7 @@ int eq_cuantizar(const struct eq_biquad *d, int32_t q[DSP_NUM_COEF], uint8_t *de
 /* ---- Preamplificación ------------------------------------------------------------- */
 
 /*
- * Por qué así (S6, RTA): en el PROCPU el double es emulado y la versión con cos() y
+ * Por qué así: en el PROCPU el double es emulado y la versión con cos() y
  * exp() por punto costaba unos 22 ms estimados, más que el plazo de coef. Ahora:
  *  - la respuesta se escribe en φ = sin²(ω/2) (Audio EQ Cookbook):
  *        |H|² = (S_b² − 4·P_b·φ + 16·b0·b2·φ²) / (S_a² − 4·P_a·φ + 16·a2·φ²)
@@ -370,13 +370,9 @@ double eq_volumen_lineal(uint8_t pct)
 
 static dsp_ganancia_t ganancia_a_banco(double g)
 {
-#if CONSOLA_DSP_FLOAT
-	return (float)g;
-#else
 	double r = nearbyint(ldexp(g, 31));
 
 	return (r >= (double)DSP_Q31_UNO) ? DSP_Q31_UNO : (r <= 0.0 ? 0 : (int32_t)r);
-#endif
 }
 
 int eq_banco_construir(const struct eq_ajustes *aj_entrada, struct dsp_banco *banco)
@@ -405,18 +401,9 @@ int eq_banco_construir(const struct eq_ajustes *aj_entrada, struct dsp_banco *ba
 			       aj.banda[i].ganancia_cdb / 100.0, aj.banda[i].q_mil / 1000.0,
 			       (double)CONSOLA_FS_HZ, &d[i]);
 		}
-#if CONSOLA_DSP_FLOAT
-		banco->coef[i][DSP_B0] = (float)d[i].b0;
-		banco->coef[i][DSP_B1] = (float)d[i].b1;
-		banco->coef[i][DSP_B2] = (float)d[i].b2;
-		banco->coef[i][DSP_A1] = (float)d[i].a1;
-		banco->coef[i][DSP_A2] = (float)d[i].a2;
-		banco->desplaz[i] = 0u;
-#else
 		if (eq_cuantizar(&d[i], banco->coef[i], &banco->desplaz[i]) != 0) {
 			return -1;
 		}
-#endif
 	}
 	banco->preamp = ganancia_a_banco(
 		eq_preamp_lineal(eq_ganancia_cadena_max(d, f0, CONSOLA_NUM_BANDAS, CONSOLA_FS_HZ)));

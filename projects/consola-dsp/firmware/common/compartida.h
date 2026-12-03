@@ -12,7 +12,7 @@
  *     publican con release / se leen con acquire (en Xtensa, `memw`);
  *   - el PROCPU inicia la región en PRE_KERNEL_1, antes de arrancar al APPCPU
  *     (esp_appcpu_init corre en POST_KERNEL), y escribe `firma` al final. El APPCPU
- *     comprueba `firma`, `version`, `tamano` y `dsp_float` antes de usarla.
+ *     comprueba `firma`, `version` y `tamano` antes de usarla.
  */
 
 #ifndef CONSOLA_COMPARTIDA_H_
@@ -32,7 +32,7 @@
 #include "ringbuf/ringbuf.h"
 
 #define CONSOLA_SHM_FIRMA 0x434F4E53u /* "CONS" */
-#define CONSOLA_SHM_VERSION 5u /* 3: tres bancos; 4: diagnóstico de arranque; 5: PCM de 24 bits */
+#define CONSOLA_SHM_VERSION 6u /* 6: sin variante float ni bandas variables */
 
 /*
  * Tres bancos: coef escribe siempre uno que no es ni el activo ni el último que el
@@ -69,7 +69,6 @@ struct consola_compartida {
 	uint32_t firma; /* CONSOLA_SHM_FIRMA, lo último que se escribe */
 	uint32_t version;
 	uint32_t tamano;    /* sizeof(struct consola_compartida) en la imagen del PROCPU */
-	uint32_t dsp_float; /* CONSOLA_DSP_FLOAT: el banco cambia de forma */
 
 	/* Índices y posiciones: productor PROCPU (enlace_rx), consumidor APPCPU (ringbuf.h). */
 	struct consola_rb rb;
@@ -83,12 +82,11 @@ struct consola_compartida {
 	_Atomic uint32_t banco_activo; /* 0..CONSOLA_BANCOS-1, después del banco (release) */
 
 	/* ---- Escribe el PROCPU (enlace_rx) ---- */
-	_Atomic uint32_t silencio; /* 1 = XSMT bajo y ganancia 0; se avisa por IPM en el acto */
+	_Atomic uint32_t silencio; /* 1 = volumen a 0 en el bloque siguiente; se avisa por IPM en el acto */
 
 	/* ---- Escribe el PROCPU (consola): órdenes de depuración ---- */
 	_Atomic uint32_t generador;      /* 1 = tono interno en vez del búfer (generador.conf) */
 	_Atomic uint32_t colgar;         /* 1 = el audio deja de alimentar el watchdog */
-	_Atomic uint32_t bandas_activas; /* 0..DSP_BANDAS_MAX biquads por muestra */
 
 	/* ---- Escribe el APPCPU (hilo audio) ---- */
 	_Atomic uint32_t banco_visto;  /* índice del banco que usa el bloque en curso */
@@ -136,8 +134,7 @@ static inline struct consola_compartida *consola_shm(void)
 static inline bool consola_shm_valida(const struct consola_compartida *s)
 {
 	return __atomic_load_n(&s->firma, __ATOMIC_ACQUIRE) == CONSOLA_SHM_FIRMA &&
-	       s->version == CONSOLA_SHM_VERSION && s->tamano == sizeof(*s) &&
-	       s->dsp_float == CONSOLA_DSP_FLOAT;
+	       s->version == CONSOLA_SHM_VERSION && s->tamano == sizeof(*s);
 }
 
 #endif /* CONSOLA_COMPARTIDA_H_ */

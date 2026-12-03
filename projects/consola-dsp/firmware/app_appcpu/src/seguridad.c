@@ -1,18 +1,16 @@
 /*
  * seguridad: el estado seguro es el silencio (diseno.md §9).
  *
- *   XSMT (GPIO 21): la resistencia lo deja bajo en el arranque y en un reinicio; el
- *     audio lo sube solo tras CONFIG_CONSOLA_XSMT_BLOQUES_SANOS bloques sanos
- *     (lib/dsp/ciclo.c) y se baja con una escritura al registro del GPIO.
- *   ISR del IPM: ante CUALQUIER aviso del PROCPU lee `silencio` de la memoria
- *     compartida (el id de IPM se pisa, consola_ipm.h); si está activo baja XSMT y
- *     vuelve. Nada más: la ganancia digital cero llega en el banco siguiente.
+ *   SILENCIO del usuario: digital. enlace_rx marca `silencio` en la memoria compartida y
+ *     avisa por IPM; el hilo de audio lo lee al empezar cada bloque y baja el volumen a 0
+ *     con la rampa de ese bloque (dsp_estado.silenciar).
+ *   ISR del IPM: el timbre del PROCPU (el dato ya está en la memoria compartida; el id
+ *     de IPM se pisa, consola_ipm.h). Solo marca su pin de medición.
  *   Watchdog de hardware (wdt0, TIMG0): lo alimenta solo el hilo de audio, solo tras
- *     un bloque entregado a tiempo; nunca un temporizador. REQ-05 lo cumple la segunda
- *     etapa: reinicio del chip por hardware a los 30 ms, y en el reinicio el GPIO queda
- *     en alta impedancia y la resistencia de 10 kΩ baja XSMT. La primera etapa (15 ms)
- *     es solo una ayuda por software: una ISR que baja XSMT antes, si el núcleo aún
- *     atiende interrupciones.
+ *     un bloque entregado a tiempo; nunca un temporizador. REQ-05: si deja de alimentarse,
+ *     a los 30 ms el hardware reinicia el chip; en el reinicio el I2S deja de dar reloj
+ *     y el PCM5102A, al perder BCK/LRCK, silencia su salida por sí mismo (datasheet
+ *     SLAS859, detección de reloj detenido). Nada de eso depende del software colgado.
  */
 
 #include <stdatomic.h>
@@ -21,7 +19,6 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/ipm.h>
 #include <zephyr/drivers/watchdog.h>
-#include <zephyr/irq.h>
 #include <zephyr/kernel.h>
 
 #include <hal/mwdt_ll.h>
@@ -38,7 +35,9 @@ static int wdt_canal = -1;
 
 #define PIN_DT(nodo) GPIO_DT_SPEC_GET_OR(DT_NODELABEL(nodo), gpios, {0})
 static const struct gpio_dt_spec pines[N_PINES] = {
-	[PIN_XSMT] = PIN_DT(xsmt),
+	[PIN_AUDIO] = PIN_DT(instr_audio),
+	[PIN_ISR] = PIN_DT(instr_isr),
+	[PIN_VACIO] = PIN_DT(instr_vacio),
 };
 uint32_t pin_num[N_PINES];
 bool pin_ok[N_PINES];
@@ -54,18 +53,7 @@ void pines_iniciar(void)
 	}
 }
 
-/* ---- XSMT e ISR ------------------------------------------------------------------- */
-
-CONSOLA_RUTA_DURA void seguridad_xsmt(bool subir)
-{
-	/* Con las interrupciones cerradas: la ISR no puede bajarlo entre la lectura y la escritura. */
-	const unsigned int llave = irq_lock();
-	const bool silencio =
-		atomic_load_explicit(&consola_shm()->silencio, memory_order_acquire) != 0u;
-
-	pin_set(PIN_XSMT, (subir && !silencio) ? 1 : 0);
-	irq_unlock(llave);
-}
+/* ---- ISR del IPM ------------------------------------------------------------------ */
 
 CONSOLA_RUTA_DURA static void ipm_rx(const struct device *dev, void *user_data, uint32_t id,
 				     volatile void *data)
@@ -75,24 +63,25 @@ CONSOLA_RUTA_DURA static void ipm_rx(const struct device *dev, void *user_data, 
 	ARG_UNUSED(id);
 	ARG_UNUSED(data);
 
-	if (atomic_load_explicit(&consola_shm()->silencio, memory_order_acquire) != 0u) {
-		pin_set(PIN_XSMT, 0);
-	}
+	/* Timbre: el dato (banco nuevo o SILENCIO) lo lee el audio al empezar el bloque. */
+	pin_set(PIN_ISR, 1);
+	pin_set(PIN_ISR, 0);
 }
 
 /* ---- Watchdog ----------------------------------------------------------------------- */
 
-/* Primera etapa (interrupción): el audio no alimentó a tiempo; silencio ya, reinicio después. */
+/*
+ * Primera etapa (interrupción, a la mitad del plazo): el audio no alimentó a tiempo.
+ * No hace nada: la garantía es la segunda etapa, el reinicio del chip por hardware.
+ */
 CONSOLA_RUTA_DURA static void wdt_mordida(const struct device *dev, int canal)
 {
 	ARG_UNUSED(dev);
 	ARG_UNUSED(canal);
-	pin_set(PIN_XSMT, 0);
 }
 
 int seguridad_iniciar(void)
 {
-	pin_set(PIN_XSMT, 0);
 	ipm_register_callback(ipm, ipm_rx, NULL);
 
 	const struct wdt_timeout_cfg cfg = {

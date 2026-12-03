@@ -59,8 +59,8 @@
 /* La mayor carga de control (ESTADO): cabe en un búfer en la pila. */
 #define PROTO_CARGA_CONTROL_MAX PROTO_CARGA_ESTADO
 
-_Static_assert(PROTO_LINEA_MAX <= CONSOLA_UART_DMA_BYTES,
-	       "la trama de audio más larga no cabe en un buffer DMA de recepción");
+_Static_assert(PROTO_LINEA_MAX <= CONSOLA_UART_RX_BYTES,
+	       "la trama de audio más larga no cabe en el búfer de recepción");
 _Static_assert(PROTO_CARGA_MAX <= 0xFFFFu, "la longitud de la carga es de 16 bits");
 _Static_assert(PROTO_CARGA_CONTROL_MAX <= PROTO_CARGA_MAX,
 	       "carga de control mayor que la de audio");

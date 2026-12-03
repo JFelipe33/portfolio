@@ -14,7 +14,7 @@
  *
  * Con el audio sonando no se guarda (OCUPADO; cargar sí, no escribe la flash): mientras
  * escribe, y sobre todo si NVS borra un sector (hasta ~400 ms), la flash apaga las
- * interrupciones no-IRAM del PROCPU y enlace_rx perdería tramas (RTA de S6,
+ * interrupciones no-IRAM del PROCPU y enlace_rx perdería tramas (RTA,
  * tests/salidas/rta.md). Se comprueba al pedir y otra vez justo antes de escribir.
  * Ventana pendiente: si el audio empieza a sonar durante una escritura ya iniciada,
  * pueden perderse tramas al arrancar. En placa: guardar un preset y pulsar Reproducir

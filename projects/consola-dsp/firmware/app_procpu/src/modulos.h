@@ -25,6 +25,24 @@
 #include "protocolo/despacho.h"
 #include "protocolo/protocolo.h"
 
+/* ---- Medición: un GPIO por tarea, sube al entrar y baja al salir (docs/RET_final.md) -- */
+
+#define INSTR(nodo) GPIO_DT_SPEC_GET_OR(DT_NODELABEL(nodo), gpios, {0})
+
+static inline void instr_iniciar(const struct gpio_dt_spec *p)
+{
+	if (p->port != NULL) {
+		(void)gpio_pin_configure_dt(p, GPIO_OUTPUT_INACTIVE);
+	}
+}
+
+static inline void instr_set(const struct gpio_dt_spec *p, int v)
+{
+	if (p->port != NULL) {
+		(void)gpio_pin_set_dt(p, v);
+	}
+}
+
 /* ---- bufer.c ---------------------------------------------------------------------- */
 
 /* Aviso IPM al APPCPU (timbre: el dato ya está en la memoria compartida). */

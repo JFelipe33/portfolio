@@ -10,7 +10,7 @@
  *
  * La vigilancia del contador empieza cuando avanzó por primera vez: antes, el audio
  * puede no haber arrancado. Quien muerde ante un audio colgado es el watchdog de
- * hardware, que alimenta solo el APPCPU (S5); el supervisor solo lo reporta.
+ * hardware, que alimenta solo el APPCPU; el supervisor solo lo reporta.
  */
 
 #include <stdatomic.h>

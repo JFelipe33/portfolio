@@ -4,7 +4,7 @@ Escrita a partir de firmware/lib/protocolo/protocolo.md, sin mirar ni llamar al 
 COBS, CRC-16/CCITT-FALSE bit a bit, cargas con struct.pack little endian, rangos,
 decodificador por flujo (para las cuentas de errores esperadas) y el algoritmo de
 créditos del PC. Con ella se generan los vectores dorados (generar_vectores.py), que
-comparan el C y, en S7, el C#.
+comparan el C y el C#.
 """
 
 from __future__ import annotations

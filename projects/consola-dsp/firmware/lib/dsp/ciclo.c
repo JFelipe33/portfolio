@@ -5,8 +5,6 @@
 void ciclo_iniciar(struct ciclo *c)
 {
 	c->estado = CICLO_ESPERANDO;
-	c->sanos = 0;
-	c->xsmt = false;
 	c->vacios = 0;
 }
 
@@ -33,18 +31,4 @@ CONSOLA_RUTA_DURA struct ciclo_paso ciclo_bloque(struct ciclo *c, uint32_t ocupa
 		c->estado = CICLO_ESPERANDO;
 	}
 	return p;
-}
-
-CONSOLA_RUTA_DURA bool ciclo_xsmt(struct ciclo *c, bool sano, bool silencio, uint32_t umbral)
-{
-	if (silencio || !sano) {
-		c->sanos = 0;
-		c->xsmt = false;
-	} else {
-		if (c->sanos < umbral) {
-			c->sanos++;
-		}
-		c->xsmt = c->sanos >= umbral;
-	}
-	return c->xsmt;
 }

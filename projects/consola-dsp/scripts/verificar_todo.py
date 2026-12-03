@@ -4,7 +4,7 @@
 Por qué existe: cada fase se cierra solo si este script termina en verde. Las etapas
 están en una tabla (ETAPAS) y no en código repetido, para que cada fase añada la suya
 con una línea. Una etapa cuyo contenido todavía no existe se omite con aviso, no falla:
-así el script corre desde S0 y se vuelve más exigente a medida que el proyecto crece.
+así el script corre y se vuelve más exigente a medida que el proyecto crece.
 
 Cada etapa escribe su salida completa en <build>/logs/<etapa>.log; en pantalla solo se
 ve el resultado y, si falla, las últimas líneas del registro. Las etapas marcadas con
@@ -45,15 +45,14 @@ PLATAFORMA_TWISTER = "native_sim"
 # Advertencias de gcc/ld ("warning:"), de MSBuild/C# ("warning CS8618:") y de CMake
 # ("CMake Warning at ..." / "CMake Warning (dev)"). No coincide con resúmenes como "0 Warning(s)".
 # Es una segunda barrera: la primera es que el propio proyecto las convierta en errores
-# (convención: tests/CMakeLists.txt con -Wall -Wextra -Werror desde S1 y
-# pc_app/Directory.Build.props con TreatWarningsAsErrors=true desde S8).
+# (convención: tests/CMakeLists.txt con -Wall -Wextra -Werror y
+# pc_app/Directory.Build.props con TreatWarningsAsErrors=true).
 PATRON_ADVERTENCIA = re.compile(r"\bwarning( [A-Z]{2,}\d+)?:|\bCMake Warning\b", re.IGNORECASE)
 LINEAS_COLA_ERROR = 30
 
-# Etapas que ya deben tener contenido: si una de estas no lo tiene (borrado o renombrado),
-# FALLA en vez de omitirse. Cada fase añade las suyas al cerrarse:
-# S1 → "gcc", "twister"; S4 → "firmware"; S6 → "tools"; S7 → "dotnet".
-ETAPAS_OBLIGATORIAS: set[str] = {"gcc", "twister", "firmware", "tools", "dotnet"}  # dotnet desde S7
+# Etapas que deben tener contenido: si a una le falta (algo se borró o se renombró),
+# FALLA en vez de omitirse.
+ETAPAS_OBLIGATORIAS: set[str] = {"gcc", "twister", "firmware", "tools", "dotnet"}
 
 
 # --------------------------------------------------------------------------------------
@@ -181,14 +180,12 @@ def ordenes_firmware() -> list[Orden]:
     Cada opción toca código distinto, así que basta que cada una compile al menos una vez:
       base         la imagen que se graba normalmente (ruta dura en IRAM)
       generador    tono interno de prueba (`generador on` en la consola)
-      float        procesamiento en float en las dos imágenes
     """
     fw = RAIZ / "firmware"
     conf = fw / "conf"
     variantes: list[tuple[str, list[str]]] = [
         ("firmware", []),
         ("firmware_generador", [f"-Dapp_appcpu_EXTRA_CONF_FILE={conf / 'generador.conf'}"]),
-        ("firmware_float", [f"-DSB_EXTRA_CONF_FILE={conf / 'float.conf'}"]),
     ]
     ordenes: list[Orden] = []
     for carpeta, extra in variantes:

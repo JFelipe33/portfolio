@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
 Simulación de eventos discretos: el PC envía audio con retrasos aleatorios contra el
-búfer de la placa, regulado por el crédito acumulado de S3 (REQ-07, diseño §5).
+búfer de la placa, regulado por el crédito acumulado (REQ-07, diseño §5).
 
 Qué se modela y por qué:
 - Placa: consume un bloque cada 10 ms (manda el reloj del I2S); arranca, y vuelve a
-  arrancar tras un vacío, con la mitad del búfer redondeada hacia arriba (S1, S5).
+  arrancar tras un vacío, con la mitad del búfer redondeada hacia arriba.
   Cada 10 ms envía CREDITO = (sesión, consumidos + capacidad, recibidos, última seq).
 - Enlace: 4 Mbaud = 400 kB/s; una trama AUDIO (24 bits) ocupa 2665 B en la línea (COBS y
   delimitador), 5,93 ms. El USB del puente agrega de 0,125 a 1 ms.
 - PC: un hilo que despierta cada 5 ms más un retraso con cola larga (lognormal,
   mediana 1 ms, sigma 1: p99 ≈ 10 ms) y, según el escenario, pausas de 50, 100 o
   200 ms (llegadas de Poisson). Al despertar envía todo lo que permite
-  `CreditosPC.disponible()`: el mismo algoritmo del PC que usan las pruebas de S3
+  `CreditosPC.disponible()`: el mismo algoritmo del PC que usan las pruebas del protocolo
   (tests/ref_protocolo/protocolo_ref.py), no una copia.
 - El CREDITO llega al PC con 1 ms de USB más el mismo retraso lognormal del lector.
 
@@ -123,7 +123,7 @@ def simular(bufer: int, pausas: list[tuple[float, float]], duracion_s: float,
                 else:
                     placa["vacios"] += 1
                     placa["eventos_vacio"] += 1
-                    placa["sonando"] = False  # vuelve a esperar el arranque (S5)
+                    placa["sonando"] = False  # vuelve a esperar el arranque
             agendar(t + BLOQUE_MS, "bloque")
         elif tipo == "credito":
             if placa["ultima"] is not None:

@@ -1,10 +1,10 @@
 /*
  * Interfaces internas del APPCPU.
  *
- *   pines (aquí): XSMT por los registros del GPIO (gpio_ll): la especificación y el
- *     driver GPIO viven en la flash, así que el número de pin se copia a la RAM al
- *     iniciar y la ruta dura escribe el registro directo.
- *   seguridad.c: XSMT, watchdog de hardware e ISR del IPM.
+ *   pines (aquí): los pines de medición por los registros del GPIO (gpio_ll): la
+ *     especificación y el driver GPIO viven en la flash, así que el número de pin se
+ *     copia a la RAM al iniciar y la ruta dura escribe el registro directo.
+ *   seguridad.c: watchdog de hardware e ISR del IPM.
  *   audio.c: el hilo de audio.
  */
 
@@ -17,7 +17,9 @@
 #include <hal/gpio_ll.h>
 
 enum pin {
-	PIN_XSMT, /* GPIO 21: XSMT del PCM5102A (alto = sonando, bajo = silencio) */
+	PIN_AUDIO, /* GPIO 4: sube al empezar el bloque, baja al entregarlo (medición) */
+	PIN_ISR,   /* GPIO 5: ISR del IPM (medición) */
+	PIN_VACIO, /* GPIO 17: pulso por cada vacío del búfer (medición) */
 	N_PINES,
 };
 
@@ -37,14 +39,12 @@ static inline __attribute__((always_inline)) void pin_set(enum pin p, int v)
 
 /* ---- seguridad.c ------------------------------------------------------------------- */
 
-/* XSMT abajo, ISR del IPM y watchdog instalado (sin arrancar). */
+/* ISR del IPM y watchdog instalado (sin arrancar). */
 int seguridad_iniciar(void);
 /* Arranca el watchdog: desde aquí, el audio debe alimentarlo cada bloque sano. */
 int seguridad_wdt_arrancar(void);
 void seguridad_alimentar(void);
 /* Pide al hilo `avisos` el aviso IPM de vacío (la ruta dura no llama a ipm_send). */
 void seguridad_avisar_vacio(void);
-/* Sube XSMT solo si `subir` y no hay SILENCIO; si no, lo baja. */
-void seguridad_xsmt(bool subir);
 
 #endif /* CONSOLA_APPCPU_H_ */

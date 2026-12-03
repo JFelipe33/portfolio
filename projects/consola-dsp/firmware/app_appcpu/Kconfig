@@ -8,7 +8,7 @@ menu "Consola DSP: APPCPU"
 config APP_HARD_PATH_IRAM
 	bool "Ruta dura en la RAM interna"
 	help
-	  Pone el hilo de audio, dsp_procesar_bloque_n, la lectura del búfer, el tono y la
+	  Pone el hilo de audio, dsp_procesar_bloque, la lectura del búfer, el tono y la
 	  ISR del IPM en IRAM, y maneja sus pines por los registros del GPIO, para que no
 	  lean de la caché de la flash que comparten los dos núcleos (activada en prj.conf, como
 	  firmware/amp_node del curso).
@@ -28,12 +28,7 @@ config CONSOLA_I2S_BLOQUES
 	help
 	  Cada bloque de más agrega 10 ms entre el cálculo y el DAC: entra en el
 	  presupuesto de REQ-02 (tests/salidas/rta.md). El hilo de audio tiene un
-	  periodo entero (10 ms) para dejar listo el siguiente, y C_audio ~ 1,7 ms (S6).
-
-config CONSOLA_XSMT_BLOQUES_SANOS
-	int "Bloques sanos seguidos antes de subir XSMT"
-	default 3
-	range 1 10
+	  periodo entero (10 ms) para dejar listo el siguiente, y C_audio ~ 1,7 ms.
 
 config CONSOLA_WDT_MS
 	int "Mordida del watchdog de hardware (ms)"
@@ -42,10 +37,10 @@ config CONSOLA_WDT_MS
 	help
 	  wdt_esp32 configura dos etapas iguales (interrupción y luego reinicio del chip)
 	  con el valor de window.max en ticks de 0,5 ms (APB de 80 MHz / 40 000). Con
-	  window.max = 30: interrupción a los 15 ms (baja XSMT por registro) y reinicio a
+	  window.max = 30: interrupción a los 15 ms (sin efecto) y reinicio a
 	  los 30 ms (REQ-05). El rango: la primera etapa
 	  (la mitad) debe pasar de T + R_audio (10 ms + 1,723 ms de tests/salidas/rta.md)
-	  para no bajar XSMT por error: 2 · (T + R_audio) ≈ 23,5 ms, de ahí 24. El
+	  para no dispararla por error: 2 · (T + R_audio) ≈ 23,5 ms, de ahí 24. El
 	  reinicio no puede pasar de los 30 ms de REQ-05.
 
 config CONSOLA_GENERADOR

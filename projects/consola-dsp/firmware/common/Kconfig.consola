@@ -26,14 +26,9 @@ config CONSOLA_UART_BAUDIOS
 	int "Velocidad del enlace con el PC (baudios); debe coincidir con el overlay"
 	default 4000000
 
-config CONSOLA_UART_DMA_BYTES
-	int "Tamaño de cada uno de los dos buffers de recepción por DMA"
-	default 4096
+config CONSOLA_UART_RX_BYTES
+	int "Búfer circular de recepción de la UART (bytes)"
+	default 8192
 
-config CONSOLA_DSP_FLOAT
-	bool "Procesamiento en float (experimento)"
-	help
-	  Cambia el tipo de los coeficientes del banco compartido. Lo fija sysbuild
-	  (SB_CONFIG_CONSOLA_DSP_FLOAT) en las dos imágenes a la vez.
 
 endmenu

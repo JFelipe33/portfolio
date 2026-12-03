@@ -1,53 +1,60 @@
-# Hardware: piezas, pines y cableado
+# Hardware: piezas, conexiones y pines
 
 ## Piezas
 
-| Pieza | Para qué |
-| --- | --- |
-| ESP32-S3 DevKitC-1 N16R8 (16 MB de flash, 8 MB de PSRAM) | Todo el procesamiento (dos núcleos con Zephyr) |
-| Módulo DAC PCM5102A (los comunes de 6 pines + puentes de soldadura) | Salida estéreo por I2S hacia un jack de 3,5 mm |
-| Resistencia de 10 kΩ | Mantiene XSMT en bajo (silencio) mientras el firmware no lo suba |
-| 2 cables USB-C | Puerto **UART** (puente CH343): audio y órdenes de la aplicación. Puerto **USB** (USB Serial/JTAG nativo): grabar el firmware y consola de depuración |
-| Parlante amplificado o audífonos con amplificador | Escuchar. La salida del PCM5102A es de línea (2,1 Vrms a escala completa, carga mínima 1 kΩ): no conviene conectar audífonos de baja impedancia directo |
+| Pieza | Para qué la usamos |
+|---|---|
+| ESP32-S3 DevKitC-1 N16R8 | Todo el procesamiento (dos núcleos con Zephyr) |
+| Módulo DAC PCM5102A | Convierte el audio digital (I2S) en señal analógica para el jack de 3,5 mm |
+| 2 cables USB-C | Conector **UART** (puente CH343): audio y órdenes de la aplicación. Conector **USB** (nativo): grabar el firmware y consola de depuración |
+| Parlante amplificado | Escuchar. La salida del PCM5102A es de línea (2,1 Vrms a escala completa); no conviene conectar audífonos directamente |
+| Analog Discovery 2 | Medir los tiempos con sus entradas digitales (solo para el RET) |
 
-## Pines usados
-
-| Función | GPIO de la ESP32-S3 | Hacia |
-| --- | --- | --- |
-| I2S BCK (reloj de bit, 2,8224 MHz) | 12 | `BCK` del PCM5102A |
-| I2S LRCK / WS (reloj de palabra, 44,1 kHz) | 13 | `LCK` (o `LRCK`) del PCM5102A |
-| I2S DATA | 14 | `DIN` del PCM5102A |
-| XSMT (alto = sonando, bajo = silencio) | 21 | `XSMT` del PCM5102A, con 10 kΩ a GND |
-| UART0 TX / RX (enlace con el PC a 4 Mbaud) | 43 / 44 | puente CH343 de la placa (ya cableado) |
-| USB D− / D+ (consola y grabación) | 19 / 20 | conector USB de la placa (ya cableado) |
-
-No usar: GPIO 26–37 (flash y PSRAM de la N16R8) ni 0, 3, 45 y 46 (pines de arranque). Los pines están definidos en `firmware/boards/esp32s3_devkitc_appcpu.overlay` (I2S y XSMT) y `firmware/boards/esp32s3_devkitc_procpu.overlay` (UART0 y consola).
-
-## Cableado del PCM5102A
+## Conexiones del DAC
 
 ```text
 ESP32-S3                PCM5102A
-  3V3  ───────────────── VIN (o VCC; algunos módulos aceptan 5 V)
+  3V3  ───────────────── VIN
   GND  ───────────────── GND
-  GPIO 12 ────────────── BCK
-  GPIO 13 ────────────── LCK / LRCK
-  GPIO 14 ────────────── DIN
-  GPIO 21 ──────┬─────── XSMT
-                └─ 10 kΩ ─ GND
-                         SCK  → GND (sin reloj maestro: el PCM5102A usa su PLL con BCK)
-                         FMT  → GND (formato I2S)
-                         FLT  → GND (filtro normal)
-                         DEMP → GND (sin de-énfasis)
+  GPIO 12 ────────────── BCK   (reloj de bit, 2,8224 MHz)
+  GPIO 13 ────────────── LCK   (reloj de palabra, 44,1 kHz)
+  GPIO 14 ────────────── DIN   (datos de audio)
+                         SCK, FMT, FLT y DEMP → GND
 ```
 
-**Ojo con los puentes de soldadura del módulo.** En la mayoría de los módulos, la parte de atrás tiene los puentes H1L–H4L para FLT, DEMP, XSMT y FMT, y XSMT suele venir fijado a alto (sonando siempre). Hay que **abrir el puente de XSMT** para que el firmware lo maneje; si no, el silencio por hardware y el estado seguro del watchdog no funcionan. FMT, FLT y DEMP pueden quedar en bajo con sus puentes. Si el módulo trae el pin SCK suelto, va a GND.
+- **SCK a GND:** el PCM5102A genera su propio reloj interno a partir de BCK, así que no hace falta reloj maestro.
+- **FMT a GND:** formato I2S estándar. **FLT y DEMP a GND:** filtro normal y sin de-énfasis.
+- **XSMT:** no lo usamos. Lo dejamos como viene en el módulo (normalmente fijo en alto con su puente de soldadura), así que el DAC siempre está habilitado. El silencio lo hacemos en digital y el estado seguro lo da el watchdog: al reiniciarse la placa el I2S deja de dar reloj y el PCM5102A se calla solo.
 
-## Formato de la señal
+## Todos los pines que usamos
 
-- 44,1 kHz, estéreo, palabras de 32 bits en formato I2S (Philips), BCK = 64 × fs.
-- La placa es maestra de los dos relojes; no hay MCLK.
-- 32 bits es la máxima resolución que acepta el PCM5102A. El audio llega del PC en 24 bits y se procesa en 32 bits (ver `diseno.md` §11).
+| GPIO | Para qué | Dónde se define |
+|---|---|---|
+| 12, 13, 14 | I2S hacia el PCM5102A (BCK, LRCK, DATA) | `firmware/boards/esp32s3_devkitc_appcpu.overlay` |
+| 43, 44 | UART0 hacia el PC por el puente CH343 (ya cableado en la placa) | `firmware/boards/esp32s3_devkitc_procpu.overlay` |
+| 19, 20 | USB nativo: grabar y consola (ya cableado en la placa) | placa |
+| 4, 5, 17 | Medición del APPCPU (ver abajo) | `esp32s3_devkitc_appcpu.overlay` |
+| 6, 7, 8, 9, 18 | Medición del PROCPU (ver abajo) | `esp32s3_devkitc_procpu.overlay` |
 
-## Estado seguro
+No usamos los GPIO 26–37 (flash y PSRAM de la N16R8) ni los de arranque 0, 3, 45 y 46.
 
-Si el firmware se cuelga, el watchdog reinicia la placa en 30 ms; durante el reinicio el GPIO 21 queda en alta impedancia y la resistencia de 10 kΩ baja XSMT, así que el DAC se calla sin depender del software (`diseno.md` §9).
+## Pines de medición para el Analog Discovery 2
+
+Igual que en los laboratorios del curso, cada tarea sube su pin al empezar y lo baja al terminar: el ancho del pulso es su tiempo de cómputo. Conecta la tierra del Analog Discovery 2 a un GND de la placa.
+
+| Canal | GPIO | Señal |
+|---|---|---|
+| DIO 0 | 4 | Hilo `audio` (un pulso por bloque) |
+| DIO 1 | 5 | ISR del IPM |
+| DIO 2 | 6 | Hilo `enlace_rx` |
+| DIO 3 | 7 | Hilo `coef` |
+| DIO 4 | 8 | Hilo `enlace_tx` (un pulso por trama enviada) |
+| DIO 5 | 9 | ISR de la UART |
+| DIO 6 | 17 | Vacío del búfer de audio |
+| DIO 7 | 18 | Llega la orden SILENCIO |
+| DIO 8 | 13 | LRCK del I2S (para ver cuándo se detiene el reloj) |
+
+## Formato de la señal de audio
+
+- 44,1 kHz, estéreo, palabras de 32 bits en formato I2S, BCK = 64 × fs.
+- La placa genera los dos relojes; no hay MCLK.

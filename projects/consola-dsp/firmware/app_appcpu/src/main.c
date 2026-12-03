@@ -14,20 +14,6 @@
 #include <zephyr/kernel.h>
 
 #include "appcpu.h"
-#include "gdma_reparto.h"
-
-/*
- * Justo después del driver DMA (PRE_KERNEL_1, CONFIG_DMA_INIT_PRIORITY): desde ahí la
- * ISR de este núcleo podría borrar el estado del canal ajeno (gdma_reparto.h).
- */
-BUILD_ASSERT(CONFIG_DMA_INIT_PRIORITY < 41, "gdma_reparto debe correr después del DMA");
-static int gdma_reparto(void)
-{
-	/* El canal 0 del GDMA es de la UART del PROCPU: sus interrupciones no se atienden aquí. */
-	gdma_soltar_canal(GDMA_CANAL_PROCPU);
-	return 0;
-}
-SYS_INIT(gdma_reparto, PRE_KERNEL_1, 41);
 
 /* Antes de que arranquen los hilos (APPLICATION corre antes que los K_THREAD_DEFINE). */
 static int appcpu_iniciar(void)

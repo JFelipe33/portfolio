@@ -310,7 +310,7 @@ public sealed class SesionEnlace
             }
             else
             {
-                // Guardar con audio sonando da OCUPADO (S6): reintentar no sirve, avisa.
+                // Guardar con audio sonando da OCUPADO: reintentar no sirve, avisa.
                 OrdenFallida?.Invoke(m, a.Resultado);
             }
             return;

@@ -142,7 +142,7 @@ Valores por omisión al arrancar la placa: `f0_hz` = 80, 250, 1000, 4000, 10000;
 
 | Offset | Campo | Tipo | Rango |
 | --- | --- | --- | --- |
-| 0 | `activo` | bool | 1 = silencio (XSMT bajo y ganancia digital 0); 0 = vuelve el sonido |
+| 0 | `activo` | bool | 1 = silencio (volumen digital a 0 en el bloque siguiente); 0 = vuelve el sonido |
 
 ### 4.5 PRESET (`0x05`, PC → placa)
 
@@ -153,7 +153,7 @@ Valores por omisión al arrancar la placa: `f0_hz` = 80, 250, 1000, 4000, 10000;
 
 Presets 0…3 de fábrica (Plano, Voz, Graves+, Brillante; no se sobrescriben), 4…7 del usuario. Guardar copia las cinco bandas vigentes. Cargar reemplaza las cinco bandas; no cambia volumen, bypass ni silencio.
 
-**Guardar con el audio sonando se rechaza con OCUPADO** (S6). Escribir la flash, y más aún borrar un sector cuando NVS compacta (hasta ~400 ms), apaga las interrupciones del PROCPU que no están en IRAM: la recepción perdería tramas y el audio se cortaría (RTA en `tests/salidas/rta.md`). La aplicación guarda con la reproducción en pausa o detenida. Cargar no escribe la flash y se acepta siempre. Queda una ventana: si la reproducción empieza durante una escritura ya iniciada, pueden perderse tramas al arrancar; se verifica en placa guardando y reproduciendo en seguida 20 veces, con DIO 4 (vacíos) y los contadores de errores de la consola.
+**Guardar con el audio sonando se rechaza con OCUPADO**. Escribir la flash, y más aún borrar un sector cuando NVS compacta (hasta ~400 ms), apaga las interrupciones del PROCPU que no están en IRAM: la recepción perdería tramas y el audio se cortaría (RTA en `tests/salidas/rta.md`). La aplicación guarda con la reproducción en pausa o detenida. Cargar no escribe la flash y se acepta siempre. Queda una ventana: si la reproducción empieza durante una escritura ya iniciada, pueden perderse tramas al arrancar; se verifica en placa guardando y reproduciendo en seguida 20 veces, con DIO 4 (vacíos) y los contadores de errores de la consola.
 
 ### 4.6 PING (`0x06`, PC → placa) y PONG (`0x81`, placa → PC)
 

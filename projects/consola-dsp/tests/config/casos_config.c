@@ -78,5 +78,5 @@ PRUEBA(config, rangos_de_cada_banda)
 
 PRUEBA(config, bloque_cabe_en_buffer_dma)
 {
-	VERIFICAR(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_UART_DMA_BYTES);
+	VERIFICAR(CONSOLA_BYTES_POR_BLOQUE < CONSOLA_UART_RX_BYTES);
 }
