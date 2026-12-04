@@ -201,7 +201,7 @@ def test_cambio_de_banco_a_mitad(datos, anotar):
     bloques = len(x) // n
     bancos = [(coefs_a, cb["preamp_a"], cb["volumen_a"]) if k < cb["bloque_del_cambio"]
               else (coefs_b, cb["preamp_b"], cb["volumen_b"]) for k in range(bloques)]
-    ref = eq_ref.df1_por_bloques(x, bancos, n, datos["rampa_bajada"])
+    ref = eq_ref.df1_por_bloques(x, bancos, n, datos["rampa_bajada"], datos["subpaso_coef"])
     assert cb["saturaciones"] == 0
     snr = eq_ref.snr_db(ref, y)
     assert snr >= snr_min(datos), f"SNR {snr:.1f} dB"

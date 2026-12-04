@@ -179,7 +179,7 @@ nucleos:
           - {cantidad: "2 * 960", ciclos: 40, que: "muestras: 24 bits a Q31, preamplificación, volumen con rampa, saturación"}
           - {cantidad: 1, ciclos: 20000, que: "lectura del búfer, entrega al I2S, watchdog, banco_visto e instrumentación"}
         origen: estimado
-        como: "9600 biquads x 140 ciclos (con la realimentación del error de redondeo): cubre el c_max que mide la placa a 96 kHz compilando con -O2 (5,57 ms). Reemplazar por lo que mida el analizador lógico"
+        como: "9600 biquads x 140 ciclos (con la realimentación del error de redondeo): cubre el c_max que mide la placa a 96 kHz compilando con -O2 y moviendo perillas, con la interpolación de los coeficientes (5,86 ms). Reemplazar por lo que mida el analizador lógico"
         no_expropiable_us: 3
       - nombre: avisos
         prioridad: 5

@@ -426,6 +426,7 @@ int main(int argc, char **argv)
 	fprintf(f, "\"preamp_puntos\": %d, \"preamp_f_min\": %d, \"preamp_margen_cdb\": %d,\n",
 		CONSOLA_PREAMP_PUNTOS, CONSOLA_PREAMP_F_MIN_HZ, CONSOLA_PREAMP_MARGEN_CDB);
 	fprintf(f, "\"rampa_bajada\": %d,\n", CONSOLA_RAMPA_BAJADA_MUESTRAS);
+	fprintf(f, "\"subpaso_coef\": %d,\n", DSP_SUBPASO_COEF);
 	fprintf(f, "\"preamp_refinar\": %d, \"preamp_iteraciones\": %d,\n", CONSOLA_PREAMP_REFINAR,
 		CONSOLA_PREAMP_ITERACIONES);
 	fprintf(f, "\"tipos\": [");

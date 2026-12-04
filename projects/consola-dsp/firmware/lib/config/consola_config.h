@@ -164,16 +164,21 @@
 #endif
 
 /*
- * Rampa de la preamplificación cuando BAJA (se realza una banda): en vez de repartirse
- * en todo el bloque (10 ms), llega a la nueva en CONSOLA_RAMPA_BAJADA_MUESTRAS.
- * Los coeficientes nuevos se aplican al empezar el bloque (REQ-03); si la ganancia de
- * entrada tardara en bajar, durante ese tiempo la cadena tendría el realce nuevo con la
- * atenuación vieja y recortaría. En placa (tono a escala completa, banda de −12 a +12 dB
- * de golpe) una bajada de 32 muestras todavía dio 6 recortes: con 1 la preamplificación
- * cambia en la misma muestra que los coeficientes. Cuando sube (se baja una banda) la
- * rampa sigue siendo de todo el bloque: subir despacio no puede saturar.
+ * Rampa de la preamplificación cuando BAJA (se realza una banda), en muestras.
+ *
+ * Antes era 1: los coeficientes nuevos entraban de golpe al empezar el bloque y la
+ * preamplificación tenía que bajar en esa misma muestra para no recortar (en placa,
+ * con 32 muestras todavía hubo 6 recortes). Pero un escalón de ganancia y de filtro
+ * cada 10 ms mientras se arrastra una perilla se oye como un potenciómetro sucio: las
+ * bandas laterales a 100 Hz quedaban en −38 dBc con un tono.
+ *
+ * Ahora dsp_procesar_bloque interpola los coeficientes a lo largo del bloque, así que
+ * el realce también crece poco a poco y la preamplificación puede bajar en todo el
+ * bloque, a la par. Con un tono a escala completa y saltos de −12 a +12 dB de golpe no
+ * hubo recortes (el margen de 3 dB cubre la diferencia entre las dos rampas), y las
+ * bandas laterales bajaron a −57 dBc o menos.
  */
-#define CONSOLA_RAMPA_BAJADA_MUESTRAS 1
+#define CONSOLA_RAMPA_BAJADA_MUESTRAS CONSOLA_MUESTRAS_POR_BLOQUE
 
 enum consola_tipo_banda {
 	CONSOLA_BANDA_SHELF_BAJO = 0,

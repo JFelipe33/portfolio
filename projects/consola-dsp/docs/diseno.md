@@ -36,6 +36,7 @@ flowchart TB
 | El audio solo en el APPCPU; lo demás en el PROCPU (dos imágenes de Zephyr, AMP) | Todo en un núcleo | En el laboratorio, un lazo periódico que compartía núcleo con carga tuvo 10,5 µs de jitter; solo en un núcleo y en RAM, 0,25 µs |
 | Código del audio en IRAM y datos en SRAM interna | Ejecutar desde la flash o usar PSRAM | Los dos núcleos comparten la caché de la flash, y escribir un preset la detiene. En RAM interna el audio no se entera |
 | Procesamiento en punto fijo Q31 con acumulador de 64 bits | Float | Q31 pasa de 90 dB de SNR en el peor caso (graves a 20 Hz y +12 dB); float32 daba 56 dB ya a 44,1 kHz |
+| Pasar de los coeficientes viejos a los nuevos dentro del bloque, en 60 pasos | Cambiarlos de golpe al empezar el bloque; un paso por muestra | De golpe, arrastrar una perilla daba un escalón cada 10 ms que se oía como un potenciómetro sucio (bandas laterales a 100 Hz de −38 dBc con un tono); con los pasos quedan en −57 dBc o menos. Un paso por muestra daba lo mismo pero subía el bloque de 5,6 a 7,9 ms; con 60 pasos, a 5,9 ms |
 | Realimentación del error de redondeo (2.º orden) en cada biquad | Redondear sin más | A 96 kHz un filtro de graves en 20 Hz tiene los polos tan cerca de 1 que el ruido de redondeo bajaba la SNR a 86 dB; con la realimentación vuelve a pasar de 90 dB |
 | Enlace por el USB nativo con una clase USB propia | UART a 4 Mbaud por el CH343; la clase CDC ACM de Zephyr | La UART llega a 400 kB/s (5 Mbaud falla con el driver del CH343 en Windows) y 96 kHz con 24 bits piden 580 kB/s. La clase CDC ACM de Zephyr deja un solo paquete de 64 B en cola y en la placa dio 383 kB/s. Nuestra clase deja tres transferencias de 4 KiB en cola y dio 812 kB/s |
 | Ecualizador y volumen en la placa | Procesar en el PC | El búfer guarda 180 ms; si procesara el PC, cada cambio se oiría con ese retraso |
@@ -81,7 +82,7 @@ El PROCPU calcula los coeficientes, que usan senos, cosenos y potencias, y el AP
 1. Toma 960 muestras estéreo del búfer, o silencio si está vacío.
 2. Las pasa de 24 bits a Q31.
 3. Aplica la **preamplificación automática**: atenúa la entrada lo justo para que ningún filtro sature, más un margen fijo de 3 dB. El margen también evita que el nivel salte al pasar de plano a ecualizado y deja la salida al 100 % en −3 dBFS.
-4. Pasa la señal por 5 filtros biquad en serie, con estado propio por canal y realimentación del error de redondeo.
+4. Pasa la señal por 5 filtros biquad en serie, con estado propio por canal y realimentación del error de redondeo. Si los filtros cambiaron, va de los viejos a los nuevos a lo largo del bloque.
 5. Aplica el volumen con una rampa dentro del bloque, para que no haya saltos.
 6. Entrega palabras de 32 bits al I2S, la máxima resolución que acepta el PCM5102A.
 
@@ -95,7 +96,7 @@ El PROCPU calcula los coeficientes, que usan senos, cosenos y potencias, y el AP
 
 Cada banda es un biquad en forma directa I con las fórmulas del *Audio EQ Cookbook* de Robert Bristow-Johnson. Las muestras van en Q31 y los coeficientes en Q2.30.
 
-**Cómo llega un cambio al audio.** `coef` escribe los coeficientes nuevos en uno de tres bancos: nunca en el activo ni en el que el APPCPU dijo estar usando. Luego publica el índice en una sola escritura atómica. El APPCPU lee el índice solo al empezar cada bloque, así que ningún bloque mezcla filtros (REQ-03). Cuando la preamplificación debe bajar, baja en la misma muestra en que entran los filtros nuevos; cuando sube, lo hace con una rampa.
+**Cómo llega un cambio al audio.** `coef` escribe los coeficientes nuevos en uno de tres bancos: nunca en el activo ni en el que el APPCPU dijo estar usando. Luego publica el índice en una sola escritura atómica. El APPCPU lee el índice solo al empezar cada bloque, así que ningún bloque mezcla filtros (REQ-03). En el bloque en que llega un banco nuevo, el APPCPU no cambia los filtros de golpe: pasa de los coeficientes viejos a los nuevos en línea recta, en 60 pasos de 16 muestras, y la preamplificación acompaña con una rampa en el mismo bloque. Así, arrastrar una perilla no deja un escalón cada 10 ms.
 
 **Volumen y silencio.** El volumen va de 0 a 100 % (de −60 a 0 dB). Con la orden SILENCIO, el PROCPU pone una marca en la memoria compartida y el APPCPU, al empezar el bloque siguiente, baja el volumen a cero con la rampa de ese bloque.
 
@@ -151,6 +152,6 @@ El estado seguro es el silencio, y lo alcanzamos por tres caminos:
 Subimos la calidad hasta donde llegan dos límites que medimos en la placa:
 
 - **El enlace:** el USB de velocidad completa da 812 kB/s con nuestra clase. 96 kHz con 24 bits piden 579 kB/s; 192 kHz pedirían 1,16 MB/s, que no caben.
-- **El APPCPU:** a 96 kHz el bloque tarda 5,6 ms de los 10 ms del periodo (`c_max`, compilado con `-O2`). A 192 kHz serían más de 11 ms y no llegaría a tiempo.
+- **El APPCPU:** a 96 kHz el bloque tarda 5,9 ms de los 10 ms del periodo (`c_max` moviendo perillas, compilado con `-O2`). A 192 kHz serían más de 11 ms y no llegaría a tiempo.
 
 El DAC no es el límite: el PCM5102A acepta hasta 384 kHz. Las canciones a 44,1 kHz se remuestrean a 96 kHz en el PC con un filtro sinc; las grabadas a 96 kHz llegan al DAC muestra por muestra. Para cambiar la frecuencia hay que tocar `CONSOLA_FS_HZ` y `CONSOLA_MUESTRAS_POR_BLOQUE` (`firmware/lib/config/consola_config.h`), `Config.cs` de la aplicación y `tests/ref_protocolo/protocolo_ref.py`, regenerar los vectores dorados y subir la versión del protocolo.

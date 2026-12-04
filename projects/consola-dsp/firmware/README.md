@@ -59,6 +59,6 @@ python scripts\grabar.py \\wsl.localhost\Ubuntu\<ruta del proyecto>\build\consol
 
 `grabar.py` busca solo el puerto del CH343 y graba las dos imágenes con esptool. Desde WSL también sirve `west flash -d build/consola --esp-device /dev/ttyACM0`, con el CH343 pasado a WSL con `usbipd`.
 
-Las dos imágenes se compilan con `-O2` (`CONFIG_SPEED_OPTIMIZATIONS`): a 96 kHz el bloque de audio bajó de 6,9 ms a 5,6 ms.
+Las dos imágenes se compilan con `-O2` (`CONFIG_SPEED_OPTIMIZATIONS`): a 96 kHz el bloque de audio bajó de 6,9 ms a 5,6 ms (5,9 ms con la interpolación de los filtros al mover perillas).
 
 Los pines están en `docs/hardware.md`.

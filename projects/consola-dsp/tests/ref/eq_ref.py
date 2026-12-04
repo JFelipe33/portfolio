@@ -179,24 +179,37 @@ def rampa_preamp(g0: float, g1: float, n: int, n_bajada: int) -> np.ndarray:
     return r
 
 
-def df1_por_bloques(x: np.ndarray, bancos: list, n_bloque: int, n_bajada: int) -> np.ndarray:
+def df1_por_bloques(x: np.ndarray, bancos: list, n_bloque: int, n_bajada: int,
+                     subpaso: int = 1) -> np.ndarray:
     """DF-I en doble con un banco por bloque y los estados conservados entre bancos.
-    bancos[k] = (coefs, preamp, volumen) del bloque k; las ganancias cambian con rampa."""
+    bancos[k] = (coefs, preamp, volumen) del bloque k; las ganancias cambian con rampa.
+    En el bloque en que cambian, los coeficientes van de los viejos a los nuevos en
+    línea recta, avanzando cada `subpaso` muestras, como dsp_procesar_bloque."""
     nb = len(bancos[0][0])
     x1 = [0.0] * nb
     x2 = [0.0] * nb
     y1 = [0.0] * nb
     y2 = [0.0] * nb
     y = np.zeros(len(x))
-    pre_prev, vol_prev = bancos[0][1], bancos[0][2]
+    pre_prev, vol_prev, coefs_prev = bancos[0][1], bancos[0][2], bancos[0][0]
     for k, (coefs, pre, vol) in enumerate(bancos):
         g_pre = rampa_preamp(pre_prev, pre, n_bloque, n_bajada)
         g_vol = rampa(vol_prev, vol, n_bloque)
-        pre_prev, vol_prev = pre, vol
+        viejos = np.array(coefs_prev, dtype=float)
+        nuevos = np.array(coefs, dtype=float)
+        cambia = not np.array_equal(viejos, nuevos)
+        pre_prev, vol_prev, coefs_prev = pre, vol, coefs
         for n in range(n_bloque):
             i = k * n_bloque + n
             v = x[i] * g_pre[n]
-            for b, c in enumerate(coefs):
+            if cambia:
+                pasos = n_bloque // subpaso
+                j = n // subpaso
+                f = 1.0 if j + 1 >= pasos else (j + 1) / pasos
+                coefs_n = viejos + (nuevos - viejos) * f
+            else:
+                coefs_n = coefs
+            for b, c in enumerate(coefs_n):
                 out = c[0] * v + c[1] * x1[b] + c[2] * x2[b] - c[3] * y1[b] - c[4] * y2[b]
                 x2[b], x1[b], y2[b], y1[b] = x1[b], v, y1[b], out
                 v = out

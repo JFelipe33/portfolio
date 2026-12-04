@@ -96,7 +96,7 @@ La **consola de depuración** está en el puerto del CH343, el conector UART (11
 
 | Qué | Resultado |
 |---|---|
-| Tiempo de cálculo de un bloque de 960 muestras a 96 kHz (plazo 10 ms) | 5,57 ms (`c_max`) |
+| Tiempo de cálculo de un bloque de 960 muestras a 96 kHz (plazo 10 ms) | 5,86 ms (`c_max`, moviendo perillas) |
 | Capacidad del enlace USB con nuestra clase | 812 kB/s (el audio usa 579 kB/s, el 71 %) |
 | FLAC de 24 bits / 96 kHz durante 25 s | 2502 bloques, 0 vacíos, 0 saturaciones, 0 errores de trama, 0 bytes perdidos |
 | CPU del PROCPU con audio | 88 % libre; `enlace_rx` usa el 7,7 % |

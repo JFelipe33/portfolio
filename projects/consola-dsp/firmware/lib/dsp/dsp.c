@@ -145,6 +145,65 @@ void dsp_iniciar(struct dsp_estado *st)
 	}
 }
 
+/*
+ * Interpolación de los coeficientes de una banda dentro del bloque: de los del bloque
+ * anterior a los del banco nuevo, en línea recta, con el último valor exacto. Avanza
+ * cada DSP_SUBPASO_COEF muestras y no en cada una: por muestra, recalcular 25
+ * coeficientes subía el bloque de 5,6 a 7,9 ms en la placa. Con 16 muestras son 60
+ * pasos por bloque, cada uno 60 veces más chico que el escalón de antes, y su
+ * frecuencia (6 kHz) queda lejos del tono que se está tocando.
+ * Si los numeradores de los dos están guardados con distinto desplazamiento, se llevan
+ * al mayor (se pierden a lo sumo 2 bits solo durante este bloque). Incremento en Q24:
+ * |diferencia| < 2^33 y PASOS·incremento < 2^57, sin desbordar.
+ */
+#define PASOS_COEF (N_BLOQUE / DSP_SUBPASO_COEF)
+_Static_assert(N_BLOQUE % DSP_SUBPASO_COEF == 0,
+	       "el bloque debe ser múltiplo de DSP_SUBPASO_COEF");
+#define RECIPROCO_PASOS RECIPROCO(PASOS_COEF)
+struct interp {
+	int32_t base[DSP_NUM_COEF];
+	int32_t fin[DSP_NUM_COEF];
+	int64_t inc[DSP_NUM_COEF];
+	int64_t acc[DSP_NUM_COEF];
+	uint8_t desplaz;
+};
+
+static CONSOLA_EN_LINEA void interp_iniciar(struct interp *ip, const int32_t *viejo, uint8_t s_viejo,
+			   const int32_t *nuevo, uint8_t s_nuevo)
+{
+	const uint8_t s = s_viejo > s_nuevo ? s_viejo : s_nuevo;
+
+	ip->desplaz = s;
+	for (int k = 0; k < DSP_NUM_COEF; k++) {
+		int32_t o = viejo[k];
+		int32_t n = nuevo[k];
+
+		if (k <= DSP_B2) {
+			o >>= (s - s_viejo);
+			n >>= (s - s_nuevo);
+		}
+		ip->base[k] = o;
+		ip->fin[k] = n;
+		ip->inc[k] = (((int64_t)n - o) * RECIPROCO_PASOS) >> 8;
+		ip->acc[k] = 0;
+	}
+}
+
+/* Paso j (0 … PASOS_COEF − 1): el último deja los coeficientes nuevos exactos. */
+static CONSOLA_EN_LINEA void interp_paso(struct interp *ip, uint32_t j, int32_t *coef)
+{
+	if (j + 1u >= PASOS_COEF) {
+		for (int k = 0; k < DSP_NUM_COEF; k++) {
+			coef[k] = ip->fin[k];
+		}
+		return;
+	}
+	for (int k = 0; k < DSP_NUM_COEF; k++) {
+		ip->acc[k] += ip->inc[k];
+		coef[k] = ip->base[k] + (int32_t)(ip->acc[k] >> 24);
+	}
+}
+
 #define COEF_UNO DSP_Q30_UNO
 CONSOLA_RUTA_DURA void dsp_procesar_bloque(struct dsp_estado *st, const struct dsp_banco *banco,
 					   const uint8_t *entrada, int32_t *salida)
@@ -167,7 +226,31 @@ CONSOLA_RUTA_DURA void dsp_procesar_bloque(struct dsp_estado *st, const struct d
 
 	rampa_iniciar(&volumen, st->volumen_actual, vol_objetivo, 0);
 
+	/* ¿Cambiaron los coeficientes? Entonces este bloque los interpola. */
+	struct interp ip[CONSOLA_NUM_BANDAS];
+	int32_t coef[CONSOLA_NUM_BANDAS][DSP_NUM_COEF];
+	uint8_t desplaz[CONSOLA_NUM_BANDAS];
+	const int interpolar = st->hay_previo &&
+			       (memcmp(st->coef_previo, banco->coef, sizeof(st->coef_previo)) != 0 ||
+				memcmp(st->desplaz_previo, banco->desplaz, sizeof(st->desplaz_previo)) != 0);
+
+	for (uint32_t b = 0; b < CONSOLA_NUM_BANDAS; b++) {
+		if (interpolar) {
+			interp_iniciar(&ip[b], st->coef_previo[b], st->desplaz_previo[b],
+				       banco->coef[b], banco->desplaz[b]);
+			desplaz[b] = ip[b].desplaz;
+		} else {
+			memcpy(coef[b], banco->coef[b], sizeof(coef[b]));
+			desplaz[b] = banco->desplaz[b];
+		}
+	}
+
 	for (uint32_t n = 0; n < N_BLOQUE; n++) {
+		if (interpolar && (n % DSP_SUBPASO_COEF) == 0u) {
+			for (uint32_t b = 0; b < CONSOLA_NUM_BANDAS; b++) {
+				interp_paso(&ip[b], n / DSP_SUBPASO_COEF, coef[b]);
+			}
+		}
 		dsp_ganancia_t g_pre = rampa_valor(&preamp, n);
 		dsp_ganancia_t g_vol = rampa_valor(&volumen, n);
 
@@ -186,7 +269,7 @@ CONSOLA_RUTA_DURA void dsp_procesar_bloque(struct dsp_estado *st, const struct d
 			}
 			x = por_ganancia(x, g_pre);
 			for (uint32_t b = 0; b < CONSOLA_NUM_BANDAS; b++) {
-				x = biquad(banco->coef[b], banco->desplaz[b], x, &st->x1[b][c],
+				x = biquad(coef[b], desplaz[b], x, &st->x1[b][c],
 					   &st->x2[b][c], &st->y1[b][c], &st->y2[b][c],
 					   &st->e1[b][c], &st->e2[b][c], &st->saturaciones);
 			}
@@ -195,4 +278,7 @@ CONSOLA_RUTA_DURA void dsp_procesar_bloque(struct dsp_estado *st, const struct d
 	}
 	st->preamp_actual = banco->preamp;
 	st->volumen_actual = vol_objetivo;
+	memcpy(st->coef_previo, banco->coef, sizeof(st->coef_previo));
+	memcpy(st->desplaz_previo, banco->desplaz, sizeof(st->desplaz_previo));
+	st->hay_previo = true;
 }

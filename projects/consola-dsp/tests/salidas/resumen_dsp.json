@@ -1,7 +1,7 @@
 {
   "q31": {
     "barrido: error máximo frente a la curva (dB)": 0.00010311998163192726,
-    "cambio de banco: SNR frente a DF-I en doble (dB)": 113.59104548474903,
+    "cambio de banco: SNR frente a DF-I en doble (dB)": 113.47104297522536,
     "coeficientes: combinaciones con algún LSB distinto": 0,
     "coeficientes: combinaciones probadas": 31850,
     "coeficientes: error máximo (LSB Q2.30)": 0.0,

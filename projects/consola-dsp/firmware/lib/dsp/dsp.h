@@ -19,8 +19,12 @@
  *   |b0|+|b1|+|b2|+|a1|+|a2| < 2^(DSP_GUARDA+2) la suma de los cinco productos no
  *   desborda 64 bits con ninguna entrada. eq_cuantizar() rechaza los coeficientes que
  *   no cumplen esa cota, así que la garantía no depende de los rangos de la tabla.
- * - Los estados de los filtros nunca se reinician al cambiar de banco: el cambio no
- *   produce más transitorio que el propio de los nuevos coeficientes.
+ * - Los estados de los filtros nunca se reinician al cambiar de banco, y los
+ *   coeficientes no saltan: el bloque en que llega un banco nuevo pasa de los
+ *   coeficientes viejos a los nuevos en línea recta, muestra a muestra (entre dos
+ *   filtros estables, la recta sigue siendo estable). Sin esto, arrastrar una perilla
+ *   daba un escalón cada 10 ms que se oía como un potenciómetro sucio. REQ-03 se sigue
+ *   cumpliendo: un bloque usa solo el banco viejo y el nuevo, nunca uno a medio escribir.
  * - Preamplificación y volumen cambian con una rampa lineal dentro del bloque (sin
  *   escalones); el último valor de la rampa es exactamente el objetivo, así el
  *   volumen 0 da silencio exacto.
@@ -48,6 +52,8 @@ enum { DSP_B0 = 0, DSP_B1, DSP_B2, DSP_A1, DSP_A2, DSP_NUM_COEF };
 #define DSP_Q30_UNO (1 << 30)
 /* Bits de guarda del acumulador: la suma de |coeficientes| debe ser < 2^(3+2) = 32. */
 #define DSP_GUARDA 3
+/* Cada cuántas muestras avanzan los coeficientes cuando cambia el banco (ver dsp.c). */
+#define DSP_SUBPASO_COEF 16
 /* Desplazamiento máximo de los numeradores: |b| < 2 · 2^2 = 8 (refuerzos de hasta +12 dB). */
 #define DSP_DESPLAZ_MAX 2
 
@@ -83,6 +89,11 @@ struct dsp_estado {
 	/* Errores de redondeo de las dos salidas anteriores (realimentación del error). */
 	int32_t e1[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
 	int32_t e2[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
+	/* Coeficientes con que terminó el bloque anterior: si el banco cambia, el bloque
+	 * pasa de estos a los nuevos muestra a muestra (sin escalón). */
+	dsp_coef_t coef_previo[CONSOLA_NUM_BANDAS][DSP_NUM_COEF];
+	uint8_t desplaz_previo[CONSOLA_NUM_BANDAS];
+	bool hay_previo;
 	/* Ganancias aplicadas al final del bloque anterior (punto de partida de las rampas). */
 	dsp_ganancia_t preamp_actual;
 	dsp_ganancia_t volumen_actual;
