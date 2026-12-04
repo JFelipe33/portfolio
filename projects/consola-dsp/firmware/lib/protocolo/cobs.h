@@ -9,8 +9,8 @@
  * Codificación canónica (la de los ejemplos de Wikipedia y de la mayoría de las
  * bibliotecas, la que esperan los vectores dorados): cuando la entrada termina justo
  * después de un grupo de 254 bytes sin ceros (código 0xFF) no se agrega un grupo vacío
- * 0x01 al final. El decodificador acepta también esa forma con 0x01 (da los mismos
- * datos). Ver protocolo.md §2.
+ * 0x01 al final. El decodificador por flujo (proto_dec_byte) acepta también esa forma
+ * con 0x01 (da los mismos datos). Ver protocolo.md §2.
  *
  * Sin malloc: todos los búferes los da quien llama, con su capacidad explícita.
  */
@@ -24,19 +24,6 @@
 
 /* Bytes que produce COBS, como máximo, para `n` bytes de entrada (sin el delimitador). */
 #define PROTO_COBS_MAX(n) ((n) + ((n) / 254u) + 1u)
-
-/*
- * Codifica `n` bytes de `entrada` en `salida` (sin el 0x00 final). Devuelve los bytes
- * escritos, o 0 si no caben en `cap` (la salida nunca está vacía cuando cabe).
- */
-size_t proto_cobs_codificar(const uint8_t *entrada, size_t n, uint8_t *salida, size_t cap);
-
-/*
- * Decodifica un bloque COBS completo (sin el 0x00 final). Devuelve los bytes escritos
- * en `salida`, o -1 si el bloque es inválido (contiene un 0x00, tiene un grupo cortado
- * o está vacío) o si el resultado no cabe en `cap`.
- */
-long proto_cobs_decodificar(const uint8_t *entrada, size_t n, uint8_t *salida, size_t cap);
 
 /*
  * Codificador por partes: arma una trama a partir de varios trozos (cabecera, carga,

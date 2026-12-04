@@ -9,6 +9,7 @@
  */
 
 #include "comun/prueba.h"
+#include "comun/apoyo.h"
 #include "config/consola_config.h"
 #include "eq_coef/eq_coef.h"
 #include "protocolo/despacho.h"
@@ -105,7 +106,7 @@ static void pasar_audio(struct despacho *d, uint16_t seq, int32_t base)
 	for (unsigned int i = 0; i < N_MUESTRAS; i++) {
 		pcm[i] = base + (int32_t)i * 4001 - 4000000; /* usa casi todo el rango de 24 bits */
 	}
-	proto_pcm_a_bytes(pcm, N_MUESTRAS, pcm_bytes);
+	pcm_a_bytes(pcm, N_MUESTRAS, pcm_bytes);
 	memset(&m, 0, sizeof(m));
 	m.tipo = PROTO_AUDIO;
 	m.seq = seq;
@@ -149,7 +150,7 @@ PRUEBA(despacho, audio_y_credito_coherente)
 
 	VERIFICAR(primero != NULL);
 	if (primero != NULL) {
-		proto_bytes_a_pcm(primero, N_MUESTRAS, leido);
+		bytes_a_pcm(primero, N_MUESTRAS, leido);
 		VERIFICAR_IGUAL(leido[0], -4000000);
 		VERIFICAR_IGUAL(leido[N_MUESTRAS - 1], (int32_t)(N_MUESTRAS - 1) * 4001 - 4000000);
 	}

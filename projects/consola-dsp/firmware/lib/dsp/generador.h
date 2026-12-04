@@ -30,10 +30,8 @@ struct gen_tono {
 /* Calcula la tabla. Devuelve 0, o −1 si el periodo no cabe en GEN_TABLA_MAX. */
 int gen_tono_iniciar(struct gen_tono *g, uint32_t f_hz, uint32_t fs_hz, int16_t amplitud);
 
-/* Escribe `n_tramas` tramas de `canales` canales intercalados, el mismo valor en todos. */
-void gen_tono_bloque(struct gen_tono *g, int16_t *salida, uint32_t n_tramas, uint32_t canales);
-
-/* Igual, en PCM de 24 bits empaquetado (el formato que lee dsp_procesar_bloque). */
+/* Escribe `n_tramas` tramas de `canales` canales intercalados, el mismo valor en todos,
+ * en PCM de 24 bits empaquetado (el formato que lee dsp_procesar_bloque). */
 void gen_tono_bloque24(struct gen_tono *g, uint8_t *salida, uint32_t n_tramas, uint32_t canales);
 
 #endif /* CONSOLA_GENERADOR_H_ */

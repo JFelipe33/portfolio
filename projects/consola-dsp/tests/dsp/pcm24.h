@@ -7,6 +7,7 @@
 #define PRUEBAS_PCM24_H_
 
 #include "dsp/dsp.h"
+#include "comun/apoyo.h"
 
 #define PCM24_MUESTRAS (CONSOLA_MUESTRAS_POR_BLOQUE * CONSOLA_CANALES)
 
@@ -17,7 +18,7 @@ static inline const uint8_t *pcm24_de16(const int16_t *e)
 	if (e == NULL) {
 		return NULL;
 	}
-	dsp_s16_a_s24(e, PCM24_MUESTRAS, b);
+	s16_a_s24(e, PCM24_MUESTRAS, b);
 	return b;
 }
 

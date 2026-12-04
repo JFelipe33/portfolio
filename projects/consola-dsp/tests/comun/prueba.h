@@ -21,7 +21,7 @@
 #define VERIFICAR(cond) zassert_true((cond), "%s", #cond)
 /*
  * Cada operando se evalúa una sola vez: muchos casos verifican llamadas con efectos
- * (consola_rb_escribir, consola_rb_confirmar) y repetirlas en el mensaje las haría dos veces.
+ * (rb_escribir, consola_rb_confirmar) y repetirlas en el mensaje las haría dos veces.
  */
 #define VERIFICAR_IGUAL(a, b)                                                              \
 	do {                                                                               \

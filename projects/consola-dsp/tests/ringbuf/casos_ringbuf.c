@@ -14,6 +14,7 @@
 
 #include "comun/hilos.h"
 #include "comun/prueba.h"
+#include "comun/apoyo.h"
 #include "config/consola_config.h"
 #include "ringbuf/ringbuf.h"
 
@@ -69,7 +70,7 @@ static void meter(uint32_t seq)
 	uint8_t b[BLOQUE_CHICO];
 
 	llenar(b, BLOQUE_CHICO, seq);
-	VERIFICAR_IGUAL(consola_rb_escribir(&rb, b, 1u), 1u);
+	VERIFICAR_IGUAL(rb_escribir(&rb, b, 1u), 1u);
 }
 
 /* Lee un bloque y comprueba que es `seq`. */
@@ -77,7 +78,7 @@ static void sacar(uint32_t seq)
 {
 	uint8_t b[BLOQUE_CHICO];
 
-	VERIFICAR_IGUAL(consola_rb_leer(&rb, b, 1u), 1u);
+	VERIFICAR_IGUAL(rb_leer(&rb, b, 1u), 1u);
 	VERIFICAR(es_bloque(b, BLOQUE_CHICO, seq));
 }
 
@@ -101,7 +102,7 @@ PRUEBA(ringbuf, vacio)
 	VERIFICAR_IGUAL(consola_rb_libres(&rb), CAP_CHICA);
 	VERIFICAR(consola_rb_mirar(&rb) == NULL);
 	VERIFICAR_IGUAL(consola_rb_liberar(&rb), -1);
-	VERIFICAR_IGUAL(consola_rb_leer(&rb, b, 1u), 0u);
+	VERIFICAR_IGUAL(rb_leer(&rb, b, 1u), 0u);
 	/* Un intento fallido no mueve nada. */
 	VERIFICAR_IGUAL(consola_rb_total_leidos(&rb), 0u);
 	VERIFICAR_IGUAL(consola_rb_ocupados(&rb), 0u);
@@ -117,11 +118,11 @@ PRUEBA(ringbuf, lleno)
 	}
 	VERIFICAR_IGUAL(consola_rb_ocupados(&rb), CAP_CHICA);
 	VERIFICAR_IGUAL(consola_rb_libres(&rb), 0u);
-	VERIFICAR_IGUAL(consola_rb_bytes_libres(&rb), 0u);
+	VERIFICAR_IGUAL(rb_bytes_libres(&rb), 0u);
 	VERIFICAR(consola_rb_reservar(&rb) == NULL);
 	VERIFICAR_IGUAL(consola_rb_confirmar(&rb), -1);
 	llenar(b, BLOQUE_CHICO, 99u);
-	VERIFICAR_IGUAL(consola_rb_escribir(&rb, b, 1u), 0u);
+	VERIFICAR_IGUAL(rb_escribir(&rb, b, 1u), 0u);
 	/* Lo rechazado no pisó nada: salen los cinco originales. */
 	for (uint32_t i = 0; i < CAP_CHICA; i++) {
 		sacar(i);
@@ -200,7 +201,7 @@ PRUEBA(ringbuf, escritura_parcial)
 		llenar(lote + i * BLOQUE_CHICO, BLOQUE_CHICO, 10u + i);
 	}
 	/* Caben 2 de los 4: se copian los 2 primeros del lote y se informa 2. */
-	VERIFICAR_IGUAL(consola_rb_escribir(&rb, lote, 4u), 2u);
+	VERIFICAR_IGUAL(rb_escribir(&rb, lote, 4u), 2u);
 	VERIFICAR_IGUAL(consola_rb_libres(&rb), 0u);
 	sacar(0u);
 	sacar(1u);
@@ -208,7 +209,7 @@ PRUEBA(ringbuf, escritura_parcial)
 	sacar(10u);
 	sacar(11u);
 	/* Escribir 0 bloques no hace nada. */
-	VERIFICAR_IGUAL(consola_rb_escribir(&rb, lote, 0u), 0u);
+	VERIFICAR_IGUAL(rb_escribir(&rb, lote, 0u), 0u);
 	VERIFICAR_IGUAL(consola_rb_ocupados(&rb), 0u);
 }
 
@@ -221,11 +222,11 @@ PRUEBA(ringbuf, lectura_parcial)
 		meter(i);
 	}
 	/* Se piden 5 y solo hay 3. */
-	VERIFICAR_IGUAL(consola_rb_leer(&rb, lote, CAP_CHICA), 3u);
+	VERIFICAR_IGUAL(rb_leer(&rb, lote, CAP_CHICA), 3u);
 	for (uint32_t i = 0; i < 3u; i++) {
 		VERIFICAR(es_bloque(lote + i * BLOQUE_CHICO, BLOQUE_CHICO, i));
 	}
-	VERIFICAR_IGUAL(consola_rb_leer(&rb, lote, CAP_CHICA), 0u);
+	VERIFICAR_IGUAL(rb_leer(&rb, lote, CAP_CHICA), 0u);
 	VERIFICAR_IGUAL(consola_rb_libres(&rb), CAP_CHICA);
 }
 
@@ -265,18 +266,18 @@ PRUEBA(ringbuf, creditos_con_la_configuracion_real)
 					   CONSOLA_BYTES_POR_BLOQUE),
 			0);
 	/* Vacío: los créditos son el búfer entero (250 ms de audio con el diseño). */
-	VERIFICAR_IGUAL(consola_rb_bytes_libres(&rb), CONSOLA_BUFER_BYTES);
+	VERIFICAR_IGUAL(rb_bytes_libres(&rb), CONSOLA_BUFER_BYTES);
 	for (uint32_t i = 0; i < CONSOLA_ARRANQUE_BLOQUES; i++) {
 		void *ranura = consola_rb_reservar(&rb);
 
 		VERIFICAR(ranura != NULL);
 		llenar(ranura, CONSOLA_BYTES_POR_BLOQUE, i);
 		VERIFICAR_IGUAL(consola_rb_confirmar(&rb), 0);
-		VERIFICAR_IGUAL(consola_rb_bytes_libres(&rb),
+		VERIFICAR_IGUAL(rb_bytes_libres(&rb),
 				(CONSOLA_BUFER_BLOQUES - i - 1u) * CONSOLA_BYTES_POR_BLOQUE);
 	}
 	/* Los créditos siempre son bloques enteros: el PC envía tramas de un bloque. */
-	VERIFICAR_IGUAL(consola_rb_bytes_libres(&rb) % CONSOLA_BYTES_POR_BLOQUE, 0u);
+	VERIFICAR_IGUAL(rb_bytes_libres(&rb) % CONSOLA_BYTES_POR_BLOQUE, 0u);
 	for (uint32_t i = 0; i < CONSOLA_ARRANQUE_BLOQUES; i++) {
 		const uint8_t *b = consola_rb_mirar(&rb);
 
@@ -284,7 +285,7 @@ PRUEBA(ringbuf, creditos_con_la_configuracion_real)
 		VERIFICAR(es_bloque(b, CONSOLA_BYTES_POR_BLOQUE, i));
 		VERIFICAR_IGUAL(consola_rb_liberar(&rb), 0);
 	}
-	VERIFICAR_IGUAL(consola_rb_bytes_libres(&rb), CONSOLA_BUFER_BYTES);
+	VERIFICAR_IGUAL(rb_bytes_libres(&rb), CONSOLA_BUFER_BYTES);
 }
 
 /* ---- Hilos concurrentes ------------------------------------------------------------- */
@@ -354,7 +355,7 @@ static void productor(void *arg)
 		uint32_t enviados = 0u;
 
 		while (enviados < lote) {
-			uint32_t n = consola_rb_escribir(
+			uint32_t n = rb_escribir(
 				&rb, temporal + enviados * CONSOLA_BYTES_POR_BLOQUE, lote - enviados);
 
 			enviados += n;

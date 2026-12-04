@@ -21,7 +21,7 @@
  *   no cumplen esa cota, así que la garantía no depende de los rangos de la tabla.
  * - Los estados de los filtros nunca se reinician al cambiar de banco, y los
  *   coeficientes no saltan: el bloque en que llega un banco nuevo pasa de los
- *   coeficientes viejos a los nuevos en línea recta, muestra a muestra (entre dos
+ *   coeficientes viejos a los nuevos en línea recta, en pasos de DSP_SUBPASO_COEF muestras (entre dos
  *   filtros estables, la recta sigue siendo estable). Sin esto, arrastrar una perilla
  *   daba un escalón cada 10 ms que se oía como un potenciómetro sucio. REQ-03 se sigue
  *   cumpliendo: un bloque usa solo el banco viejo y el nuevo, nunca uno a medio escribir.
@@ -31,7 +31,6 @@
  * - Búfer vacío (entrada NULL): se repite la última muestra de entrada (sin escalón
  *   a la entrada de los filtros) y la salida baja a cero en
  *   CONSOLA_RAMPA_SILENCIO_MUESTRAS muestras; cuando vuelve el audio, sube igual.
-
  */
 
 #ifndef CONSOLA_DSP_H_
@@ -90,7 +89,7 @@ struct dsp_estado {
 	int32_t e1[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
 	int32_t e2[CONSOLA_NUM_BANDAS][CONSOLA_CANALES];
 	/* Coeficientes con que terminó el bloque anterior: si el banco cambia, el bloque
-	 * pasa de estos a los nuevos muestra a muestra (sin escalón). */
+	 * pasa de estos a los nuevos en pasos (sin escalón). */
 	dsp_coef_t coef_previo[CONSOLA_NUM_BANDAS][DSP_NUM_COEF];
 	uint8_t desplaz_previo[CONSOLA_NUM_BANDAS];
 	bool hay_previo;
@@ -129,44 +128,12 @@ void dsp_iniciar(struct dsp_estado *st);
 void dsp_procesar_bloque(struct dsp_estado *st, const struct dsp_banco *banco,
 			 const uint8_t *entrada, int32_t *salida);
 
-
-/* ---- Conversiones (16 / 24 bits ↔ Q31 ↔ 32 bits) ----------------------------------- */
+/* ---- Conversión de la entrada ------------------------------------------------------ */
 
 /* Una muestra de 24 bits empaquetada (3 bytes little endian) a Q31 (justificada a la izquierda). */
 static inline int32_t dsp_s24_a_q31(const uint8_t *p)
 {
 	return (int32_t)(((uint32_t)p[0] << 8) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 24));
-}
-
-/* Q31 a 24 bits empaquetados (se descartan los 8 bits bajos, sin redondeo). */
-static inline void dsp_q31_a_s24(int32_t x, uint8_t *p)
-{
-	const uint32_t u = (uint32_t)x;
-
-	p[0] = (uint8_t)(u >> 8);
-	p[1] = (uint8_t)(u >> 16);
-	p[2] = (uint8_t)(u >> 24);
-}
-
-/* `n` muestras de 16 bits a 24 bits empaquetados (x · 2^8): el tono de prueba y las pruebas. */
-static inline void dsp_s16_a_s24(const int16_t *x, size_t n, uint8_t *salida)
-{
-	for (size_t i = 0; i < n; i++) {
-		dsp_q31_a_s24((int32_t)((uint32_t)(int32_t)x[i] << 16), &salida[3u * i]);
-	}
-}
-
-static inline int32_t dsp_s16_a_q31(int16_t x)
-{
-	return (int32_t)((uint32_t)(int32_t)x << 16);
-}
-
-/* Q31 a 16 bits con redondeo al más cercano y saturación. */
-static inline int16_t dsp_q31_a_s16(int32_t x)
-{
-	int64_t r = ((int64_t)x + (1 << 15)) >> 16;
-
-	return (int16_t)(r > INT16_MAX ? INT16_MAX : r);
 }
 
 #endif /* CONSOLA_DSP_H_ */

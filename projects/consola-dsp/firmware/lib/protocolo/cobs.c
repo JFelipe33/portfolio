@@ -1,5 +1,6 @@
 /*
- * COBS: codificación por partes y decodificación de bloque (ver cobs.h).
+ * COBS: codificación por partes (ver cobs.h). La decodificación va por flujo, en
+ * protocolo.c (proto_dec_byte).
  */
 
 #include "protocolo/cobs.h"
@@ -75,44 +76,4 @@ size_t proto_cobs_cod_terminar(struct proto_cobs_cod *c)
 		cerrar_grupo(c);
 	}
 	return c->desborde ? 0u : c->pos;
-}
-
-size_t proto_cobs_codificar(const uint8_t *entrada, size_t n, uint8_t *salida, size_t cap)
-{
-	struct proto_cobs_cod c;
-
-	proto_cobs_cod_iniciar(&c, salida, cap);
-	proto_cobs_cod_agregar(&c, entrada, n);
-	return proto_cobs_cod_terminar(&c);
-}
-
-long proto_cobs_decodificar(const uint8_t *entrada, size_t n, uint8_t *salida, size_t cap)
-{
-	size_t i = 0;
-	size_t pos = 0;
-
-	if (n == 0u) {
-		return -1;
-	}
-	while (i < n) {
-		const uint8_t codigo = entrada[i++];
-
-		if (codigo == 0u) {
-			return -1;
-		}
-		for (uint8_t k = 1u; k < codigo; k++) {
-			if (i >= n || entrada[i] == 0u || pos >= cap) {
-				return -1;
-			}
-			salida[pos++] = entrada[i++];
-		}
-		/* Cero implícito al final de cada grupo corto, salvo el último. */
-		if (codigo < COBS_CODIGO_MAX && i < n) {
-			if (pos >= cap) {
-				return -1;
-			}
-			salida[pos++] = 0u;
-		}
-	}
-	return (long)pos;
 }

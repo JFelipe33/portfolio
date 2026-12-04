@@ -196,11 +196,6 @@ int enlace_usb_enviar(const uint8_t *datos, size_t n, k_timeout_t espera)
 	return err;
 }
 
-bool enlace_usb_conectado(void)
-{
-	return atomic_get(&activo) != 0;
-}
-
 /* ---- Peticiones de control del CDC ACM ----------------------------------------- */
 
 static struct net_buf *al_host(struct usbd_class_data *const c_data,

@@ -17,6 +17,5 @@ typedef void (*enlace_usb_rx_t)(const uint8_t *datos, size_t n);
 int enlace_usb_iniciar(enlace_usb_rx_t al_recibir);
 /* Envía hasta 1024 B al PC. Espera un hueco en la cola hasta 'espera'. */
 int enlace_usb_enviar(const uint8_t *datos, size_t n, k_timeout_t espera);
-bool enlace_usb_conectado(void);
 
 #endif

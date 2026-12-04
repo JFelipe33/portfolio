@@ -10,6 +10,7 @@
  */
 
 #include "comun/prueba.h"
+#include "comun/apoyo.h"
 #include "config/consola_config.h"
 #include "dsp/dsp.h"
 #include "pcm24.h"
@@ -104,16 +105,16 @@ static int64_t identidad_esperada(int16_t x)
 PRUEBA(dsp, conversiones_16_bits)
 {
 	for (int32_t x = INT16_MIN; x <= INT16_MAX; x++) {
-		int32_t q = dsp_s16_a_q31((int16_t)x);
+		int32_t q = s16_a_q31((int16_t)x);
 
 		VERIFICAR_IGUAL(q, (int64_t)x * 65536);
-		VERIFICAR_IGUAL(dsp_q31_a_s16(q), x);
+		VERIFICAR_IGUAL(q31_a_s16(q), x);
 	}
-	VERIFICAR_IGUAL(dsp_q31_a_s16(INT32_MAX), INT16_MAX);
-	VERIFICAR_IGUAL(dsp_q31_a_s16(INT32_MIN), INT16_MIN);
+	VERIFICAR_IGUAL(q31_a_s16(INT32_MAX), INT16_MAX);
+	VERIFICAR_IGUAL(q31_a_s16(INT32_MIN), INT16_MIN);
 	/* Medio LSB de 16 bits redondea hacia arriba. */
-	VERIFICAR_IGUAL(dsp_q31_a_s16(0x8000), 1);
-	VERIFICAR_IGUAL(dsp_q31_a_s16(0x7FFF), 0);
+	VERIFICAR_IGUAL(q31_a_s16(0x8000), 1);
+	VERIFICAR_IGUAL(q31_a_s16(0x7FFF), 0);
 }
 
 PRUEBA(dsp, plano_a_volumen_maximo_es_transparente)
@@ -170,7 +171,7 @@ PRUEBA(dsp, entrada_de_24_bits)
 
 	/* Ida y vuelta exacta y extensión de signo. */
 	for (int32_t v = -(1 << 23); v < (1 << 23); v += 4099) {
-		dsp_q31_a_s24((int32_t)((uint32_t)v << 8), m);
+		q31_a_s24((int32_t)((uint32_t)v << 8), m);
 		VERIFICAR_IGUAL(dsp_s24_a_q31(m), (int32_t)((uint32_t)v << 8));
 	}
 	/* Los 8 bits bajos de la entrada llegan a la salida: plano, volumen 100 %. */
@@ -180,7 +181,7 @@ PRUEBA(dsp, entrada_de_24_bits)
 		for (unsigned int i = 0; i < N * C; i++) {
 			const int32_t v = (int32_t)(i * 2654435761u % 16000000u) - 8000000;
 
-			dsp_q31_a_s24((int32_t)((uint32_t)v << 8), &e24[3u * i]);
+			q31_a_s24((int32_t)((uint32_t)v << 8), &e24[3u * i]);
 		}
 		dsp_procesar_bloque(&st, &banco, e24, salida);
 	}
@@ -287,7 +288,7 @@ PRUEBA(dsp, rampa_de_volumen_sin_saltos)
 		for (unsigned int c = 0; c < C; c++) {
 			verificar_rampa_lineal(c);
 			/* La rampa llega exactamente al objetivo en la última muestra. */
-			const int32_t pre = (int32_t)(((int64_t)dsp_s16_a_q31(16384) * banco.preamp +
+			const int32_t pre = (int32_t)(((int64_t)s16_a_q31(16384) * banco.preamp +
 							((int64_t)1 << 30)) >>
 						       31);
 

@@ -69,11 +69,6 @@ uint32_t consola_rb_libres(const struct consola_rb *rb)
 	return rb->capacidad - consola_rb_ocupados(rb);
 }
 
-uint32_t consola_rb_bytes_libres(const struct consola_rb *rb)
-{
-	return consola_rb_libres(rb) * rb->bytes_por_bloque;
-}
-
 uint32_t consola_rb_total_escritos(const struct consola_rb *rb)
 {
 	return atomic_load_explicit(&rb->escritos, memory_order_acquire);
@@ -123,25 +118,6 @@ int consola_rb_confirmar(struct consola_rb *rb)
 	return 0;
 }
 
-uint32_t consola_rb_escribir(struct consola_rb *rb, const void *bloques, uint32_t n)
-{
-	const uint8_t *origen = bloques;
-	uint32_t hechos = 0u;
-
-	while (hechos < n) {
-		void *destino = consola_rb_reservar(rb);
-
-		if (destino == NULL) {
-			break;
-		}
-		memcpy(destino, origen + (size_t)hechos * rb->bytes_por_bloque,
-		       rb->bytes_por_bloque);
-		(void)consola_rb_confirmar(rb);
-		hechos++;
-	}
-	return hechos;
-}
-
 /* ---- Consumidor ------------------------------------------------------------------ */
 
 CONSOLA_RUTA_DURA static bool hay_datos(const struct consola_rb *rb)
@@ -169,23 +145,4 @@ CONSOLA_RUTA_DURA int consola_rb_liberar(struct consola_rb *rb)
 	/* release: terminamos de leer la ranura antes de devolverla al productor. */
 	atomic_store_explicit(&rb->leidos, l + 1u, memory_order_release);
 	return 0;
-}
-
-uint32_t consola_rb_leer(struct consola_rb *rb, void *destino, uint32_t n)
-{
-	uint8_t *dst = destino;
-	uint32_t hechos = 0u;
-
-	while (hechos < n) {
-		const void *origen = consola_rb_mirar(rb);
-
-		if (origen == NULL) {
-			break;
-		}
-		memcpy(dst + (size_t)hechos * rb->bytes_por_bloque, origen,
-		       rb->bytes_por_bloque);
-		(void)consola_rb_liberar(rb);
-		hechos++;
-	}
-	return hechos;
 }

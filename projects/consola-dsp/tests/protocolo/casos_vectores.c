@@ -13,6 +13,8 @@
  */
 
 #include "comun/prueba.h"
+#include "comun/apoyo.h"
+#include "modelo_pc.h"
 #include "protocolo/cobs.h"
 #include "protocolo/crc16.h"
 #include "protocolo/creditos.h"
@@ -219,35 +221,23 @@ PRUEBA(protocolo_vectores, crc16)
 
 PRUEBA(protocolo_vectores, cobs)
 {
-	static uint8_t dec[4096];
-
 	VERIFICAR(N_ELEM(vec_cobs_casos) > 0u);
 	for (size_t i = 0; i < N_ELEM(vec_cobs_casos); i++) {
 		const struct vec_cobs *v = &vec_cobs_casos[i];
 		uint8_t *justo;
 
-		VERIFICAR(v->n_salida <= sizeof(salida) && v->n_entrada <= sizeof(dec));
-		if (v->n_salida > sizeof(salida) || v->n_entrada > sizeof(dec)) {
+		VERIFICAR(v->n_salida <= sizeof(salida));
+		if (v->n_salida > sizeof(salida)) {
 			continue;
 		}
 		/* Capacidad exacta, al final del arreglo: ASan vería un byte de más. */
 		justo = salida + sizeof(salida) - v->n_salida;
-		VERIFICAR_IGUAL(proto_cobs_codificar(v->entrada, v->n_entrada, justo, v->n_salida),
+		VERIFICAR_IGUAL(cobs_codificar(v->entrada, v->n_entrada, justo, v->n_salida),
 				v->n_salida);
 		VERIFICAR(memcmp(justo, v->salida, v->n_salida) == 0);
-		VERIFICAR_IGUAL(proto_cobs_codificar(v->entrada, v->n_entrada, justo + 1,
+		VERIFICAR_IGUAL(cobs_codificar(v->entrada, v->n_entrada, justo + 1,
 						     v->n_salida - 1u),
 				0u);
-		VERIFICAR_IGUAL(proto_cobs_decodificar(v->salida, v->n_salida,
-						       dec + sizeof(dec) - v->n_entrada, v->n_entrada),
-				v->n_entrada);
-		VERIFICAR(memcmp(dec + sizeof(dec) - v->n_entrada, v->entrada, v->n_entrada) == 0);
-		if (v->n_entrada > 0u) {
-			VERIFICAR_IGUAL(proto_cobs_decodificar(v->salida, v->n_salida,
-							       dec + sizeof(dec) - v->n_entrada + 1u,
-							       v->n_entrada - 1u),
-					-1);
-		}
 	}
 }
 
@@ -277,7 +267,7 @@ PRUEBA(protocolo_vectores, mensajes_validos_codificar)
 		VERIFICAR_IGUAL(v->n_campos, campos_del_tipo(v->codigo));
 		if (v->codigo == PROTO_AUDIO) {
 			VERIFICAR_IGUAL(v->n_muestras, N_ELEM(muestras));
-			proto_pcm_a_bytes(v->muestras, v->n_muestras, pcm);
+			pcm_a_bytes(v->muestras, v->n_muestras, pcm);
 			m.u.audio.pcm = pcm;
 		}
 		VERIFICAR_IGUAL(proto_codificar(&m, justo, v->n_trama), v->n_trama);
@@ -313,7 +303,7 @@ PRUEBA(protocolo_vectores, mensajes_validos_decodificar)
 			}
 		}
 		if (v->codigo == PROTO_AUDIO) {
-			proto_bytes_a_pcm(m.u.audio.pcm, N_ELEM(muestras), muestras);
+			bytes_a_pcm(m.u.audio.pcm, N_ELEM(muestras), muestras);
 			VERIFICAR(memcmp(muestras, v->muestras, sizeof(muestras)) == 0);
 		}
 		VERIFICAR_IGUAL(d.errores.cobs + d.errores.crc + d.errores.longitud +
@@ -416,10 +406,10 @@ PRUEBA(protocolo_vectores, flujos)
 
 PRUEBA(protocolo_vectores, creditos)
 {
-	static struct proto_cred_pc pc;
+	static struct modelo_pc pc;
 
 	VERIFICAR_IGUAL(VEC_CRED_BYTES_AUDIO, CONSOLA_BYTES_POR_BLOQUE);
-	VERIFICAR_IGUAL(VEC_CRED_HISTORIA, PROTO_CRED_HISTORIA);
+	VERIFICAR_IGUAL(VEC_CRED_HISTORIA, MODELO_PC_HISTORIA);
 	VERIFICAR(N_ELEM(vec_creditos) > 0u);
 	for (size_t i = 0; i < N_ELEM(vec_creditos); i++) {
 		const struct vec_cred_escenario *e = &vec_creditos[i];
@@ -430,21 +420,21 @@ PRUEBA(protocolo_vectores, creditos)
 
 			switch (ev->op) {
 			case VEC_INICIAR:
-				proto_cred_pc_iniciar(&pc, ev->a, ev->b);
+				modelo_pc_iniciar(&pc, ev->a, ev->b);
 				break;
 			case VEC_ENVIADA:
-				proto_cred_pc_enviada(&pc, (uint16_t)ev->a, ev->b);
+				modelo_pc_enviada(&pc, (uint16_t)ev->a, ev->b);
 				break;
 			case VEC_CREDITO:
 				c.sesion = ev->a;
 				c.limite = ev->b;
 				c.recibidos = ev->c;
 				c.ultima_seq = (uint16_t)ev->d;
-				VERIFICAR_IGUAL(proto_cred_pc_recibir(&pc, &c), ev->sincronizado != 0);
+				VERIFICAR_IGUAL(modelo_pc_recibir(&pc, &c), ev->sincronizado != 0);
 				break;
 			}
 			VERIFICAR_IGUAL(pc.sincronizado, ev->sincronizado != 0);
-			VERIFICAR_IGUAL(proto_cred_pc_disponible(&pc), ev->disponible);
+			VERIFICAR_IGUAL(modelo_pc_disponible(&pc), ev->disponible);
 		}
 	}
 }

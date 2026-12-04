@@ -20,6 +20,8 @@
  */
 
 #include "comun/prueba.h"
+#include "comun/apoyo.h"
+#include "modelo_pc.h"
 #include "config/consola_config.h"
 #include "protocolo/cobs.h"
 #include "protocolo/crc16.h"
@@ -121,11 +123,12 @@ static void llenar_azar(uint8_t *d, size_t n)
 	}
 }
 
-PRUEBA(protocolo, cobs_ida_y_vuelta)
+/* El codificador nunca deja un 0x00, respeta la cota y la capacidad exacta. La ida y
+ * vuelta la cubren las tramas, que se decodifican por flujo (ida_y_vuelta_todos_los_mensajes). */
+PRUEBA(protocolo, cobs_codificador)
 {
 	static uint8_t entrada[2000];
 	static uint8_t cod[PROTO_COBS_MAX(2000u)];
-	static uint8_t dec_buf[2000];
 
 	semilla = 0xC0B5u;
 	for (int i = 0; i < 5000; i++) {
@@ -133,59 +136,14 @@ PRUEBA(protocolo, cobs_ida_y_vuelta)
 		size_t m;
 
 		llenar_azar(entrada, n);
-		m = proto_cobs_codificar(entrada, n, cod, sizeof(cod));
+		m = cobs_codificar(entrada, n, cod, sizeof(cod));
 		VERIFICAR(m >= n + 1u && m <= PROTO_COBS_MAX(n));
 		VERIFICAR(memchr(cod, 0, m) == NULL);
 		/* Uno menos de capacidad y la capacidad exacta, al final del arreglo (en ese
 		 * orden: el intento fallido deja bytes escritos). */
-		VERIFICAR_IGUAL(proto_cobs_codificar(entrada, n, cod + sizeof(cod) - m + 1u, m - 1u),
+		VERIFICAR_IGUAL(cobs_codificar(entrada, n, cod + sizeof(cod) - m + 1u, m - 1u),
 				0u);
-		VERIFICAR_IGUAL(proto_cobs_codificar(entrada, n, cod + sizeof(cod) - m, m), m);
-		VERIFICAR_IGUAL(proto_cobs_decodificar(cod + sizeof(cod) - m, m,
-						       dec_buf + sizeof(dec_buf) - n, n),
-				(long)n);
-		VERIFICAR(memcmp(dec_buf + sizeof(dec_buf) - n, entrada, n) == 0);
-	}
-}
-
-PRUEBA(protocolo, cobs_invalido)
-{
-	static const uint8_t con_cero[] = {0x03, 0x11, 0x00};
-	static const uint8_t cortado[] = {0x05, 0x11, 0x22};
-	static const uint8_t codigo_cero[] = {0x00};
-	static uint8_t basura[3000];
-	static uint8_t out[3000];
-
-	VERIFICAR_IGUAL(proto_cobs_decodificar(con_cero, sizeof(con_cero), out, sizeof(out)), -1);
-	VERIFICAR_IGUAL(proto_cobs_decodificar(cortado, sizeof(cortado), out, sizeof(out)), -1);
-	VERIFICAR_IGUAL(proto_cobs_decodificar(codigo_cero, 1, out, sizeof(out)), -1);
-	VERIFICAR_IGUAL(proto_cobs_decodificar(cortado, 0, out, sizeof(out)), -1);
-	/* La forma no canónica con 0x01 tras un grupo de 254 da los mismos datos. */
-	{
-		static uint8_t largo[256];
-		static uint8_t datos[254];
-
-		largo[0] = 0xFFu;
-		for (int k = 0; k < 254; k++) {
-			largo[1 + k] = (uint8_t)(k + 1);
-		}
-		largo[255] = 0x01u;
-		VERIFICAR_IGUAL(proto_cobs_decodificar(largo, 256, datos, sizeof(datos)), 254);
-		VERIFICAR_IGUAL(proto_cobs_decodificar(largo, 255, datos, sizeof(datos)), 254);
-		VERIFICAR_IGUAL(proto_cobs_codificar(datos, 254, largo, sizeof(largo)), 255u);
-	}
-	/* Basura: nunca se sale del búfer de salida, que va con capacidad al azar. */
-	semilla = 0xBA5Au;
-	for (int i = 0; i < 20000; i++) {
-		const size_t n = entre(0, sizeof(basura));
-		const size_t cap = entre(0, sizeof(out));
-		long r;
-
-		for (size_t k = 0; k < n; k++) {
-			basura[k] = (uint8_t)azar();
-		}
-		r = proto_cobs_decodificar(basura + sizeof(basura) - n, n, out + sizeof(out) - cap, cap);
-		VERIFICAR(r >= -1 && r <= (long)cap);
+		VERIFICAR_IGUAL(cobs_codificar(entrada, n, cod + sizeof(cod) - m, m), m);
 	}
 }
 
@@ -800,21 +758,21 @@ PRUEBA(protocolo, creditos_limite_de_la_placa)
 	VERIFICAR_IGUAL(c.ultima_seq, 33u);
 	VERIFICAR_IGUAL(proto_cred_diferencia(c.limite, c.recibidos), (int32_t)CONSOLA_BUFER_BYTES);
 	for (int i = 0; i < 10; i++) {
-		VERIFICAR_IGUAL(consola_rb_escribir(&rb, pcm, 1u), 1u);
+		VERIFICAR_IGUAL(rb_escribir(&rb, pcm, 1u), 1u);
 	}
 	proto_credito_placa(&rb, 7u, 34u, &c);
 	VERIFICAR_IGUAL(c.recibidos, (uint32_t)((inicio + 10u) * (uint32_t)BLQ));
 	VERIFICAR(c.recibidos < (uint32_t)(inicio * (uint32_t)BLQ)); /* el de bytes dio la vuelta */
 	VERIFICAR_IGUAL(proto_cred_diferencia(c.limite, c.recibidos),
 			(int32_t)((CONSOLA_BUFER_BLOQUES - 10u) * BLQ));
-	VERIFICAR_IGUAL(consola_rb_leer(&rb, pcm, 1u), 1u);
+	VERIFICAR_IGUAL(rb_leer(&rb, pcm, 1u), 1u);
 	proto_credito_placa(&rb, 7u, 34u, &c);
 	VERIFICAR_IGUAL(proto_cred_diferencia(c.limite, c.recibidos),
 			(int32_t)((CONSOLA_BUFER_BLOQUES - 9u) * BLQ));
 	/* También cuando da la vuelta el contador de bloques. */
 	VERIFICAR_IGUAL(consola_rb_iniciar_en(&rb, memoria, CONSOLA_BUFER_BLOQUES, BLQ, 0xFFFFFFFEu), 0);
 	for (int i = 0; i < 5; i++) {
-		VERIFICAR_IGUAL(consola_rb_escribir(&rb, pcm, 1u), 1u);
+		VERIFICAR_IGUAL(rb_escribir(&rb, pcm, 1u), 1u);
 	}
 	proto_credito_placa(&rb, 1u, 0u, &c);
 	VERIFICAR_IGUAL(proto_cred_diferencia(c.limite, c.recibidos),
@@ -890,7 +848,7 @@ static struct resultado_modelo modelo(uint32_t pasos, uint32_t contador_placa,
 {
 	static uint8_t memoria[CONSOLA_BUFER_BYTES];
 	static struct consola_rb rb;
-	static struct proto_cred_pc pc;
+	static struct modelo_pc pc;
 	static struct proto_decodificador d;
 	struct resultado_modelo r = {0};
 	uint32_t sesion_placa = 0;
@@ -908,7 +866,7 @@ static struct resultado_modelo modelo(uint32_t pasos, uint32_t contador_placa,
 					      contador_placa),
 			0);
 	VERIFICAR_IGUAL(proto_dec_iniciar(&d, buf_trama, sizeof(buf_trama)), 0);
-	proto_cred_pc_iniciar(&pc, sesion_pc, enviados_pc);
+	modelo_pc_iniciar(&pc, sesion_pc, enviados_pc);
 
 	for (uint32_t ahora = 0; ahora < pasos; ahora++) {
 		struct en_vuelo *e;
@@ -921,7 +879,7 @@ static struct resultado_modelo modelo(uint32_t pasos, uint32_t contador_placa,
 					if (ingenuo) {
 						saldo_ingenuo += (uint32_t)proto_cred_diferencia(
 							leido.u.credito.limite, leido.u.credito.recibidos);
-					} else if (!proto_cred_pc_recibir(&pc, &leido.u.credito) &&
+					} else if (!modelo_pc_recibir(&pc, &leido.u.credito) &&
 						   leido.u.credito.sesion != pc.sesion) {
 						conectar_pendiente = true;
 					}
@@ -931,7 +889,7 @@ static struct resultado_modelo modelo(uint32_t pasos, uint32_t contador_placa,
 		if (!ingenuo && entre(0, 2999) == 0) {
 			/* El PC se reinicia: sesión nueva, contador cualquiera. */
 			sesion_pc++;
-			proto_cred_pc_iniciar(&pc, sesion_pc, azar());
+			modelo_pc_iniciar(&pc, sesion_pc, azar());
 			conectar_pendiente = true;
 			r.reinicios++;
 		}
@@ -940,12 +898,12 @@ static struct resultado_modelo modelo(uint32_t pasos, uint32_t contador_placa,
 			e->tipo = PROTO_CONECTAR;
 			e->seq = seq_pc;
 			e->sesion = pc.sesion;
-			proto_cred_pc_enviada(&pc, seq_pc++, 0);
+			modelo_pc_enviada(&pc, seq_pc++, 0);
 			conectar_pendiente = false; /* si se pierde, la sesión distinta lo repite */
 		}
 		for (int k = 0; k < 4; k++) {
 			const bool puede = ingenuo ? saldo_ingenuo >= BLQ
-						   : proto_cred_pc_disponible(&pc) >= BLQ;
+						   : modelo_pc_disponible(&pc) >= BLQ;
 
 			if (!puede) {
 				break;
@@ -956,7 +914,7 @@ static struct resultado_modelo modelo(uint32_t pasos, uint32_t contador_placa,
 			if (ingenuo) {
 				saldo_ingenuo -= BLQ;
 			}
-			proto_cred_pc_enviada(&pc, seq_pc++, BLQ);
+			modelo_pc_enviada(&pc, seq_pc++, BLQ);
 		}
 
 		/* ---- Placa: procesa lo que llegó (se pierde el 2 %). ---- */
@@ -967,7 +925,7 @@ static struct resultado_modelo modelo(uint32_t pasos, uint32_t contador_placa,
 			ultima_seq = e->seq;
 			if (e->tipo == PROTO_CONECTAR) {
 				sesion_placa = e->sesion;
-			} else if (consola_rb_escribir(&rb, pcm, 1u) != 1u) {
+			} else if (rb_escribir(&rb, pcm, 1u) != 1u) {
 				r.desbordes++;
 			}
 			VERIFICAR(consola_rb_ocupados(&rb) <= CONSOLA_BUFER_BLOQUES);
@@ -977,7 +935,7 @@ static struct resultado_modelo modelo(uint32_t pasos, uint32_t contador_placa,
 			pausa--;
 		} else if (entre(0, 499) == 0) {
 			pausa = entre(10, 60);
-		} else if (consola_rb_leer(&rb, pcm, 1u) == 1u) {
+		} else if (rb_leer(&rb, pcm, 1u) == 1u) {
 			r.consumidos++;
 		} else {
 			r.vacios++;

@@ -204,7 +204,6 @@ static CONSOLA_EN_LINEA void interp_paso(struct interp *ip, uint32_t j, int32_t 
 	}
 }
 
-#define COEF_UNO DSP_Q30_UNO
 CONSOLA_RUTA_DURA void dsp_procesar_bloque(struct dsp_estado *st, const struct dsp_banco *banco,
 					   const uint8_t *entrada, int32_t *salida)
 {

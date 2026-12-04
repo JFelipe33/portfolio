@@ -24,7 +24,4 @@ enum consola_ipm_id {
 	CONSOLA_IPM_ALARMA = 0x81, /* el audio contó un vacío del búfer: despierta al supervisor */
 };
 
-/* Carga de cada aviso: un uint32_t con el valor nuevo (solo diagnóstico). */
-#define CONSOLA_IPM_CARGA_BYTES 4
-
 #endif /* CONSOLA_IPM_H_ */

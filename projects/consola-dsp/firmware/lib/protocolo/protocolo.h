@@ -235,9 +235,6 @@ size_t proto_codificar(const struct proto_msg *m, uint8_t *salida, size_t cap);
 size_t proto_trama_codificar(uint8_t tipo, uint16_t seq, const uint8_t *carga, size_t n,
 			     uint8_t *salida, size_t cap);
 
-/* Muestras de 24 bits (int32 en −2^23 … 2^23 − 1) intercaladas a 3 bytes little endian, y al revés. */
-void proto_pcm_a_bytes(const int32_t *muestras, size_t n, uint8_t *bytes);
-void proto_bytes_a_pcm(const uint8_t *bytes, size_t n, int32_t *muestras);
 
 /* ---- Decodificación por flujo de bytes ----------------------------------------- */
 

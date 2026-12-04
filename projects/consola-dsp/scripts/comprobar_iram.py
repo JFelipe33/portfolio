@@ -29,7 +29,7 @@ RUTA_DURA = [
     "ciclo_bloque",
 ]
 # Obligatorias solo si su opción está activa en el .config de la imagen (al lado del ELF).
-CONDICIONALES = {"gen_tono_bloque": "CONFIG_CONSOLA_GENERADOR"}
+CONDICIONALES = {"gen_tono_bloque24": "CONFIG_CONSOLA_GENERADOR"}
 SUELTAS = re.compile(r"^(biquad|pin_set)\b")
 # Funciones que la ruta dura alcanza con l32r + callx (llamada larga) y pueden quedar
 # en la flash porque solo corren fuera del bloque periódico:

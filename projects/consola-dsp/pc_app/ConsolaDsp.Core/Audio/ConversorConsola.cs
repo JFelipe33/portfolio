@@ -135,9 +135,6 @@ public sealed class ConversorConsola : Enlace.IFuenteBloques, IDisposable
     public static int A24Bits(float x) =>
         (int)Math.Clamp(Math.Round((double)x * Config.EscalaMuestra), MensajeAudio.Minimo, MensajeAudio.Maximo);
 
-    /// <summary>Redondeo a 16 bits con saturación; ±1,0 equivale a ±32768.</summary>
-    public static short A16Bits(float x) => (short)Math.Clamp(Math.Round(x * 32768.0), short.MinValue, short.MaxValue);
-
     /// <summary>
     /// Mono: se duplica. Estéreo: igual. Más canales (orden WAVE: FL, FR, FC, LFE, ...):
     /// el centro va a los dos lados a −3 dB, el LFE se descarta y el resto alterna

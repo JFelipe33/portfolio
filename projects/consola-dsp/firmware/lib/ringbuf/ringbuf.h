@@ -77,9 +77,6 @@ int consola_rb_iniciar_en(struct consola_rb *rb, void *memoria, uint32_t capacid
 uint32_t consola_rb_ocupados(const struct consola_rb *rb);
 /* Bloques que el productor puede escribir sin pisar nada (cota inferior si es un tercero). */
 uint32_t consola_rb_libres(const struct consola_rb *rb);
-/* Bytes libres ahora (diagnóstico). El CREDITO no usa esto: ignora los bytes en
- * tránsito; usa el límite acumulado de proto_credito_placa(). */
-uint32_t consola_rb_bytes_libres(const struct consola_rb *rb);
 /* Contadores monótonos (dan la vuelta en 2^32). */
 uint32_t consola_rb_total_escritos(const struct consola_rb *rb);
 uint32_t consola_rb_total_leidos(const struct consola_rb *rb);
@@ -93,11 +90,6 @@ uint32_t consola_rb_total_leidos(const struct consola_rb *rb);
 void *consola_rb_reservar(struct consola_rb *rb);
 /* Publica el bloque reservado. Devuelve 0, o -1 si no había ranura libre. */
 int consola_rb_confirmar(struct consola_rb *rb);
-/*
- * Copia hasta `n` bloques contiguos de `bloques`. Devuelve cuántos copió: menos que
- * `n` si no había espacio para todos (escritura parcial).
- */
-uint32_t consola_rb_escribir(struct consola_rb *rb, const void *bloques, uint32_t n);
 
 /* ---- Consumidor -------------------------------------------------------------- */
 
@@ -108,10 +100,5 @@ uint32_t consola_rb_escribir(struct consola_rb *rb, const void *bloques, uint32_
 const void *consola_rb_mirar(struct consola_rb *rb);
 /* Libera el bloque mirado. Devuelve 0, o -1 si el búfer estaba vacío. */
 int consola_rb_liberar(struct consola_rb *rb);
-/*
- * Copia hasta `n` bloques en `destino`. Devuelve cuántos copió: menos que `n` si no
- * había tantos (lectura parcial).
- */
-uint32_t consola_rb_leer(struct consola_rb *rb, void *destino, uint32_t n);
 
 #endif /* CONSOLA_RINGBUF_H_ */
