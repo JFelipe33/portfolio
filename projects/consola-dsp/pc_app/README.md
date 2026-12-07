@@ -15,7 +15,7 @@ En WSL: `python scripts/verificar_todo.py --solo dotnet`. La ventana solo se com
 
 ## Uso en Windows
 
-Windows solo necesita el *.NET 8 Desktop Runtime*. La publicación se realiza desde WSL:
+Windows solo necesita el *.NET 8 Desktop Runtime*. La publicamos desde WSL:
 
 ```sh
 cd pc_app
@@ -25,11 +25,11 @@ dotnet publish ConsolaDsp.App -c Release -r win-x64 --self-contained false \
 
 Luego, en Windows:
 
-1. Conectar el cable al conector **USB** de la placa y abrir `ConsolaDsp.exe`. El puerto se selecciona automáticamente (la aplicación busca la placa por su VID `2FE3` y PID `00D5`). Luego, pulsar **Conectar**.
-2. Pulsar **Carpeta…** y elegir la carpeta de música: todas sus canciones aparecen en la lista. **Agregar canciones** permite añadir archivos sueltos.
-3. Elegir una canción para iniciar la reproducción. Al terminar continúa la siguiente.
-4. Ajustar el ecualizador con las perillas o arrastrando los puntos de la curva.
-5. Pausar la reproducción antes de guardar un preset del usuario.
+1. Conectamos el cable al conector **USB** de la placa y abrimos `ConsolaDsp.exe`. El puerto se selecciona automáticamente (la aplicación busca la placa por su VID `2FE3` y PID `00D5`). Luego pulsamos **Conectar**.
+2. Pulsamos **Carpeta…** y elegimos la carpeta de música: todas sus canciones aparecen en la lista. Con **Agregar canciones** añadimos archivos sueltos.
+3. Elegimos una canción para iniciar la reproducción. Al terminar continúa la siguiente.
+4. Ajustamos el ecualizador con las perillas o arrastrando los puntos de la curva.
+5. Pausamos la reproducción antes de guardar un preset del usuario.
 
 La aplicación recuerda sus ajustes en `%APPDATA%\ConsolaDsp\ajustes.json`.
 

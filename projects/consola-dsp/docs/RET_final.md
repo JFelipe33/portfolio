@@ -3,7 +3,7 @@
 **Equipo:** Juan Felipe Pachon Restrepo · Rafael Ricardo Torres Choperena
 **Placa:** ESP32-S3 DevKitC-1 N16R8 (Zephyr, un programa por núcleo) + DAC PCM5102A
 
-Las medidas se tomaron con el Analog Discovery 2. Cada tarea activa un pin al empezar y lo desactiva al terminar, de modo que el ancho del pulso corresponde a su tiempo de ejecución. Todos los tiempos se expresan en milisegundos.
+Tomamos las medidas con el Analog Discovery 2. Hicimos que cada tarea active un pin al empezar y lo desactive al terminar, de modo que el ancho del pulso es su tiempo de ejecución. Expresamos todos los tiempos en milisegundos.
 
 ## 1. Requisitos (EARS) y task set
 
@@ -21,7 +21,7 @@ Las medidas se tomaron con el Analog Discovery 2. Cada tarea activa un pin al em
 
 ### Task set con los C_i medidos
 
-| Tarea | Núcleo | Prio. | Req. | Tipo | T | D | C_i medido | Método de medición |
+| Tarea | Núcleo | Prio. | Req. | Tipo | T | D | C_i medido | Cómo lo medimos |
 |---|---|---|---|---|---|---|---|---|
 | `audio` | APPCPU | 2 | REQ-01, 04, 05 | Duro | 10 | 10 | 5,709 | ancho máximo de DIO 0 |
 | Aviso IPM (`ipm_rx`) | APPCPU | isr | REQ-02, 04 | Firme | 5 | 5 | 0,001 | ancho máximo de DIO 1 |
@@ -30,9 +30,9 @@ Las medidas se tomaron con el Analog Discovery 2. Cada tarea activa un pin al em
 | `coef` | PROCPU | 4 | REQ-02, 03 | Firme | 3,333 | 8 | 0,729 | ancho máximo de DIO 3 moviendo perillas |
 | `enlace_tx` | PROCPU | 5 | REQ-07 | Firme | 10 | 10 | 0,592 | ancho máximo de DIO 4, dos tramas por periodo (2 × 0,296) |
 
-Los C_i son los máximos en registros de 60 s a 1 MHz, con audio a 96 kHz y las perillas moviéndose.
+Los C_i son los máximos que medimos en registros de 60 s a 1 MHz, con audio a 96 kHz y las perillas moviéndose.
 
-Tareas cortas incluidas en el análisis, con C estimado:
+También incluimos en el análisis las tareas cortas, con C estimado:
 
 | Núcleo | Tarea (C / T) |
 |---|---|
@@ -48,14 +48,14 @@ Tareas cortas incluidas en el análisis, con C estimado:
 ### ADR-001 — Arquitectura del nodo: dos núcleos, cada uno con su tarea
 
 - **Contexto:** el audio tiene un plazo duro de 10 ms por bloque y comparte la placa con el enlace USB, el cálculo de filtros y los presets en flash.
-- **Decisión:** se utilizan los dos núcleos, cada uno con su propia imagen de Zephyr (AMP). El APPCPU se dedica exclusivamente al audio, y su ruta dura se ejecuta desde la RAM interna: 41 funciones verificadas con `comprobar_iram.py`, incluida la ISR que recarga el I2S. El PROCPU atiende las demás funciones mediante hilos con prioridades. Los núcleos se comunican por memoria compartida y avisos IPM.
-- **Justificación:** en el laboratorio, un lazo periódico que compartía núcleo con carga llegó a 10,5 µs de jitter; solo en el APPCPU y en RAM, a 0,25 µs. En la placa, cuando las funciones de recarga del GDMA estaban en flash, se escuchaban microcortes al mover las perillas, porque los dos núcleos comparten la caché y el FIFO del I2S solo almacena unos 83 µs de audio. Al trasladar esas funciones a la RAM interna, los microcortes desaparecieron y el periodo varió ±3 µs.
+- **Decisión:** usamos los dos núcleos, cada uno con su propia imagen de Zephyr (AMP). Dedicamos el APPCPU exclusivamente al audio y ejecutamos su ruta dura desde la RAM interna: verificamos 41 funciones con `comprobar_iram.py`, incluida la ISR que recarga el I2S. El PROCPU atiende las demás funciones mediante hilos con prioridades. Los núcleos se comunican por memoria compartida y avisos IPM.
+- **Justificación:** en el laboratorio, un lazo periódico que compartía núcleo con carga llegó a 10,5 µs de jitter; solo en el APPCPU y en RAM, a 0,25 µs. En la placa, cuando las funciones de recarga del GDMA estaban en flash, escuchábamos microcortes al mover las perillas, porque los dos núcleos comparten la caché y el FIFO del I2S solo almacena unos 83 µs de audio. Trasladamos esas funciones a la RAM interna, los microcortes desaparecieron y medimos una variación del periodo de ±3 µs.
 - **Estado:** aceptada.
 
 ### ADR-002 — Política de candados entre prioridades
 
 - **Contexto:** varias tareas comparten datos: el búfer de audio (PROCPU escribe, APPCPU lee), los filtros (`coef` escribe, `audio` lee) y contadores dentro del PROCPU.
-- **Decisión:** no se utilizan candados entre núcleos. El búfer es de un solo escritor y un solo lector con barreras de memoria, y los filtros usan tres bancos: el APPCPU avisa cuál está usando y el PROCPU siempre escribe en otro. Dentro del PROCPU solo se utilizan spinlocks cortos y nunca un `k_sem` como candado.
+- **Decisión:** no usamos candados entre núcleos. El búfer es de un solo escritor y un solo lector con barreras de memoria, y los filtros usan tres bancos: el APPCPU avisa cuál está usando y el PROCPU siempre escribe en otro. Dentro del PROCPU solo usamos spinlocks cortos y nunca un `k_sem` como candado.
 - **Justificación:** sin candados entre núcleos no hay inversión de prioridad entre ellos. Dentro del PROCPU el bloqueo está acotado: el spinlock más largo copia una transferencia USB dentro de `al_recibir` (≤ 0,029 ms) y solo puede retrasar a las interrupciones. El bloqueo de los hilos se limita a los spinlocks de los hilos de menor prioridad: B = 0,003 ms (estimado).
 - **Estado:** aceptada.
 
@@ -63,14 +63,14 @@ Tareas cortas incluidas en el análisis, con C estimado:
 
 - **Contexto:** SILENCIO es la orden con la que el usuario silencia la salida. Su atención no debe depender de la cola de cambios ni del cálculo de filtros.
 - **Decisión:** `enlace_rx` atiende la orden SILENCIO en cuanto decodifica la trama: escribe la marca en la memoria compartida y avisa al APPCPU. El hilo de audio lee la marca al empezar cada bloque y baja el volumen a cero con una rampa dentro de ese bloque, lo que evita ruidos en la salida.
-- **Justificación:** el peor caso calculado es 11,58 ms (latencia del USB 1 + R de `enlace_rx` 0,58 + hasta un bloque de espera 10), frente a un plazo de 15 ms. Por el camino de los filtros se sumaría el R de `coef` (1,31 ms) y la orden dependería de que ese hilo avanzara.
+- **Justificación:** el peor caso que calculamos es 11,58 ms (latencia del USB 1 + R de `enlace_rx` 0,58 + hasta un bloque de espera 10), frente a un plazo de 15 ms. Por el camino de los filtros se sumaría el R de `coef` (1,31 ms) y la orden dependería de que ese hilo avanzara.
 - **Estado:** aceptada.
 
 ### ADR-006 — Estado seguro: silencio garantizado por el watchdog
 
 - **Contexto:** si el software del audio deja de responder, la salida no puede quedar en un estado desconocido. El estado seguro es el silencio y no puede depender del software que falló.
-- **Decisión:** solo el hilo de audio alimenta el watchdog de hardware (MWDT de TIMG0), y solo después de entregar un bloque al I2S; nunca un temporizador. Si pasan 30 ms sin alimentarlo, el hardware reinicia el chip. Sin reloj de I2S, el PCM5102A silencia su salida por sí mismo.
-- **Justificación:** 30 ms son tres bloques. Entre dos alimentaciones pasan a lo sumo T + R de `audio` ≈ 15,7 ms, así que un bloque lento pero válido no lo dispara. Cuando el hilo deja de responder, el I2S termina los bloques que tenía en cola y se detiene; el reinicio por hardware es la garantía que no depende del software.
+- **Decisión:** hicimos que solo el hilo de audio alimente el watchdog de hardware (MWDT de TIMG0), y solo después de entregar un bloque al I2S; nunca un temporizador. Si pasan 30 ms sin alimentarlo, el hardware reinicia el chip. Sin reloj de I2S, el PCM5102A silencia su salida por sí mismo.
+- **Justificación:** elegimos 30 ms porque son tres bloques. Entre dos alimentaciones pasan a lo sumo T + R de `audio` ≈ 15,7 ms, así que un bloque lento pero válido no lo dispara. Cuando el hilo deja de responder, el I2S termina los bloques que tenía en cola y se detiene; el reinicio por hardware es la garantía que no depende del software.
 - **Estado:** aceptada.
 
 ## 3. Planificabilidad
@@ -84,7 +84,7 @@ $$U = \sum \frac{C_i}{T_i} \qquad R_i = C_i + B_i + \sum_{h \in hp(i)} \left\lce
 | APPCPU | 0,574 | $C_{audio} + C_{ISR} = 5{,}709 + 0{,}017 \le 10$ ms, y RTA con bloqueo | Cumple |
 | PROCPU | 0,340 | RTA con bloqueo | Cumple |
 
-En el PROCPU no se aplica la cota de Liu y Layland porque las prioridades no siguen el orden de los periodos: `enlace_rx` (T = 20) tiene más prioridad que `coef` (T = 3,333), para que el enlace y la orden SILENCIO se atiendan primero. Además, `coef` tiene un plazo distinto de su periodo. El RTA es válido para cualquier asignación de prioridades fijas.
+En el PROCPU no aplicamos la cota de Liu y Layland porque las prioridades no siguen el orden de los periodos: `enlace_rx` (T = 20) tiene más prioridad que `coef` (T = 3,333), para que el enlace y la orden SILENCIO se atiendan primero. Además, `coef` tiene un plazo distinto de su periodo. Por eso usamos el RTA, que es válido para cualquier asignación de prioridades fijas.
 
 ### RTA con bloqueo, comparado contra lo medido
 
@@ -120,7 +120,7 @@ REQ-02 se cumple con el R calculado: 23,12 ms desde la trama hasta el sonido, fr
 
 ## 4. Estado seguro
 
-**Estado seguro declarado:** la salida en silencio. **Mecanismo:** el watchdog de hardware (ADR-006). **Procedimiento de prueba:** durante la reproducción se envía la orden `colgar` por la consola de depuración, con lo cual el hilo de audio deja de alimentar el watchdog.
+**Estado seguro declarado:** la salida en silencio. **Mecanismo:** el watchdog de hardware (ADR-006). **Cómo lo probamos:** durante la reproducción enviamos la orden `colgar` por la consola de depuración, y el hilo de audio dejó de alimentar el watchdog.
 
 **Captura 4 — El watchdog dispara** (DIO 0 `audio`, DIO 8 LRCK):
 
@@ -132,4 +132,4 @@ REQ-02 se cumple con el R calculado: 23,12 ms desde la trama hasta el sonido, fr
 | El I2S termina su cola y LRCK deja de oscilar: el DAC queda sin reloj y en silencio (cursor 2) | 13,61 ms |
 | El watchdog reinicia el chip: DIO 8 cae a 0 | ≈ 32 ms |
 
-El watchdog está configurado a 30 ms. La salida ya está en silencio cuando ocurre el reinicio, y la consola muestra el arranque de nuevo con el contador de bloques desde cero.
+Configuramos el watchdog a 30 ms. La salida ya está en silencio cuando ocurre el reinicio, y en la consola vimos el arranque de nuevo con el contador de bloques desde cero.

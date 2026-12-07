@@ -2,7 +2,7 @@
 
 ## Piezas
 
-| Pieza | Función |
+| Pieza | Para qué la usamos |
 |---|---|
 | ESP32-S3 DevKitC-1 N16R8 | Todo el procesamiento (dos núcleos con Zephyr) |
 | Módulo DAC PCM5102A | Convierte el audio digital (I2S) en señal analógica para el jack de 3,5 mm |
@@ -24,9 +24,9 @@ ESP32-S3                PCM5102A
 
 - **SCK a GND:** el PCM5102A genera su propio reloj interno a partir de BCK, así que no hace falta reloj maestro.
 - **FMT a GND:** formato I2S estándar. **FLT y DEMP a GND:** filtro normal y sin de-énfasis.
-- **XSMT:** no se utiliza. Se deja como viene en el módulo (normalmente fijo en alto con su puente de soldadura), así que el DAC siempre está habilitado. El silencio se realiza en digital y el estado seguro lo garantiza el watchdog: sin reloj del I2S, el PCM5102A silencia su salida automáticamente.
+- **XSMT:** no lo usamos. Lo dejamos como viene en el módulo (normalmente fijo en alto con su puente de soldadura), así que el DAC siempre está habilitado. Hacemos el silencio en digital y garantizamos el estado seguro con el watchdog: sin reloj del I2S, el PCM5102A silencia su salida automáticamente.
 
-## Pines utilizados
+## Pines que usamos
 
 | GPIO | Para qué | Dónde se define |
 |---|---|---|
@@ -36,11 +36,11 @@ ESP32-S3                PCM5102A
 | 4, 5, 17 | Medición del APPCPU (ver abajo) | `esp32s3_devkitc_appcpu.overlay` |
 | 6, 7, 8, 9, 18 | Medición del PROCPU (ver abajo) | `esp32s3_devkitc_procpu.overlay` |
 
-No se utilizan los GPIO 26–37 (flash y PSRAM de la N16R8) ni los de arranque 0, 3, 45 y 46.
+No usamos los GPIO 26–37 (flash y PSRAM de la N16R8) ni los de arranque 0, 3, 45 y 46.
 
 ## Pines de medición para el Analog Discovery 2
 
-Igual que en los laboratorios del curso, cada tarea sube su pin al empezar y lo baja al terminar: el ancho del pulso es su tiempo de cómputo. La tierra del Analog Discovery 2 debe conectarse a un GND de la placa.
+Igual que en los laboratorios del curso, cada tarea sube su pin al empezar y lo baja al terminar: el ancho del pulso es su tiempo de cómputo. Conectamos la tierra del Analog Discovery 2 a un GND de la placa.
 
 | Canal | GPIO | Señal | Sube cuando | Baja cuando |
 |---|---|---|---|---|

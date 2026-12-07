@@ -1,6 +1,6 @@
 # Diseño de la Consola DSP
 
-Este documento explica cómo funciona la consola y las razones de su diseño. Las conexiones están en `hardware.md` y la evidencia de tiempo, con las medidas, en `RET_final.md`.
+En este documento explicamos cómo funciona la consola y por qué la hicimos así. Las conexiones están en `hardware.md` y la evidencia de tiempo, con las medidas, en `RET_final.md`.
 
 ## 1. Qué hace
 
@@ -10,7 +10,7 @@ El reto de tiempo real es este: cada 10 ms la placa debe entregar al DAC un bloq
 
 ## 2. Arquitectura
 
-Cada núcleo tiene una función definida. El **APPCPU** se dedica exclusivamente al audio; el **PROCPU** atiende las tareas que admiten espera. Se comunican por una región de memoria compartida y por avisos IPM, que funcionan como un timbre: el dato siempre está en la memoria compartida.
+A cada núcleo le dimos una función definida. El **APPCPU** se dedica exclusivamente al audio; el **PROCPU** atiende las tareas que admiten espera. Se comunican por una región de memoria compartida y por avisos IPM, que funcionan como un timbre: el dato siempre está en la memoria compartida.
 
 ```mermaid
 flowchart TB
@@ -31,16 +31,16 @@ flowchart TB
 
 ## 3. Decisiones principales
 
-| Decisión | Alternativa descartada | Por qué |
+| Decisión | Qué descartamos | Por qué |
 |---|---|---|
 | El audio solo en el APPCPU; lo demás en el PROCPU (dos imágenes de Zephyr, AMP) | Todo en un núcleo | En el laboratorio, un lazo periódico que compartía núcleo con carga tuvo 10,5 µs de jitter; solo en un núcleo y en RAM, 0,25 µs |
 | Código del audio en IRAM y datos en SRAM interna | Ejecutar desde la flash o usar PSRAM | Los dos núcleos comparten la caché de la flash, y escribir un preset la detiene. En RAM interna el audio no se entera |
 | Procesamiento en punto fijo Q31 con acumulador de 64 bits | Float | Q31 pasa de 90 dB de SNR en el peor caso (graves a 20 Hz y +12 dB); float32 daba 56 dB ya a 44,1 kHz |
 | Pasar de los coeficientes viejos a los nuevos dentro del bloque, en 60 pasos | Cambiarlos de inmediato al empezar el bloque; un paso por muestra | Con el cambio inmediato, arrastrar una perilla producía un escalón cada 10 ms que se percibía como ruido (bandas laterales a 100 Hz de −38 dBc con un tono); con los pasos quedan en −57 dBc o menos. Un paso por muestra daba lo mismo pero subía el bloque de 5,6 a 7,9 ms; con 60 pasos, a 5,9 ms |
 | Realimentación del error de redondeo (2.º orden) en cada biquad | Redondear sin más | A 96 kHz un filtro de graves en 20 Hz tiene los polos tan cerca de 1 que el ruido de redondeo bajaba la SNR a 86 dB; con la realimentación vuelve a pasar de 90 dB |
-| Enlace por el USB nativo con una clase USB propia | UART a 4 Mbaud por el CH343; la clase CDC ACM de Zephyr | La UART llega a 400 kB/s (5 Mbaud falla con el driver del CH343 en Windows) y 96 kHz con 24 bits piden 580 kB/s. La clase CDC ACM de Zephyr deja un solo paquete de 64 B en cola y en la placa dio 383 kB/s. La clase propia deja tres transferencias de 4 KiB en cola y dio 812 kB/s |
+| Enlace por el USB nativo con una clase USB propia | UART a 4 Mbaud por el CH343; la clase CDC ACM de Zephyr | La UART llega a 400 kB/s (5 Mbaud falla con el driver del CH343 en Windows) y 96 kHz con 24 bits piden 580 kB/s. La clase CDC ACM de Zephyr deja un solo paquete de 64 B en cola y en la placa dio 383 kB/s. Nuestra clase deja tres transferencias de 4 KiB en cola y dio 812 kB/s |
 | Ecualizador y volumen en la placa | Procesar en el PC | El búfer guarda 180 ms; si procesara el PC, cada cambio se oiría con ese retraso |
-| Lógica en una biblioteca C portable (`firmware/lib`) | Lógica dentro de los hilos de Zephyr | Se prueba en el PC con sanitizadores y el firmware queda como adaptadores delgados |
+| Lógica en una biblioteca C portable (`firmware/lib`) | Lógica dentro de los hilos de Zephyr | La probamos en el PC con sanitizadores y el firmware queda como adaptadores delgados |
 | Sin candados entre núcleos | Una cola con candado | Sin candados entre núcleos no hay inversión de prioridad entre ellos |
 | Control de flujo por créditos que envía la placa | Que el PC envíe a su ritmo | Manda el reloj del I2S de la placa: el PC nunca se adelanta ni se atrasa |
 | Decodificar COBS por tramos (`memchr`/`memcpy`) y el CRC con tabla | Byte a byte | A 580 kB/s, byte a byte `enlace_rx` usaba el 18 % del PROCPU; así usa el 7,7 % (medido con el comando `hilos`) |
@@ -66,7 +66,7 @@ El audio es duro porque un solo corte es una falla que se oye y no se puede corr
 
 1. La aplicación abre cualquier archivo que Windows sepa decodificar (WAV, MP3, FLAC, AAC, WMA, OGG) y lo convierte al formato de la consola: estéreo, 96 kHz y 24 bits. Si el archivo ya viene a 96 kHz no lo remuestrea; si no, usa un filtro sinc. Además mezcla a estéreo, suaviza los picos que pasan de −1 dBFS y agrega *dither*.
 2. Envía el audio en tramas de un bloque: 5760 bytes (960 × 2 canales × 3 bytes). Cada trama lleva tipo, número de secuencia, longitud y CRC-16, y va delimitada con COBS. Las órdenes viajan por el mismo enlace, el USB nativo de la placa, que Windows ve como un puerto COM.
-3. En la placa, la pila USB entrega cada transferencia recibida (hasta 4 KiB) a la clase USB del proyecto, que la copia en un búfer circular de 16 KiB. El hilo `enlace_rx` revisa cada trama y copia el audio, tal como llega, al búfer de 180 ms (18 bloques) de la memoria compartida.
+3. En la placa, la pila USB entrega cada transferencia recibida (hasta 4 KiB) a nuestra clase USB, que la copia en un búfer circular de 16 KiB. El hilo `enlace_rx` revisa cada trama y copia el audio, tal como llega, al búfer de 180 ms (18 bloques) de la memoria compartida.
 4. El APPCPU toma un bloque cada 10 ms, lo procesa y lo entrega al DAC.
 
 **Créditos.** Cada 10 ms la placa le dice al PC hasta dónde puede enviar: los bytes consumidos más la capacidad del búfer. El PC nunca pasa ese límite, aunque se pierda una trama o un crédito. La reproducción empieza con el búfer a la mitad (9 bloques, 90 ms).
@@ -134,7 +134,7 @@ La aplicación reconoce automáticamente el puerto de la placa por su identifica
 
 ## 9. Estado seguro
 
-El estado seguro es el silencio, y se alcanza por tres caminos:
+El estado seguro es el silencio, y lo alcanzamos por tres caminos:
 
 - **El hilo de audio deja de responder:** solo el hilo de audio alimenta el watchdog de hardware, y solo después de entregar un bloque a tiempo. En ese caso, el I2S termina los bloques que tenía en cola y deja de dar reloj, y el PCM5102A, sin reloj, silencia su salida por sí mismo. Si pasan 30 ms sin alimentar el watchdog, el hardware reinicia el chip, aunque el software no responda.
 - **El audio deja de llegar:** el búfer se vacía y el APPCPU entrega bloques que bajan a silencio con una rampa (REQ-08).
@@ -149,9 +149,9 @@ El estado seguro es el silencio, y se alcanza por tres caminos:
 | Procesamiento | Q31 (32 bits) con acumulador de 64 bits y realimentación del error |
 | Placa → DAC | Palabras de 32 bits a 96 kHz, la máxima resolución del PCM5102A |
 
-La calidad se elevó hasta donde lo permiten dos límites medidos en la placa:
+Subimos la calidad hasta donde lo permiten dos límites que medimos en la placa:
 
-- **El enlace:** el USB de velocidad completa da 812 kB/s con la clase propia. 96 kHz con 24 bits piden 579 kB/s; 192 kHz pedirían 1,16 MB/s, que no caben.
+- **El enlace:** el USB de velocidad completa da 812 kB/s con nuestra clase. 96 kHz con 24 bits piden 579 kB/s; 192 kHz pedirían 1,16 MB/s, que no caben.
 - **El APPCPU:** a 96 kHz el bloque tarda 5,9 ms de los 10 ms del periodo (`c_max` moviendo perillas, compilado con `-O2`). A 192 kHz serían más de 11 ms y no llegaría a tiempo.
 
 El DAC no es el límite: el PCM5102A acepta hasta 384 kHz. Las canciones a 44,1 kHz se remuestrean a 96 kHz en el PC con un filtro sinc; las grabadas a 96 kHz llegan al DAC muestra por muestra. Para cambiar la frecuencia hay que tocar `CONSOLA_FS_HZ` y `CONSOLA_MUESTRAS_POR_BLOQUE` (`firmware/lib/config/consola_config.h`), `Config.cs` de la aplicación y `tests/ref_protocolo/protocolo_ref.py`, regenerar los vectores dorados y subir la versión del protocolo.

@@ -9,7 +9,7 @@ firmware/
 ├── common/           # lo que comparten las dos imágenes: memoria compartida e IPM
 ├── boards/           # pines y periféricos de cada núcleo (overlays)
 ├── conf/             # generador.conf: tono interno de 1 kHz para probar el DAC sin el PC
-└── lib/              # biblioteca C portable, sin Zephyr: se prueba en el PC
+└── lib/              # biblioteca C portable, sin Zephyr: la probamos en el PC
     ├── config/       #   consola_config.h: TODOS los parámetros (fs, bloque, bandas, tamaños)
     ├── dsp/          #   filtros, preamplificación, rampas, tono de prueba y tres bancos
     ├── eq_coef/      #   fórmulas RBJ → coeficientes Q2.30 y presets de fábrica
@@ -21,7 +21,7 @@ firmware/
 
 | Archivo | Qué hace |
 |---|---|
-| `enlace_usb.c` | Clase USB propia: se presenta como puerto serie CDC ACM (VID `2FE3`, PID `00D5`) y deja tres transferencias de 4 KiB en cola para llegar a 812 kB/s |
+| `enlace_usb.c` | Nuestra clase USB: se presenta como puerto serie CDC ACM (VID `2FE3`, PID `00D5`) y deja tres transferencias de 4 KiB en cola para llegar a 812 kB/s |
 | `enlace.c` | Hilo `enlace_rx`: recibe lo que entrega `enlace_usb.c`, revisa y despacha las tramas. El SILENCIO se atiende primero |
 | `enlace_tx.c` | Hilo `enlace_tx`: créditos cada 10 ms y respuestas |
 | `coef.c` | Hilo `coef`: guarda los ajustes y publica los bancos de filtros |
@@ -51,7 +51,7 @@ west build -p -b esp32s3_devkitc/esp32s3/procpu firmware/app_procpu --sysbuild -
 west build ... -- -Dapp_appcpu_EXTRA_CONF_FILE=$PWD/firmware/conf/generador.conf
 ```
 
-Se graba por el conector **UART** (CH343), porque mientras corre el firmware el conector USB es el enlace de audio. Desde Windows, sin pasar la placa a WSL:
+Grabamos por el conector **UART** (CH343), porque mientras corre el firmware el conector USB es el enlace de audio. Desde Windows, sin pasar la placa a WSL:
 
 ```powershell
 python scripts\grabar.py \\wsl.localhost\Ubuntu\<ruta del proyecto>\build\consola
