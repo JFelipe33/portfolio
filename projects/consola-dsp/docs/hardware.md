@@ -42,17 +42,17 @@ No usamos los GPIO 26–37 (flash y PSRAM de la N16R8) ni los de arranque 0, 3, 
 
 Igual que en los laboratorios del curso, cada tarea sube su pin al empezar y lo baja al terminar: el ancho del pulso es su tiempo de cómputo. Conecta la tierra del Analog Discovery 2 a un GND de la placa.
 
-| Canal | GPIO | Señal |
-|---|---|---|
-| DIO 0 | 4 | Hilo `audio` (un pulso por bloque) |
-| DIO 1 | 5 | ISR del IPM |
-| DIO 2 | 6 | Hilo `enlace_rx` |
-| DIO 3 | 7 | Hilo `coef` |
-| DIO 4 | 8 | Hilo `enlace_tx` (un pulso por trama enviada) |
-| DIO 5 | 9 | Recepción USB (`al_recibir`, una vez por transferencia) |
-| DIO 6 | 17 | Vacío del búfer de audio |
-| DIO 7 | 18 | Llega la orden SILENCIO |
-| DIO 8 | 13 | LRCK del I2S (para ver cuándo se detiene el reloj) |
+| Canal | GPIO | Señal | Sube cuando | Baja cuando |
+|---|---|---|---|---|
+| DIO 0 | 4 | Hilo `audio` (APPCPU) | empieza un bloque | lo entregó al I2S |
+| DIO 1 | 5 | Aviso IPM (APPCPU) | llega un aviso | enseguida: marca el momento |
+| DIO 2 | 6 | Hilo `enlace_rx` (PROCPU) | despierta con datos | termina el lote |
+| DIO 3 | 7 | Hilo `coef` (PROCPU) | empieza a calcular filtros | los publica |
+| DIO 4 | 8 | Hilo `enlace_tx` (PROCPU) | empieza a enviar una trama | la dejó en la cola del USB |
+| DIO 5 | 9 | Recepción USB, `al_recibir` (PROCPU) | llega una transferencia | la copió al búfer |
+| DIO 6 | 17 | Vacío del búfer de audio | un pulso por cada vacío | — |
+| DIO 7 | 18 | Orden SILENCIO | `enlace_rx` la atiende | la marcó y avisó al APPCPU |
+| DIO 8 | 13 | LRCK del I2S | reloj del DAC, para ver cuándo se detiene | — |
 
 ## Formato de la señal de audio
 

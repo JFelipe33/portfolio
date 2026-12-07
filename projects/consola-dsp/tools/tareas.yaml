@@ -16,8 +16,8 @@
 #
 # Se analiza el modo con el audio sonando, el que tiene requisitos duros.
 #
-# Todo C es "estimado" hasta que haya placa: se reemplaza por el máximo medido
-# (con los contadores c_max y us de la consola de depuración) cambiando c_us y origen.
+# Los C con origen "medido" son el ancho máximo del pulso de cada tarea en el Analog
+# Discovery 2; los "estimado" son cotas de las tareas cortas que no tienen pin de medición.
 #
 # Costos por operación usados (a 240 MHz; estimaciones con margen, no cotas probadas):
 #   - biquad Q31 (forma directa I, acumulador de 64 bits): unas 45 instrucciones
@@ -54,8 +54,8 @@ nucleos:
         D_us: 2000
         c_us: 29
         origen: medido
-        como: "Medido con Analog Discovery 2 en DIO 5 (GPIO 9), 60 s a 1 MHz con audio y perillas: máx 29 µs (prom 11,1 µs). Sección no expropiable: spinlock de ring_buf_put de 4 KiB"
-        no_expropiable_us: 40
+        como: "Medido con Analog Discovery 2 en DIO 5 (GPIO 9), 60 s a 1 MHz con audio y perillas: máx 29 µs (prom 11,1 µs). Sección no expropiable: el spinlock de ring_buf_put de 4 KiB, que queda dentro de ese pulso"
+        no_expropiable_us: 29
       - nombre: isr_temporizador
         prioridad: isr
         T_us: 1000
@@ -95,9 +95,9 @@ nucleos:
         kconfig: CONSOLA_PRIO_ENLACE_TX
         T_us: 10000
         D_us: 10000
-        c_us: 343
+        c_us: 592
         origen: medido
-        como: "Medido con Analog Discovery 2 en DIO 4 (GPIO 8), 60 s a 1 MHz: pulso máx 296 µs (prom 47 µs); suma conservadora de los 2 pulsos observados en una ventana de 10 ms (296 + 47 = 343 µs)"
+        como: "Medido con Analog Discovery 2 en DIO 4 (GPIO 8), 60 s a 1 MHz: pulso máx 296 µs (prom 47 µs); dos pulsos por ventana de 10 ms, los dos con el ancho máximo (2 x 296 = 592 µs)"
         no_expropiable_us: 3
       - nombre: supervisor
         prioridad: 6

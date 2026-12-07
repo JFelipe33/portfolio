@@ -11,10 +11,10 @@
           "J_us": 0.0,
           "C_us": 5.0,
           "origen": "estimado",
-          "B_us": 40.0,
-          "R_us": 45.0,
-          "holgura_us": 9955.0,
-          "C_max_us": 673,
+          "B_us": 29.0,
+          "R_us": 34.0,
+          "holgura_us": 9966.0,
+          "C_max_us": 648,
           "cumple": true
         },
         {
@@ -25,10 +25,10 @@
           "J_us": 0.0,
           "C_us": 10.0,
           "origen": "estimado",
-          "B_us": 40.0,
-          "R_us": 55.0,
-          "holgura_us": 1945.0,
-          "C_max_us": 1347,
+          "B_us": 29.0,
+          "R_us": 44.0,
+          "holgura_us": 1956.0,
+          "C_max_us": 1297,
           "cumple": true
         },
         {
@@ -39,9 +39,9 @@
           "J_us": 0.0,
           "C_us": 5.0,
           "origen": "estimado",
-          "B_us": 40.0,
-          "R_us": 60.0,
-          "holgura_us": 9940.0,
+          "B_us": 29.0,
+          "R_us": 49.0,
+          "holgura_us": 9951.0,
           "C_max_us": 1947,
           "cumple": true
         },
@@ -56,7 +56,7 @@
           "B_us": 3.0,
           "R_us": 52.0,
           "holgura_us": 1948.0,
-          "C_max_us": 1367,
+          "C_max_us": 1317,
           "cumple": true
         },
         {
@@ -70,7 +70,7 @@
           "B_us": 3.0,
           "R_us": 577.0,
           "holgura_us": 19423.0,
-          "C_max_us": 7066,
+          "C_max_us": 6966,
           "cumple": true
         },
         {
@@ -84,7 +84,7 @@
           "B_us": 3.0,
           "R_us": 1311.0,
           "holgura_us": 6689.0,
-          "C_max_us": 2958,
+          "C_max_us": 2875,
           "cumple": true
         },
         {
@@ -93,11 +93,11 @@
           "T_us": 10000.0,
           "D_us": 10000.0,
           "J_us": 0.0,
-          "C_us": 343.0,
+          "C_us": 592.0,
           "origen": "medido",
           "B_us": 3.0,
-          "R_us": 1654.0,
-          "holgura_us": 8346.0,
+          "R_us": 1903.0,
+          "holgura_us": 8097.0,
           "C_max_us": 7033,
           "cumple": true
         },
@@ -110,9 +110,9 @@
           "C_us": 20.0,
           "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 1674.0,
-          "holgura_us": 48326.0,
-          "C_max_us": 34516,
+          "R_us": 1923.0,
+          "holgura_us": 48077.0,
+          "C_max_us": 33271,
           "cumple": true
         },
         {
@@ -124,9 +124,9 @@
           "C_us": 20.0,
           "origen": "estimado",
           "B_us": 3.0,
-          "R_us": 1694.0,
-          "holgura_us": 98306.0,
-          "C_max_us": 69474,
+          "R_us": 1943.0,
+          "holgura_us": 98057.0,
+          "C_max_us": 66984,
           "cumple": true
         },
         {
@@ -138,13 +138,13 @@
           "C_us": 50.0,
           "origen": "estimado",
           "B_us": 0.0,
-          "R_us": 1741.0,
-          "holgura_us": 98259.0,
-          "C_max_us": 69504,
+          "R_us": 1990.0,
+          "holgura_us": 98010.0,
+          "C_max_us": 67014,
           "cumple": true
         }
       ],
-      "U": 0.3149
+      "U": 0.3398
     },
     "appcpu": {
       "tareas": [

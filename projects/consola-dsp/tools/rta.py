@@ -11,9 +11,8 @@ B_i es la sección no expropiable más larga de las tareas de menor prioridad (c
 spinlocks de un solo núcleo y la flash, una sola sección puede bloquear a i). En el
 APPCPU además comprueba C_audio + C_ISR <= T y la meta de U de tareas.yaml (meta_u).
 
-Por qué un script y no una hoja: los C_i son estimados (conteo de operaciones) y se
-reemplazan por los medidos con la placa; se vuelve a correr sin tocar
-el código. Comprueba también que las prioridades coinciden con los Kconfig.
+Por qué un script y no una hoja: los C_i (medidos en la placa, o estimados en las tareas
+cortas sin pin) viven en tareas.yaml; si cambian, se vuelve a correr sin tocar el código. Comprueba también que las prioridades coinciden con los Kconfig.
 
 Salida determinista en tests/salidas/rta.md y rta.json. Código de salida 1 si algún
 hilo no cumple su plazo o el APPCPU no cumple C_audio + C_ISR <= T. Lo que no es
@@ -236,8 +235,8 @@ def ms(us) -> str:
 def informe(res: dict) -> str:
     l = ["# RTA de la Consola DSP", "",
          "Generado por `tools/rta.py` a partir de `tools/tareas.yaml`. Tiempos en ms. "
-         "Todos los $C_i$ son **estimados** por conteo de operaciones (ver `tareas.yaml`); "
-         "se reemplazan por los medidos con los contadores de la consola (c_max, us).", "",
+         "El origen de cada $C_i$ está en la tabla: **medido** es el ancho máximo del pulso en el "
+         "Analog Discovery 2 y **estimado** es una cota (ver `tareas.yaml`).", "",
          "$$R_i = C_i + B_i + \\sum_{h \\in hp(i)} \\left\\lceil \\frac{R_i + J_h}{T_h} "
          "\\right\\rceil C_h \\qquad R_i \\le D_i$$", "",
          "$B_i$: sección no expropiable más larga de las tareas de menor prioridad. "

@@ -1,25 +1,25 @@
 # RTA de la Consola DSP
 
-Generado por `tools/rta.py` a partir de `tools/tareas.yaml`. Tiempos en ms. Todos los $C_i$ son **estimados** por conteo de operaciones (ver `tareas.yaml`); se reemplazan por los medidos con los contadores de la consola (c_max, us).
+Generado por `tools/rta.py` a partir de `tools/tareas.yaml`. Tiempos en ms. El origen de cada $C_i$ está en la tabla: **medido** es el ancho máximo del pulso en el Analog Discovery 2 y **estimado** es una cota (ver `tareas.yaml`).
 
 $$R_i = C_i + B_i + \sum_{h \in hp(i)} \left\lceil \frac{R_i + J_h}{T_h} \right\rceil C_h \qquad R_i \le D_i$$
 
 $B_i$: sección no expropiable más larga de las tareas de menor prioridad. $C_{máx}$: mayor $C_i$ con el que todo el núcleo sigue planificable.
 
-## PROCPU (U total = 0,315)
+## PROCPU (U total = 0,340)
 
 | Tarea | Prio | T | D | J | C (origen) | B | R | Holgura | C máx | Cumple |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `isr_temporizador` | isr | 1,000 | 10,000 | 0,000 | 0,005 (estimado) | 0,040 | 0,045 | 9,955 | 0,673 | sí |
-| `isr_usb` | isr | 2,000 | 2,000 | 0,000 | 0,010 (estimado) | 0,040 | 0,055 | 1,945 | 1,347 | sí |
-| `isr_ipm` | isr | 10,000 | 10,000 | 0,000 | 0,005 (estimado) | 0,040 | 0,060 | 9,940 | 1,947 | sí |
-| `rx_usb` | -8 | 2,000 | 2,000 | 0,000 | 0,029 (medido) | 0,003 | 0,052 | 1,948 | 1,367 | sí |
-| `enlace_rx` | 2 | 20,000 | 20,000 | 0,000 | 0,525 (medido) | 0,003 | 0,577 | 19,423 | 7,066 | sí |
-| `coef` | 4 | 3,333 | 8,000 | 0,000 | 0,729 (medido) | 0,003 | 1,311 | 6,689 | 2,958 | sí |
-| `enlace_tx` | 5 | 10,000 | 10,000 | 0,000 | 0,343 (medido) | 0,003 | 1,654 | 8,346 | 7,033 | sí |
-| `supervisor` | 6 | 50,000 | 50,000 | 0,000 | 0,020 (estimado) | 0,003 | 1,674 | 48,326 | 34,516 | sí |
-| `presets_wq` | 7 | 100,000 | 100,000 | 0,000 | 0,020 (estimado) | 0,003 | 1,694 | 98,306 | 69,474 | sí |
-| `consola` | 9 | 5,000 | 100,000 | 0,000 | 0,050 (estimado) | 0,000 | 1,741 | 98,259 | 69,504 | sí |
+| `isr_temporizador` | isr | 1,000 | 10,000 | 0,000 | 0,005 (estimado) | 0,029 | 0,034 | 9,966 | 0,648 | sí |
+| `isr_usb` | isr | 2,000 | 2,000 | 0,000 | 0,010 (estimado) | 0,029 | 0,044 | 1,956 | 1,297 | sí |
+| `isr_ipm` | isr | 10,000 | 10,000 | 0,000 | 0,005 (estimado) | 0,029 | 0,049 | 9,951 | 1,947 | sí |
+| `rx_usb` | -8 | 2,000 | 2,000 | 0,000 | 0,029 (medido) | 0,003 | 0,052 | 1,948 | 1,317 | sí |
+| `enlace_rx` | 2 | 20,000 | 20,000 | 0,000 | 0,525 (medido) | 0,003 | 0,577 | 19,423 | 6,966 | sí |
+| `coef` | 4 | 3,333 | 8,000 | 0,000 | 0,729 (medido) | 0,003 | 1,311 | 6,689 | 2,875 | sí |
+| `enlace_tx` | 5 | 10,000 | 10,000 | 0,000 | 0,592 (medido) | 0,003 | 1,903 | 8,097 | 7,033 | sí |
+| `supervisor` | 6 | 50,000 | 50,000 | 0,000 | 0,020 (estimado) | 0,003 | 1,923 | 48,077 | 33,271 | sí |
+| `presets_wq` | 7 | 100,000 | 100,000 | 0,000 | 0,020 (estimado) | 0,003 | 1,943 | 98,057 | 66,984 | sí |
+| `consola` | 9 | 5,000 | 100,000 | 0,000 | 0,050 (estimado) | 0,000 | 1,990 | 98,010 | 67,014 | sí |
 
 ## APPCPU (U total = 0,574)
 

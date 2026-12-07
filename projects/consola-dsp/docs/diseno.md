@@ -52,7 +52,7 @@ flowchart TB
 |---|---|---|
 | REQ-01 | Mientras el audio esté activo, cada bloque de 960 muestras se procesa y entrega al I2S en ≤ 10 ms. | Duro |
 | REQ-02 | Un cambio de ecualizador o volumen se oye en ≤ 30 ms. | Firme |
-| REQ-03 | Ningún bloque mezcla filtros viejos y nuevos. | Firme |
+| REQ-03 | Ningún bloque usa filtros de un banco a medio escribir. | Firme |
 | REQ-04 | Después de la orden SILENCIO, el bloque que baja el volumen a cero empieza en ≤ 15 ms. | Firme |
 | REQ-05 | Si el audio deja de alimentar el watchdog durante 30 ms, el hardware lleva la salida al silencio sin depender del software. | Duro |
 | REQ-06 | El búfer de recepción del enlace (16 KiB) nunca se desborda: se vacía en ≤ 20 ms. | Firme |
@@ -96,7 +96,7 @@ El PROCPU calcula los coeficientes, que usan senos, cosenos y potencias, y el AP
 
 Cada banda es un biquad en forma directa I con las fórmulas del *Audio EQ Cookbook* de Robert Bristow-Johnson. Las muestras van en Q31 y los coeficientes en Q2.30.
 
-**Cómo llega un cambio al audio.** `coef` escribe los coeficientes nuevos en uno de tres bancos: nunca en el activo ni en el que el APPCPU dijo estar usando. Luego publica el índice en una sola escritura atómica. El APPCPU lee el índice solo al empezar cada bloque, así que ningún bloque mezcla filtros (REQ-03). En el bloque en que llega un banco nuevo, el APPCPU no cambia los filtros de golpe: pasa de los coeficientes viejos a los nuevos en línea recta, en 60 pasos de 16 muestras, y la preamplificación acompaña con una rampa en el mismo bloque. Así, arrastrar una perilla no deja un escalón cada 10 ms.
+**Cómo llega un cambio al audio.** `coef` escribe los coeficientes nuevos en uno de tres bancos: nunca en el activo ni en el que el APPCPU dijo estar usando. Luego publica el índice en una sola escritura atómica. El APPCPU lee el índice solo al empezar cada bloque, así que ningún bloque usa un banco a medio escribir (REQ-03). En el bloque en que llega un banco nuevo, el APPCPU no cambia los filtros de golpe: pasa de los coeficientes viejos a los nuevos en línea recta, en 60 pasos de 16 muestras, y la preamplificación acompaña con una rampa en el mismo bloque. Así, arrastrar una perilla no deja un escalón cada 10 ms.
 
 **Volumen y silencio.** El volumen va de 0 a 100 % (de −60 a 0 dB). Con la orden SILENCIO, el PROCPU pone una marca en la memoria compartida y el APPCPU, al empezar el bloque siguiente, baja el volumen a cero con la rampa de ese bloque.
 
@@ -136,7 +136,7 @@ La aplicación reconoce sola el puerto de la placa por su identificador USB (VID
 
 El estado seguro es el silencio, y lo alcanzamos por tres caminos:
 
-- **El audio se cuelga:** solo el hilo de audio alimenta el watchdog de hardware, y solo después de entregar un bloque a tiempo. Si pasan 30 ms sin alimentarlo, el hardware reinicia el chip. En el reinicio el I2S deja de dar reloj y el PCM5102A, al perder el reloj, silencia su salida por sí mismo.
+- **El audio se cuelga:** solo el hilo de audio alimenta el watchdog de hardware, y solo después de entregar un bloque a tiempo. Al colgarse, el I2S termina los bloques que tenía en cola y deja de dar reloj, y el PCM5102A, sin reloj, silencia su salida por sí mismo. Si pasan 30 ms sin alimentar el watchdog, el hardware reinicia el chip, aunque el software no responda.
 - **El audio deja de llegar:** el búfer se vacía y el APPCPU entrega bloques que bajan a silencio con una rampa (REQ-08).
 - **El usuario pide silencio:** el volumen baja a cero en el bloque siguiente (REQ-04).
 

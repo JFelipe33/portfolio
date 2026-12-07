@@ -32,7 +32,7 @@ flowchart LR
 ```text
 consola-dsp/
 ├── docs/
-│   ├── RET_final.md      # el entregable del curso (con espacio para las capturas del Analog Discovery 2)
+│   ├── RET_final.md      # el entregable del curso, con las medidas y capturas del Analog Discovery 2
 │   ├── diseno.md         # cómo funciona y por qué
 │   ├── hardware.md       # conexiones y pines
 │   └── historial.md      # cómo lo construimos y qué encontramos en la placa
@@ -106,11 +106,11 @@ La **consola de depuración** está en el puerto del CH343, el conector UART (11
 | Tono a −0,01 dBFS con la banda de medios saltando ±12 dB cada 30 ms, 60 s | 99,8 bloques/s, 1834 cambios, 0 vacíos, 0 saturaciones; `coef` tarda como mucho 1,58 ms |
 | Audio colgado (`colgar`) | el watchdog reinicia la placa |
 
-Las medidas con el Analog Discovery 2 van en `docs/RET_final.md`.
+Las medidas con el Analog Discovery 2 están en `docs/RET_final.md`.
 
 ## Cómo continuar
 
-1. **Tomar las capturas del RET** con el Analog Discovery 2 y llenar los ____ de `docs/RET_final.md`. Luego, pasar los C_i medidos a `tools/tareas.yaml` (campo `c_us`) y correr `python tools/rta.py`.
+1. **Si cambia el tiempo de alguna tarea,** se mide de nuevo con los pines de `docs/hardware.md`, se actualiza `c_us` en `tools/tareas.yaml` y se corre `python tools/rta.py`.
 2. **Más de 96 kHz no se puede con esta placa:** 192 kHz pedirían 1,16 MB/s (el USB de velocidad completa da 812 kB/s) y más de 11 ms de cálculo por bloque de 10 ms. Los detalles están en `docs/diseno.md` §10.
 
 Reglas que conviene respetar:
