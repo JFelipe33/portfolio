@@ -1,6 +1,6 @@
 # Aplicación de Windows
 
-La aplicación lee tus canciones, las convierte al formato de la consola y las envía a la placa junto con las órdenes del ecualizador y el volumen. Está hecha en C# con .NET 8 y WPF.
+La aplicación lee las canciones del usuario, las convierte al formato de la consola y las envía a la placa junto con las órdenes del ecualizador y el volumen. Está hecha en C# con .NET 8 y WPF.
 
 | Proyecto | Qué tiene |
 |---|---|
@@ -13,9 +13,9 @@ La aplicación lee tus canciones, las convierte al formato de la consola y las e
 
 En WSL: `python scripts/verificar_todo.py --solo dotnet`. La ventana solo se compila en WSL; se abre en Windows.
 
-## Usarla en Windows
+## Uso en Windows
 
-Windows solo necesita el *.NET 8 Desktop Runtime*. Publicamos desde WSL:
+Windows solo necesita el *.NET 8 Desktop Runtime*. La publicación se realiza desde WSL:
 
 ```sh
 cd pc_app
@@ -25,11 +25,11 @@ dotnet publish ConsolaDsp.App -c Release -r win-x64 --self-contained false \
 
 Luego, en Windows:
 
-1. Conecta el conector **USB** de la placa. Abre `ConsolaDsp.exe`: el puerto de la placa sale elegido solo (la aplicación la busca por su VID `2FE3` y PID `00D5`). Pulsa **Conectar**.
-2. Pulsa **Carpeta…** y elige tu carpeta de música: todas sus canciones aparecen en la lista. Con **Agregar canciones** sumas archivos sueltos.
-3. Elige una canción: empieza a sonar. Al terminar sigue la siguiente.
-4. Ecualiza con las perillas o arrastrando los puntos de la curva.
-5. Para guardar un preset tuyo, pausa la reproducción primero.
+1. Conectar el cable al conector **USB** de la placa y abrir `ConsolaDsp.exe`. El puerto se selecciona automáticamente (la aplicación busca la placa por su VID `2FE3` y PID `00D5`). Luego, pulsar **Conectar**.
+2. Pulsar **Carpeta…** y elegir la carpeta de música: todas sus canciones aparecen en la lista. **Agregar canciones** permite añadir archivos sueltos.
+3. Elegir una canción para iniciar la reproducción. Al terminar continúa la siguiente.
+4. Ajustar el ecualizador con las perillas o arrastrando los puntos de la curva.
+5. Pausar la reproducción antes de guardar un preset del usuario.
 
 La aplicación recuerda sus ajustes en `%APPDATA%\ConsolaDsp\ajustes.json`.
 
