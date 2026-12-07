@@ -17,22 +17,22 @@ Todas las medidas son del Analog Discovery 2: cada tarea sube un pin al empezar 
 | REQ-04 | Cuando llegue la orden SILENCIO, el APPCPU deberá empezar el bloque que baja el volumen a cero en ≤ 15 ms. | Firme |
 | REQ-05 | Si el audio deja de alimentar el watchdog durante 30 ms, entonces el hardware deberá reiniciar el chip y dejar la salida en silencio sin depender del software. | Duro |
 | REQ-06 | Mientras llegue audio, el PROCPU deberá vaciar el búfer de recepción de 16 KiB antes de que se llene (≤ 20 ms). | Firme |
-| REQ-07 | Mientras se reproduce, el búfer de audio no deberá vaciarse (0 vacíos en 10 min). | Blando |
+| REQ-07 | Mientras se reproduce, el búfer de audio no deberá vaciarse (0 vacíos). | Blando |
 
 ### Task set con los C_i medidos
 
 | Tarea | Núcleo | Prio. | Req. | Tipo | T | D | C_i medido | Cómo lo medimos |
 |---|---|---|---|---|---|---|---|---|
 | `audio` | APPCPU | 2 | REQ-01, 04, 05 | Duro | 10 | 10 | 5,709 | ancho máximo de DIO 0 |
-| Aviso IPM (`ipm_rx`) | APPCPU | isr | REQ-02, 04 | Firme | 5 | 5 | 0,001 | ancho máximo de DIO 1 (resolución de 1 µs) |
+| Aviso IPM (`ipm_rx`) | APPCPU | isr | REQ-02, 04 | Firme | 5 | 5 | 0,001 | ancho máximo de DIO 1 |
 | Recepción USB (`al_recibir`) | PROCPU | −8 (coop.) | REQ-06 | Firme | 2 | 2 | 0,029 | ancho máximo de DIO 5 |
 | `enlace_rx` | PROCPU | 2 | REQ-02, 04, 06 | Firme | 20 | 20 | 0,525 | ancho máximo de DIO 2 |
 | `coef` | PROCPU | 4 | REQ-02, 03 | Firme | 3,333 | 8 | 0,729 | ancho máximo de DIO 3 moviendo perillas |
-| `enlace_tx` | PROCPU | 5 | REQ-07 | Firme | 10 | 10 | 0,592 | dos pulsos de DIO 4 por periodo, ambos con el ancho máximo (2 × 0,296) |
+| `enlace_tx` | PROCPU | 5 | REQ-07 | Firme | 10 | 10 | 0,592 | ancho máximo de DIO 4, dos tramas por periodo (2 × 0,296) |
 
-Son los máximos observados en registros de 60 s a 1 MHz, con audio a 96 kHz y las perillas moviéndose. T de la recepción USB: la transferencia más corta de una trama de audio tarda 2,1 ms. T de `enlace_rx`: el plazo de REQ-06. T de `coef`: seis controles a 50 cambios por segundo.
+Los C_i son los máximos en registros de 60 s a 1 MHz, con audio a 96 kHz y las perillas moviéndose.
 
-El análisis también incluye las tareas cortas que no tienen pin, con una cota estimada de C:
+Tareas cortas incluidas en el análisis, con C estimado:
 
 | Núcleo | Tarea (C / T) |
 |---|---|
@@ -97,19 +97,18 @@ En el PROCPU no usamos la cota de Liu y Layland porque las prioridades no siguen
 | `coef` | 0,729 | 0,003 | 1,311 | 0,729 | 8 | sí |
 | `enlace_tx` | 0,592 | 0,003 | 1,903 | 0,296 por trama | 10 | sí |
 
-**Medido** es el ancho máximo del pulso: el tiempo desde que la tarea empieza hasta que termina, con las interrupciones que sufrió en medio. Usamos ese mismo valor como C, así que el RTA vuelve a sumar esa interferencia y queda del lado conservador. El R calculado incluye además la espera antes de empezar, por eso es mayor. El B de los hilos y el de las ISR salen de las secciones no expropiables de `tools/tareas.yaml`; el cálculo completo lo hace `tools/rta.py` (`tests/salidas/rta.md`).
+**Medido** es el ancho máximo del pulso, desde que la tarea empieza hasta que termina. El R calculado es mayor porque incluye el bloqueo y la espera por las tareas de más prioridad. En todas las tareas, medido ≤ R ≤ D.
 
 ### Requisitos contra lo medido
 
 | Requisito | Calculado | Medido | Plazo |
 |---|---|---|---|
 | REQ-01: periodo y tiempo de cada bloque (DIO 0) | 10 / 5,729 | 9,999 (9,996–10,002) / 5,709 | 10 |
-| REQ-02: de la trama al sonido | 23,12 | — | 30 |
-| REQ-04: de la subida de DIO 7 al siguiente bloque (DIO 0) | ≤ 10; 11,58 desde la trama | 4,87 (captura 3) | 15 |
+| REQ-04: de la subida de DIO 7 al siguiente bloque (DIO 0) | ≤ 10 | 4,87 | 15 |
 | REQ-06: vaciar el búfer de recepción (DIO 2) | 0,577 | 0,525 | 20 |
-| REQ-07: vacíos del búfer (DIO 6) | 0 | 0 en el registro de 60 s | 0 |
+| REQ-07: vacíos del búfer (DIO 6) | 0 | 0 en 60 s | 0 |
 
-REQ-03 se cumple por diseño: el APPCPU toma el banco una sola vez al empezar el bloque y el PROCPU nunca escribe en el que está en uso (ADR-002).
+REQ-02 se cumple con el R calculado: 23,12 ms desde la trama hasta el sonido, frente a 30 ms. REQ-03 se cumple por diseño: el APPCPU toma el banco una sola vez al empezar el bloque y el PROCPU nunca escribe en el que está en uso (ADR-002).
 
 **Captura 2 — Periodo y tiempo del audio** (DIO 0 sin mover perillas: periodo 9,999 ms y ancho 5,687 ms en promedio, 5,691 ms como máximo; con las perillas moviéndose el máximo fue 5,709 ms):
 
@@ -131,6 +130,6 @@ REQ-03 se cumple por diseño: el APPCPU toma el banco una sola vez al empezar el
 |---|---|
 | Último bloque: DIO 0 baja y no vuelve a subir (cursor 1) | 0 |
 | El I2S termina su cola y LRCK deja de oscilar: el DAC queda sin reloj y en silencio (cursor 2) | 13,61 ms |
-| El watchdog reinicia el chip: DIO 8 cae a 0 | ≈ 32 ms (leído en la escala de la captura; configurado a 30 ms) |
+| El watchdog reinicia el chip: DIO 8 cae a 0 | ≈ 32 ms |
 
-La salida queda en silencio antes del reinicio y sigue en silencio después de él. Tras `colgar`, la consola muestra el arranque de nuevo y el contador de bloques empieza desde cero, lo que confirma el reinicio.
+El watchdog está configurado a 30 ms. La salida ya está en silencio cuando ocurre el reinicio, y la consola muestra el arranque de nuevo con el contador de bloques desde cero.

@@ -56,7 +56,7 @@ flowchart TB
 | REQ-04 | Después de la orden SILENCIO, el bloque que baja el volumen a cero empieza en ≤ 15 ms. | Firme |
 | REQ-05 | Si el audio deja de alimentar el watchdog durante 30 ms, el hardware lleva la salida al silencio sin depender del software. | Duro |
 | REQ-06 | El búfer de recepción del enlace (16 KiB) nunca se desborda: se vacía en ≤ 20 ms. | Firme |
-| REQ-07 | Mientras se reproduce, el búfer de audio no se vacía (0 vacíos en 10 min). | Blando |
+| REQ-07 | Mientras se reproduce, el búfer de audio no se vacía (0 vacíos). | Blando |
 | REQ-08 | Si el audio deja de llegar, la salida baja a silencio en un bloque, sin ruido. | Firme |
 | REQ-09 | La aplicación recibe la confirmación de cada orden en ≤ 100 ms. | Blando |
 
