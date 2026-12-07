@@ -100,6 +100,9 @@ double eq_preamp_lineal(double ganancia_max);
 /* Volumen lineal: 0 % → 0; 1–100 % → −60 dB … 0 dB en línea recta en dB. */
 double eq_volumen_lineal(uint8_t pct);
 
+/* Ganancia de volumen en Q31 para el banco (0 si silencio o 0 %). */
+dsp_ganancia_t eq_volumen_ganancia(uint8_t pct, bool silencio);
+
 /*
  * Construye el banco completo a partir de los ajustes (que se limitan en una copia).
  * No toca banco->secuencia: la administran los tres bancos (lib/dsp/bancos.h).

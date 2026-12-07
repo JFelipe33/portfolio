@@ -27,6 +27,14 @@ RUTA_DURA = [
     "seguridad_avisar_vacio", "i2s_esp32_write", "ipm_rx", "wdt_mordida",
     "consola_rb_mirar", "consola_rb_liberar", "consola_rb_ocupados",
     "ciclo_bloque",
+    "dma_esp32_isr_handle_tx", "i2s_esp32_tx_callback", "i2s_esp32_tx_compl_transfer",
+    "dma_esp32_reload", "dma_esp32_start",
+    "dma_esp32_cache_flush_data", "dma_esp32_cache_invd_data",
+    "cache_data_flush_range", "cache_data_invd_range",
+    "gdma_hal_read_intr_status", "gdma_hal_clear_intr",
+    "gdma_hal_reset", "gdma_hal_enable_intr", "gdma_hal_start_with_desc",
+    "gdma_ahb_hal_read_intr_status", "gdma_ahb_hal_clear_intr",
+    "gdma_ahb_hal_reset", "gdma_ahb_hal_enable_intr", "gdma_ahb_hal_start_with_desc",
 ]
 # Obligatorias solo si su opción está activa en el .config de la imagen (al lado del ELF).
 CONDICIONALES = {"gen_tono_bloque24": "CONFIG_CONSOLA_GENERADOR"}

@@ -375,6 +375,11 @@ static dsp_ganancia_t ganancia_a_banco(double g)
 	return (r >= (double)DSP_Q31_UNO) ? DSP_Q31_UNO : (r <= 0.0 ? 0 : (int32_t)r);
 }
 
+dsp_ganancia_t eq_volumen_ganancia(uint8_t pct, bool silencio)
+{
+	return silencio ? ganancia_a_banco(0.0) : ganancia_a_banco(eq_volumen_lineal(pct));
+}
+
 int eq_banco_construir(const struct eq_ajustes *aj_entrada, struct dsp_banco *banco)
 {
 	struct eq_ajustes aj = *aj_entrada;
@@ -407,7 +412,6 @@ int eq_banco_construir(const struct eq_ajustes *aj_entrada, struct dsp_banco *ba
 	}
 	banco->preamp = ganancia_a_banco(
 		eq_preamp_lineal(eq_ganancia_cadena_max(d, f0, CONSOLA_NUM_BANDAS, CONSOLA_FS_HZ)));
-	banco->volumen = aj.silencio ? ganancia_a_banco(0.0)
-				     : ganancia_a_banco(eq_volumen_lineal(aj.volumen_pct));
+	banco->volumen = eq_volumen_ganancia(aj.volumen_pct, aj.silencio);
 	return 0;
 }

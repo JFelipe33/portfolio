@@ -104,6 +104,11 @@ void coef_info(struct coef_info *out)
 	}
 }
 
+/* Último ajuste publicado (solo lo toca coef_hilo): si solo cambió volumen o silencio,
+ * reutilizamos los coeficientes y la preamplificación del banco activo sin recalcular. */
+static struct eq_ajustes aj_publicado;
+static bool hay_publicado;
+
 static void construir_y_publicar(struct consola_compartida *shm)
 {
 	struct eq_ajustes aj;
@@ -119,9 +124,21 @@ static void construir_y_publicar(struct consola_compartida *shm)
 	instr_set(&instr_coef, 1); /* GPIO 7 */
 	const uint32_t t0 = k_cycle_get_32();
 	struct dsp_banco *b = &shm->banco[libre];
-	const int rc = eq_banco_construir(&aj, b);
+	const bool solo_volumen = hay_publicado && aj.bypass == aj_publicado.bypass &&
+				  memcmp(aj.banda, aj_publicado.banda, sizeof(aj.banda)) == 0;
+	int rc;
+
+	if (solo_volumen) {
+		*b = shm->banco[activo];
+		b->volumen = eq_volumen_ganancia(aj.volumen_pct, aj.silencio);
+		rc = 0;
+	} else {
+		rc = eq_banco_construir(&aj, b);
+	}
 
 	if (rc == 0) {
+		aj_publicado = aj;
+		hay_publicado = true;
 		/* 0 = "no iniciado" (el APPCPU lo trata como mudo): saltarlo al dar la vuelta. */
 		b->secuencia = (secuencia + 1u != 0u) ? secuencia + 1u : 1u;
 		bancos_publicar(&shm->banco_activo, libre); /* seq_cst: ver bancos.h */

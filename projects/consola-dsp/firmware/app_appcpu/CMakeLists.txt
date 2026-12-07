@@ -44,5 +44,51 @@ if(CONFIG_APP_HARD_PATH_IRAM)
       $<TARGET_FILE:drivers__i2s>
     COMMENT "i2s_esp32_write a IRAM (CONFIG_APP_HARD_PATH_IRAM)")
   add_dependencies(i2s_iram drivers__i2s)
-  add_dependencies(app i2s_iram)
+
+  # La ISR del GDMA (i2s_esp32_tx_callback -> i2s_esp32_tx_compl_transfer) recarga el
+  # siguiente bloque I2S cada 10 ms con solo ~83 us de FIFO a 96 kHz. Sus llamadas al
+  # driver DMA, cache y HAL GDMA tambien deben vivir en IRAM para no disputar la cache
+  # compartida de flash cuando el PROCPU recalcula filtros.
+  add_custom_target(dma_iram
+    COMMAND ${CMAKE_OBJCOPY}
+      --rename-section .text.dma_esp32_reload=.iram1.dma_esp32_reload
+      --rename-section .literal.dma_esp32_reload=.iram1.literal.dma_esp32_reload
+      --rename-section .text.dma_esp32_start=.iram1.dma_esp32_start
+      --rename-section .literal.dma_esp32_start=.iram1.literal.dma_esp32_start
+      --rename-section .text.dma_esp32_cache_flush_data=.iram1.dma_esp32_cache_flush_data
+      --rename-section .literal.dma_esp32_cache_flush_data=.iram1.literal.dma_esp32_cache_flush_data
+      --rename-section .text.dma_esp32_cache_invd_data=.iram1.dma_esp32_cache_invd_data
+      --rename-section .literal.dma_esp32_cache_invd_data=.iram1.literal.dma_esp32_cache_invd_data
+      $<TARGET_FILE:drivers__dma>
+    COMMAND ${CMAKE_OBJCOPY}
+      --rename-section .text.cache_data_flush_range=.iram1.cache_data_flush_range
+      --rename-section .literal.cache_data_flush_range=.iram1.literal.cache_data_flush_range
+      --rename-section .text.cache_data_invd_range=.iram1.cache_data_invd_range
+      --rename-section .literal.cache_data_invd_range=.iram1.literal.cache_data_invd_range
+      $<TARGET_FILE:drivers__cache>
+    COMMAND ${CMAKE_OBJCOPY}
+      --rename-section .text.gdma_hal_read_intr_status=.iram1.gdma_hal_read_intr_status
+      --rename-section .literal.gdma_hal_read_intr_status=.iram1.literal.gdma_hal_read_intr_status
+      --rename-section .text.gdma_hal_clear_intr=.iram1.gdma_hal_clear_intr
+      --rename-section .literal.gdma_hal_clear_intr=.iram1.literal.gdma_hal_clear_intr
+      --rename-section .text.gdma_hal_reset=.iram1.gdma_hal_reset
+      --rename-section .literal.gdma_hal_reset=.iram1.literal.gdma_hal_reset
+      --rename-section .text.gdma_hal_enable_intr=.iram1.gdma_hal_enable_intr
+      --rename-section .literal.gdma_hal_enable_intr=.iram1.literal.gdma_hal_enable_intr
+      --rename-section .text.gdma_hal_start_with_desc=.iram1.gdma_hal_start_with_desc
+      --rename-section .literal.gdma_hal_start_with_desc=.iram1.literal.gdma_hal_start_with_desc
+      --rename-section .text.gdma_ahb_hal_read_intr_status=.iram1.gdma_ahb_hal_read_intr_status
+      --rename-section .literal.gdma_ahb_hal_read_intr_status=.iram1.literal.gdma_ahb_hal_read_intr_status
+      --rename-section .text.gdma_ahb_hal_clear_intr=.iram1.gdma_ahb_hal_clear_intr
+      --rename-section .literal.gdma_ahb_hal_clear_intr=.iram1.literal.gdma_ahb_hal_clear_intr
+      --rename-section .text.gdma_ahb_hal_reset=.iram1.gdma_ahb_hal_reset
+      --rename-section .literal.gdma_ahb_hal_reset=.iram1.literal.gdma_ahb_hal_reset
+      --rename-section .text.gdma_ahb_hal_enable_intr=.iram1.gdma_ahb_hal_enable_intr
+      --rename-section .literal.gdma_ahb_hal_enable_intr=.iram1.literal.gdma_ahb_hal_enable_intr
+      --rename-section .text.gdma_ahb_hal_start_with_desc=.iram1.gdma_ahb_hal_start_with_desc
+      --rename-section .literal.gdma_ahb_hal_start_with_desc=.iram1.literal.gdma_ahb_hal_start_with_desc
+      $<TARGET_FILE:zephyr>
+    COMMENT "Ruta ISR GDMA/I2S a IRAM (CONFIG_APP_HARD_PATH_IRAM)")
+  add_dependencies(dma_iram drivers__dma drivers__cache zephyr)
+  add_dependencies(app i2s_iram dma_iram)
 endif()

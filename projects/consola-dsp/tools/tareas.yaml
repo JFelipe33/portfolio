@@ -52,11 +52,9 @@ nucleos:
         prioridad: -8
         T_us: 2000
         D_us: 2000
-        conteo:
-          - {cantidad: 4096, ciclos: 2, que: "copia de una transferencia de 4 KiB al búfer circular del enlace (memcpy)"}
-          - {cantidad: 1, ciclos: 15000, que: "hilos cooperativos del controlador y de la pila USB: evento, net_buf, llamada a al_recibir, spinlock, k_sem_give y encolar la transferencia siguiente"}
-        origen: estimado
-        como: "Hilos cooperativos de la pila USB (prioridad −8, por encima de todos los hilos expropiables): al_recibir en enlace.c, medido con el GPIO 9. Mismo T que la ISR. Medido con el comando hilos: usbd + usb_otg usan el 1,3 % del PROCPU con audio, unos 15 000 ciclos por transferencia. Sección no expropiable: el spinlock (interrupciones apagadas) alrededor del ring_buf_put de 4 KiB"
+        c_us: 29
+        origen: medido
+        como: "Medido con Analog Discovery 2 en DIO 5 (GPIO 9), 60 s a 1 MHz con audio y perillas: máx 29 µs (prom 11,1 µs). Sección no expropiable: spinlock de ring_buf_put de 4 KiB"
         no_expropiable_us: 40
       - nombre: isr_temporizador
         prioridad: isr
@@ -79,38 +77,27 @@ nucleos:
         kconfig: CONSOLA_PRIO_ENLACE_RX
         T_us: 20000
         D_us: 20000
-        conteo:
-          - {cantidad: 16384, ciclos: 40, que: "bytes del búfer circular lleno: COBS por tramos, CRC-16 con tabla, despacho y copia al búfer compartido (medido: 32 ciclos por byte en promedio)"}
-          - {cantidad: 16, ciclos: 5000, que: "tramas de control entre el audio: validación y cola"}
-        origen: estimado
-        como: "Conteo por byte con el búfer circular lleno (16384 B por lote, el peor caso). T y D: REQ-06 (vaciarlo antes de que se llene, <= 20 ms; al ritmo del audio, 579 kB/s, se llena en 28 ms)"
+        c_us: 525
+        origen: medido
+        como: "Medido con Analog Discovery 2 en DIO 2 (GPIO 6), 60 s a 1 MHz con audio a 96 kHz y perillas: máx 525 µs (prom 291 µs). T y D: REQ-06 (<= 20 ms)"
         no_expropiable_us: 3
       - nombre: coef
         prioridad: 4
         kconfig: CONSOLA_PRIO_COEF
         T_us: 3333
         D_us: 8000
-        conteo:
-          - {cantidad: "(133 + 5 * 22) * 5", ciclos: 90, que: "|H|^2 de una banda en float con la FPU: 133 puntos de rejilla + 5 x 22 de sección áurea en phi, 5 bandas; ~12 op. (división por secuencia) y 6 cargas"}
-          - {cantidad: 5, ciclos: 10000, que: "sin() double de phi en la f0 de cada banda (la rejilla se precalcula al arrancar)"}
-          - {cantidad: "5 * 20", ciclos: 200, que: "coeficientes de los polinomios en phi, en double"}
-          - {cantidad: "5 * 133", ciclos: 10, que: "búsqueda de máximos locales, 5 rondas"}
-          - {cantidad: "5 * 4", ciclos: 10000, que: "pow/cos/sin/sqrt del cookbook, 5 bandas (double)"}
-          - {cantidad: "5 * 60 + 5 * 5 * 5", ciclos: 200, que: "resto del cookbook, cuantización a Q2.30 y volumen"}
-        origen: estimado
-        como: "Conteo de eq_banco_construir (rejilla de phi = sin^2(w/2) precalculada, |H|^2 en float con CONFIG_FPU; coeficientes RBJ en double emulado). Con tres bancos no espera al APPCPU (sin J). T: 6 controles (5 bandas y volumen) a 50 cambios/s cada uno, sin contar que los seguidos se juntan. D: lo que deja REQ-02 tras la recepción, el bloque siguiente, la cola del I2S y el filtro del DAC (30 - 0,8 - 20 - 0,5 ms), redondeado hacia abajo"
+        c_us: 729
+        origen: medido
+        como: "Medido con Analog Discovery 2 en DIO 3 (GPIO 7), 60 s a 1 MHz moviendo perillas de EQ y volumen: máx 729 µs (prom 446 µs; mín 26 µs en la ruta rápida de volumen). D: REQ-02 (<= 8 ms)"
         no_expropiable_us: 3
       - nombre: enlace_tx
         prioridad: 5
         kconfig: CONSOLA_PRIO_ENLACE_TX
         T_us: 10000
         D_us: 10000
-        conteo:
-          - {cantidad: "3 * 30 + 70 + 25", ciclos: 60, que: "bytes de 3 ACK, un ESTADO o PONG y el CREDITO: COBS y CRC"}
-          - {cantidad: 5, ciclos: 5000, que: "enlace_usb_enviar por trama: semáforo, net_buf, copia y encolar la transferencia"}
-          - {cantidad: 1, ciclos: 20000, que: "armado de la instantánea"}
-        origen: estimado
-        como: "Conteo por byte en una ventana de 10 ms: los 6 controles a 50 cambios/s (ver coef) dan 3 órdenes y 3 ACK, más un ESTADO o PONG (<= 70 B) y el CREDITO. El USB no hace esperar al hilo: cada trama queda en la cola del controlador"
+        c_us: 343
+        origen: medido
+        como: "Medido con Analog Discovery 2 en DIO 4 (GPIO 8), 60 s a 1 MHz: pulso máx 296 µs (prom 47 µs); suma conservadora de los 2 pulsos observados en una ventana de 10 ms (296 + 47 = 343 µs)"
         no_expropiable_us: 3
       - nombre: supervisor
         prioridad: 6
@@ -157,9 +144,9 @@ nucleos:
         prioridad: isr
         T_us: 5000
         D_us: 5000
-        c_us: 5
-        origen: estimado
-        como: "Timbre del PROCPU (banco nuevo o SILENCIO; el audio lee el dato al empezar el bloque): dos avisos por bloque como mucho"
+        c_us: 1
+        origen: medido
+        como: "Medido con Analog Discovery 2 en DIO 1 (GPIO 5), 60 s a 1 MHz moviendo perillas: máx 1 µs (resolución de 1 µs)"
         no_expropiable_us: 5
       - nombre: isr_temporizador
         prioridad: isr
@@ -174,12 +161,9 @@ nucleos:
         kconfig: CONSOLA_PRIO_AUDIO
         T_us: 10000
         D_us: 10000
-        conteo:
-          - {cantidad: "5 * 2 * 960", ciclos: 140, que: "biquads Q31 por bloque (5 bandas x 2 canales x 960 muestras)"}
-          - {cantidad: "2 * 960", ciclos: 40, que: "muestras: 24 bits a Q31, preamplificación, volumen con rampa, saturación"}
-          - {cantidad: 1, ciclos: 20000, que: "lectura del búfer, entrega al I2S, watchdog, banco_visto e instrumentación"}
-        origen: estimado
-        como: "9600 biquads x 140 ciclos (con la realimentación del error de redondeo): cubre el c_max que mide la placa a 96 kHz compilando con -O2 y moviendo perillas, con la interpolación de los coeficientes (5,86 ms). Reemplazar por lo que mida el analizador lógico"
+        c_us: 5709
+        origen: medido
+        como: "Medido con Analog Discovery 2 en DIO 0 (GPIO 4), 60 s a 1 MHz con audio a 96 kHz y perillas moviéndose (ruta dura + ISR GDMA/I2S en IRAM): máx 5709 µs (prom 5687 µs), periodo 9999 µs"
         no_expropiable_us: 3
       - nombre: avisos
         prioridad: 5
